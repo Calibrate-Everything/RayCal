@@ -109,8 +109,8 @@
     if (shown < current.length && rowsEl.scrollTop + rowsEl.clientHeight > rowsEl.scrollHeight - 600) render(false);
   }, { passive: true });
 
-  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+  document.querySelectorAll('#explorer .seg button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#explorer .seg button').forEach(x => x.setAttribute('aria-selected', String(x === b)));
     kind = b.dataset.kind; fillGroups(); render(true);
   }));
   groupSel.addEventListener('change', () => render(true));
