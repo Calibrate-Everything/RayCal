@@ -13,7 +13,7 @@
 <body>
 <nav class="topnav" aria-label="Sections">
   <div class="container navrow">
-    <a class="brand" href="#top"><span class="dot"></span>RayCal</a>
+    <a class="brand" href="#top">RayCal</a>
     <div class="navlinks">
       <a href="#demos">Results</a>
       <a href="#wild">Web Videos</a>
@@ -31,9 +31,19 @@
 <header class="hero" id="top">
   <video class="herobg" src="assets/video/hero.mp4" poster="assets/video/hero.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
   <div class="heroshade"></div>
-  <div class="container herotext">
-    <h1>RayCal</h1>
-    <p class="subtitle">Calibrating Generic Ray Models for Any Camera from Video in the Wild</p>
+  <div class="container herocenter">
+    <p class="brandmark">RayCal</p>
+    <h1 class="slogan" aria-label="Any camera. Unknown distortion. No checkerboard. Unconstrained motion.">
+      <span class="s on" aria-hidden="true">Any camera.</span><span class="s" aria-hidden="true">Unknown distortion.</span><span class="s" aria-hidden="true">No checkerboard.</span><span class="s" aria-hidden="true">Unconstrained motion.</span>
+    </h1>
+    <p class="heroline">One viewing ray per pixel, recovered from an ordinary video.</p>
+  </div>
+  <a class="scrollcue" href="#paper">Scroll to explore<span>&darr;</span></a>
+</header>
+
+<section id="paper" class="paperhead">
+  <div class="container">
+    <h2 class="papertitle"><span class="accent">RayCal</span>: Calibrating Generic Ray Models for Any Camera from Video in the Wild</h2>
     <p class="authors">
       <span>Mukai Yu<sup>1,*</sup></span><span>Xiang Fei<sup>1,*,&dagger;</sup></span><span>Anton Wietzke<sup>2</sup></span>
       <span>Wenshan Wang<sup>1</sup></span><span>L&aacute;szl&oacute; A. Jeni<sup>1</sup></span><span>Sebastian Scherer<sup>1</sup></span>
@@ -46,8 +56,7 @@
       <a class="btn ghost" href="#citation"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 7h4v4H8.5c0 1.4.6 2.5 2 3l-.7 1.6C7.4 14.8 6.5 13 7 11V7zm7 0h4v4h-2.5c0 1.4.6 2.5 2 3l-.7 1.6C14.4 14.8 13.5 13 14 11V7z"/></svg>BibTeX</a>
     </div>
   </div>
-  <a class="scrollcue" href="#stats" aria-label="Scroll to results">&darr;</a>
-</header>
+</section>
 
 <main>
   <section id="stats" class="statband">
@@ -99,11 +108,22 @@
     </div>
   </section>
 
+  <section class="bigstat">
+    <div class="container">
+      <p class="bigline">Up to <span class="highlight">11&times;</span> lower error</p>
+      <p class="bigsub">than the strongest baseline on a tangential fisheye. On non-radial shear, rotated panoramas and catadioptric mirrors, the baselines fail where RayCal reaches 0.16&ndash;0.33&deg;.</p>
+    </div>
+  </section>
+
   <section id="results">
     <div class="container">
       <div class="head">
         <h2>Comparison with Baselines</h2>
-        <p class="lede">Mean angular error per benchmark against the strongest of eight baselines on each column (log scale, lower is better). Parametric methods stay competitive on pinhole cameras; the gap opens on fisheye and panoramic cameras.</p>
+        <p class="lede" id="chartlede"></p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Benchmark">
+        <button role="tab" data-chart="dist" aria-selected="true">Distortion study</button>
+        <button role="tab" data-chart="main" aria-selected="false">Standard cameras</button>
       </div>
       <div class="split">
         <div id="chart" class="chart" role="img" aria-label="Mean angular error per benchmark for RayCal and the strongest baseline"></div>
@@ -194,9 +214,9 @@
             <div class="slidetext">
               <h3>One viewing ray per pixel</h3>
               <p>Instead of a lens model with a handful of parameters, the camera is a continuous pixel-to-ray map on a B-spline grid. It represents pinhole, fisheye, panoramic and catadioptric cameras, and any smooth, invertible distortion in between.</p>
-              <p class="note">Shown: the ray map of a sheared fisheye converging on the sphere during optimization.</p>
+              <p class="note">Shown: a sheared fisheye; its ray map converges on the sphere during optimization.</p>
             </div>
-            <figure class="slidefig"><video class="lazy" data-src="assets/video/dist-c019-1-right.mp4" poster="assets/video/dist-c019-1-right.jpg" muted loop playsinline controls preload="none" aria-label="Ray map converging on the sphere"></video></figure>
+            <figure class="slidefig"><video class="lazy" data-src="assets/video/dist-c019-1.mp4" poster="assets/video/dist-c019-1.jpg" muted loop playsinline controls preload="none" aria-label="Ray map converging on the sphere"></video></figure>
           </article>
           <article class="slide" data-title="Progressive Retracking" hidden>
             <div class="slidetext">
@@ -204,7 +224,7 @@
               <p>Matchers work best on pinhole images. RayCal resamples each frame through the current ray map into less distorted pinhole views, tracks there and maps the tracks back. Better tracks refine the ray map, which gives better views in the next round.</p>
               <div class="kpi"><b>0.75&deg; &rarr; 0.11&deg;</b><span>median correspondence error on a rotated panorama, before and after retracking</span></div>
             </div>
-            <figure class="slidefig"><video class="lazy" data-src="assets/video/ta-erprot-0-left.mp4" poster="assets/video/ta-erprot-0-left.jpg" muted loop playsinline controls preload="none" aria-label="Tracks added in resampled pinhole views, in orange"></video></figure>
+            <figure class="slidefig"><video class="lazy" data-src="assets/video/ta-erprot-0.mp4" poster="assets/video/ta-erprot-0.jpg" muted loop playsinline controls preload="none" aria-label="Tracks added in resampled pinhole views, in orange"></video></figure>
           </article>
           <article class="slide" data-title="Iterative Track Admission" hidden>
             <div class="slidetext">

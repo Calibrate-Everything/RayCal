@@ -3,6 +3,9 @@
   'use strict';
   const V = 'assets/video/';
   const STATIC = /[?&]static\b/.test(location.search);   // screenshot check: show posters instead of playing
+  if (STATIC) document.documentElement.classList.add('static');
+  const ONLY = (location.search.match(/[?&]only=([\w-]+)/) || [])[1];   // screenshot check: show one section
+  if (STATIC && ONLY) document.querySelectorAll('header.hero, section').forEach(x => { if (x.id !== ONLY) x.style.display = 'none'; });
 
   // ---- navigation: transparent over the hero, solid below it ----
   const nav = document.querySelector('.topnav');
@@ -104,33 +107,62 @@
     document.querySelectorAll('video.lazy').forEach(v => { v.src = v.dataset.src; v.controls = true; });
   }
 
-  // ---- results chart: main-paper Table 2, mean angular error (deg) ----
-  const DATA = [
-    ['EuRoC', 'pinhole · real', 0.13, 0.09, 'DroidCalib'],
-    ['TUM-VI', 'fisheye · real', 0.11, 0.48, 'DroidCalib'],
-    ['KITTI-360', 'pinhole · real', 0.59, 2.92, 'COLMAP'],
-    ['TartanAir V2', 'pinhole', 0.11, 0.10, 'DroidCalib'],
-    ['TartanAir V2', 'fisheye', 0.19, 0.36, 'DroidCalib'],
-    ['TartanAir V2', 'ERP', 0.23, 38.9, 'UniK3D'],
-    ['Replica', 'pinhole', 0.04, 0.02, 'COLMAP'],
-    ['Replica', 'fisheye', 0.02, 0.15, 'PRaDA'],
-    ['Replica', 'ERP', 0.07, 12.9, 'UniK3D'],
-  ];
-  const chart = document.getElementById('chart');
-  if (chart) {
-    const W = 760, L = 132, R = 112, rowH = 44, top = 30, H = top + DATA.length * rowH + 6;
+  // ---- results charts: main-paper Tables 2 and 3, mean angular error (deg) of RayCal vs the strongest baseline ----
+  // Baseline entries: [mean, name, failure %]; 'F' = every baseline fails or is unsupported.
+  const CHARTS = {
+    dist: { lede: 'Distortion study: 16 strongly distorted cameras, 54 videos each (Table 3). Mean angular error of RayCal and of the strongest of four baselines per camera, on log scale; failure rates in brackets. Shear, rotated-panorama and catadioptric cameras defeat every baseline.',
+      rows: [
+        ['Pinhole', 'radial', 0.12, [0.23, 'COLMAP', 2]], ['Pinhole', 'tangential', 0.12, [0.22, 'COLMAP', 2]], ['Pinhole', 'radial + tangential', 0.15, [0.20, 'COLMAP', 2]],
+        ['Fisheye', 'radial', 0.23, [0.30, 'DroidCalib', 0]], ['Fisheye', 'tangential', 0.24, [2.70, 'DroidCalib', 47]], ['Fisheye', 'radial + tangential', 0.17, [1.35, 'DroidCalib', 0]],
+        ['Fisheye', 'multimodal density', 1.31, [3.74, 'PRaDA', 93]], ['Fisheye', 'non-radial shear', 0.33, 'F'],
+        ['ERP', 'rotated', 0.16, 'F'], ['Catadioptric', 'hyperbolic mirror', 0.18, [1.11, 'PRaDA', 69]]] },
+    main: { lede: 'Standard cameras on real and synthetic benchmarks (Table 2). Mean angular error of RayCal and of the strongest of eight baselines per column, on log scale. Parametric methods stay competitive on pinhole cameras; the gap opens on fisheye and panoramic cameras.',
+      rows: [
+        ['EuRoC', 'pinhole, real', 0.13, [0.09, 'DroidCalib']], ['TUM-VI', 'fisheye, real', 0.11, [0.48, 'DroidCalib']], ['KITTI-360', 'pinhole, real', 0.59, [2.92, 'COLMAP']],
+        ['TartanAir V2', 'pinhole', 0.11, [0.10, 'DroidCalib']], ['TartanAir V2', 'fisheye', 0.19, [0.36, 'DroidCalib']], ['TartanAir V2', 'ERP', 0.23, [38.9, 'UniK3D']],
+        ['Replica', 'pinhole', 0.04, [0.02, 'COLMAP']], ['Replica', 'fisheye', 0.02, [0.15, 'PRaDA']], ['Replica', 'ERP', 0.07, [12.9, 'UniK3D']]] },
+  };
+  const chart = document.getElementById('chart'), lede = document.getElementById('chartlede');
+  const fmt = v => v >= 10 ? v.toFixed(1) : v.toFixed(2);
+  function drawChart(key) {
+    const C = CHARTS[key], W = 760, L = 150, R = 150, rowH = 42, top = 30, H = top + C.rows.length * rowH + 6;
     const lo = Math.log10(0.01), hi = Math.log10(100), x = v => L + (Math.log10(v) - lo) / (hi - lo) * (W - L - R);
     let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
-    [0.01, 0.1, 1, 10, 100].forEach(t => {
-      s += `<line class="grid" x1="${x(t)}" x2="${x(t)}" y1="${top - 8}" y2="${H - 4}"/><text x="${x(t)}" y="${top - 14}" text-anchor="middle">${t}°</text>`;
+    [0.01, 0.1, 1, 10, 100].forEach(t => { s += `<line class="grid" x1="${x(t)}" x2="${x(t)}" y1="${top - 8}" y2="${H - 4}"/><text x="${x(t)}" y="${top - 14}" text-anchor="middle">${t}°</text>`; });
+    C.rows.forEach(([cam, sub, ours, base], i) => {
+      const y = top + i * rowH + 3;
+      s += `<text class="lab" x="${L - 12}" y="${y + 14}" text-anchor="end">${cam}</text><text x="${L - 12}" y="${y + 30}" text-anchor="end">${sub}</text>` +
+        `<rect class="ours" x="${L}" y="${y + 3}" width="${Math.max(3, x(ours) - L)}" height="13" rx="4"/><text class="val" x="${x(ours) + 7}" y="${y + 14}">${fmt(ours)}°</text>`;
+      if (base === 'F') {
+        s += `<rect class="fail" x="${L}" y="${y + 20}" width="${x(100) - L}" height="13" rx="4"/><text class="val failtxt" x="${x(100) + 7}" y="${y + 31}">all baselines fail</text>`;
+      } else {
+        const [bv, bn, bf] = base, f = bf ? ` (${bf}% fail)` : '';
+        s += `<rect class="base" x="${L}" y="${y + 20}" width="${Math.max(3, x(bv) - L)}" height="13" rx="4"/><text class="val" x="${x(bv) + 7}" y="${y + 31}">${fmt(bv)}° ${bn}${f}</text>`;
+      }
     });
-    DATA.forEach(([ds, cam, ours, base, name], i) => {
-      const y = top + i * rowH + 4;
-      s += `<text class="lab" x="${L - 12}" y="${y + 14}" text-anchor="end">${ds}</text><text x="${L - 12}" y="${y + 30}" text-anchor="end">${cam}</text>` +
-        `<rect class="ours" x="${L}" y="${y + 3}" width="${Math.max(3, x(ours) - L)}" height="13" rx="4"/><text class="val" x="${x(ours) + 7}" y="${y + 14}">${ours}°</text>` +
-        `<rect class="base" x="${L}" y="${y + 20}" width="${Math.max(3, x(base) - L)}" height="13" rx="4"/><text class="val" x="${x(base) + 7}" y="${y + 31}">${base}° ${name}</text>`;
-    });
-    chart.innerHTML = s + '</svg><p class="chartkey"><span><i style="background:var(--accent)"></i>RayCal</span><span><i style="background:var(--base)"></i>Strongest baseline per column</span></p>';
+    chart.innerHTML = s + '</svg><p class="chartkey"><span><i style="background:var(--accent)"></i>RayCal</span><span><i style="background:var(--base)"></i>Strongest baseline</span><span><i class="failkey"></i>All baselines fail or unsupported</span></p>';
+    lede.textContent = C.lede;
+  }
+  if (chart) {
+    document.querySelectorAll('[data-chart]').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('[data-chart]').forEach(x => x.setAttribute('aria-selected', String(x === b))); drawChart(b.dataset.chart);
+    }));
+    drawChart('dist');
+  }
+
+  // ---- hero slogans ----
+  const slogans = [...document.querySelectorAll('.slogan .s')];
+  if (slogans.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let k = 0;
+    setInterval(() => { slogans[k].classList.remove('on'); k = (k + 1) % slogans.length; slogans[k].classList.add('on'); }, 2400);
+  }
+
+  // ---- reveal on scroll ----
+  const rv = document.querySelectorAll('main .head, main .theater, main .bento .tile, main .framed, main .chart, main .ablate, main .deck, main .paper, main .controls, .bigstat .container, .statrow .stat');
+  if ('IntersectionObserver' in window && !STATIC) {
+    rv.forEach(el => el.classList.add('reveal'));
+    const ro = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); ro.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    rv.forEach(el => ro.observe(el));
   }
 
   // ---- method deck: tabs, arrows, keyboard ----
@@ -148,7 +180,7 @@
     document.getElementById('prev').addEventListener('click', () => show(cur - 1));
     document.getElementById('next').addEventListener('click', () => show(cur + 1));
     deck.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
-    show(0);
+    const m = location.search.match(/[?&]slide=(\d+)/); show(m ? +m[1] : 0);
   }
 
   // ---- BibTeX copy ----
