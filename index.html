@@ -12,117 +12,118 @@
 </head>
 <body>
 <nav class="topnav" aria-label="Sections">
-  <div class="wrap navrow">
-    <a class="brand" href="#top">RayCal</a>
+  <div class="container navrow">
+    <a class="brand" href="#top"><span class="dot"></span>RayCal</a>
     <div class="navlinks">
       <a href="#demos">Demos</a>
-      <a href="#wild">Web Videos</a>
+      <a href="#wild">In the Wild</a>
       <a href="#results">Results</a>
       <a href="#explorer">Explorer</a>
       <a href="#method">Method</a>
       <a href="#citation">BibTeX</a>
     </div>
-    <button id="theme" class="themebtn" type="button" aria-label="Toggle light and dark theme">&#9788;</button>
+    <button id="theme" class="themebtn" type="button" aria-label="Toggle light and dark theme">
+      <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36A5.5 5.5 0 0 1 13.36 3.1 9 9 0 0 0 12 3z"/></svg>
+    </button>
   </div>
 </nav>
 
 <header class="hero" id="top">
-  <div class="wrap">
-    <h1><span class="name">RayCal</span><span class="subtitle">Calibrating Generic Ray Models for Any Camera from Video in the Wild</span></h1>
+  <video class="herobg" src="assets/video/hero.mp4" poster="assets/video/hero.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+  <div class="heroshade"></div>
+  <div class="container herotext">
+    <h1>RayCal</h1>
+    <p class="subtitle">Calibrating Generic Ray Models for Any Camera from Video in the Wild</p>
     <p class="authors">
-      <span>Mukai Yu<sup>1,*</sup></span>
-      <span>Xiang Fei<sup>1,*,&dagger;</sup></span>
-      <span>Anton Wietzke<sup>2</sup></span>
-      <span>Wenshan Wang<sup>1</sup></span>
-      <span>L&aacute;szl&oacute; A. Jeni<sup>1</sup></span>
-      <span>Sebastian Scherer<sup>1</sup></span>
+      <span>Mukai Yu<sup>1,*</sup></span><span>Xiang Fei<sup>1,*,&dagger;</sup></span><span>Anton Wietzke<sup>2</sup></span>
+      <span>Wenshan Wang<sup>1</sup></span><span>L&aacute;szl&oacute; A. Jeni<sup>1</sup></span><span>Sebastian Scherer<sup>1</sup></span>
     </p>
-    <p class="affils"><span><sup>1</sup>Carnegie Mellon University, Robotics Institute</span><span><sup>2</sup>Starlife Technologies, Inc.</span></p>
-    <p class="notes"><sup>*</sup>Equal contribution &nbsp; <sup>&dagger;</sup>Project lead and corresponding author</p>
+    <p class="affils"><sup>1</sup>Carnegie Mellon University, Robotics Institute &nbsp;&middot;&nbsp; <sup>2</sup>Starlife Technologies, Inc. &nbsp;&middot;&nbsp; <sup>*</sup>Equal contribution &nbsp; <sup>&dagger;</sup>Project lead</p>
     <div class="links">
-      <span class="btn disabled" title="Coming soon">Paper (coming soon)</span>
-      <span class="btn disabled" title="Coming soon">arXiv (coming soon)</span>
-      <span class="btn disabled" title="Coming soon">Code (coming soon)</span>
-      <a class="btn primary" href="#video">Video</a>
-      <a class="btn" href="#explorer">Results Explorer</a>
-      <a class="btn" href="#citation">BibTeX</a>
+      <span class="btn ghost disabled" title="Coming soon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 2h9l5 5v15H6V2zm8 1.5V8h4.5L14 3.5zM8 12h8v1.5H8V12zm0 3.5h8V17H8v-1.5z"/></svg>Paper <small>coming soon</small></span>
+      <span class="btn ghost disabled" title="Coming soon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8.6 16.6 4 12l4.6-4.6L10 8.8 6.8 12l3.2 3.2zm6.8 0L14 15.2l3.2-3.2L14 8.8l1.4-1.4L20 12z"/></svg>Code <small>coming soon</small></span>
+      <a class="btn ghost" href="#video"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>Video</a>
+      <a class="btn ghost" href="#citation"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 7h4v4H8.5c0 1.4.6 2.5 2 3l-.7 1.6C7.4 14.8 6.5 13 7 11V7zm7 0h4v4h-2.5c0 1.4.6 2.5 2 3l-.7 1.6C14.4 14.8 13.5 13 14 11V7z"/></svg>BibTeX</a>
     </div>
   </div>
-  <div class="wrap wide">
-    <figure class="herovid">
-      <video src="assets/video/intro.mp4" poster="assets/video/intro.jpg" autoplay muted loop playsinline preload="auto" aria-label="Sixteen cameras observing one scene, and a ray map on the sphere"></video>
-      <figcaption>One viewing ray per pixel, for any central camera, from an ordinary video. <b>No checkerboard, no lens model, no prescribed motion.</b></figcaption>
-    </figure>
-  </div>
+  <a class="scrollcue" href="#stats" aria-label="Scroll to results">&darr;</a>
 </header>
 
 <main>
-  <section class="stats" aria-label="Key results">
-    <div class="wrap statgrid">
-      <div class="stat"><b>0.02&deg;</b><span>mean angular error on 180&deg; fisheye (Replica)</span></div>
-      <div class="stat"><b>7.5&times;</b><span>lower error than the strongest baseline on 180&deg; fisheye, 4&ndash;5&times; on real TUM-VI and KITTI-360</span></div>
-      <div class="stat"><b>0.07&ndash;0.23&deg;</b><span>on full 360&deg; panoramas, where the strongest baseline errs by 13&ndash;39&deg;</span></div>
-      <div class="stat"><b>16</b><span>strongly distorted cameras, including non-radial shear, catadioptric and rotated panoramas</span></div>
+  <section id="stats" class="statband">
+    <div class="container statrow">
+      <div class="stat"><b>0.02&deg;</b><span>mean angular error on a 180&deg; fisheye</span></div>
+      <div class="stat"><b>7.5&times;</b><span>lower error than the strongest baseline on fisheye</span></div>
+      <div class="stat"><b>0.07&deg;</b><span>on full 360&deg; panoramas, where baselines err by 13&ndash;39&deg;</span></div>
+      <div class="stat"><b>16</b><span>strongly distorted cameras, from shear to catadioptric</span></div>
     </div>
   </section>
 
   <section id="demos">
-    <div class="wrap wide">
-      <p class="kicker">01 / See it calibrate</p>
-      <h2>From a Video to a Ray per Pixel</h2>
-      <p class="lede">Each clip shows a real solve: tracked points on the left, every pixel's ray on the sphere on the right. Generic starts are screened, the best is refined, and <span class="orange">Progressive Retracking</span> adds tracks in resampled pinhole views where the distorted images were hard to match.</p>
-      <div class="seg demo-tabs" role="tablist" aria-label="Camera group">
+    <div class="container">
+      <div class="head">
+        <h2>Calibration Results</h2>
+        <p class="lede">Each clip shows a real calibration run: tracked points on the left and the recovered viewing ray of every pixel on the sphere on the right. Generic initial ray maps are screened, the best is refined, and <span class="orange">Progressive Retracking</span> adds tracks in resampled pinhole views where the distorted images were hard to match.</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Camera group">
         <button role="tab" data-group="distorted" aria-selected="true">Extreme distortion</button>
         <button role="tab" data-group="real" aria-selected="false">Real cameras</button>
-        <button role="tab" data-group="web" aria-selected="false">Web videos</button>
       </div>
-      <div class="chips" id="chips" role="group" aria-label="Clip"></div>
-      <figure class="player">
-        <video id="player" controls muted playsinline preload="metadata"></video>
-        <figcaption id="playercap"></figcaption>
-      </figure>
+      <div class="theater">
+        <figure class="stage">
+          <video id="player" muted playsinline preload="metadata" controls></video>
+          <figcaption id="playercap"></figcaption>
+        </figure>
+        <div class="playlist" id="chips" role="list"></div>
+      </div>
     </div>
   </section>
 
   <section id="wild">
-    <div class="wrap wide">
-      <p class="kicker">02 / In the wild</p>
-      <h2>Calibrating Videos from the Web</h2>
-      <p class="lede">Ordinary clips with an unknown camera, calibrated on the full frame. Each clip ends with straight lines undistorted by the recovered rays; the number is an independent two-view reprojection error.</p>
-      <div class="grid3" id="wildgrid"></div>
+    <div class="container">
+      <div class="head">
+        <h2>Web Videos</h2>
+        <p class="lede">Ordinary clips from unknown cameras, calibrated on the full frame with no checkerboard. Each ends with straight lines undistorted by the recovered rays; the number is an independent two-view reprojection error.</p>
+      </div>
+      <div class="bento" id="wildgrid"></div>
     </div>
   </section>
 
   <section id="wall">
-    <div class="wrap wide">
-      <p class="kicker">03 / Any camera</p>
-      <h2>One Scene, Sixteen Cameras</h2>
-      <p class="lede">The same trajectory seen through sixteen cameras, each calibrated independently from its own video. The map beside each camera shows the remaining angular error.</p>
-      <figure class="player">
-        <video class="lazy" data-src="assets/video/wall.mp4" poster="assets/video/wall.jpg" muted loop playsinline preload="none" aria-label="Sixteen cameras and their error maps"></video>
-      </figure>
+    <div class="container">
+      <div class="head">
+        <h2>One Scene, Sixteen Cameras</h2>
+        <p class="lede">The same trajectory through sixteen cameras, each calibrated independently from its own video, with the remaining angular error beside it.</p>
+      </div>
+      <video class="lazy framed" data-src="assets/video/wall.mp4" poster="assets/video/wall.jpg" muted loop playsinline controls preload="none" aria-label="Sixteen cameras and their error maps"></video>
     </div>
   </section>
 
   <section id="results">
-    <div class="wrap">
-      <p class="kicker">04 / Accuracy</p>
-      <h2>Key Results</h2>
-      <p class="lede">Mean angular error per benchmark (log scale, lower is better): RayCal against the strongest of eight baselines on each column. Parametric baselines remain competitive on pinhole cameras; the gap opens on fisheye and panoramic cameras.</p>
-      <div id="chart" class="chart" role="img" aria-label="Bar chart of mean angular error per benchmark for RayCal and the strongest baseline"></div>
-      <div class="cards">
-        <div class="card"><b>78% vs 41%</b><span>shear fisheye sequences within 0.5&deg; with and without Progressive Retracking</span></div>
-        <div class="card"><b>0.23&deg; vs 0.79&deg;</b><span>median error where original-view tracks cover the least of the image, with and without retracking</span></div>
-        <div class="card"><b>35% vs 13%</b><span>solves within 0.5&deg; from a distant start, with and without Iterative Track Admission</span></div>
+    <div class="container">
+      <div class="head">
+        <h2>Comparison with Baselines</h2>
+        <p class="lede">Mean angular error per benchmark against the strongest of eight baselines on each column (log scale, lower is better). Parametric methods stay competitive on pinhole cameras; the gap opens on fisheye and panoramic cameras.</p>
+      </div>
+      <div class="split">
+        <div id="chart" class="chart" role="img" aria-label="Mean angular error per benchmark for RayCal and the strongest baseline"></div>
+        <div class="ablate">
+          <h3>Ablation</h3>
+          <div class="bar"><span>Shear fisheye within 0.2&deg;</span><div class="pair"><i style="--v:41"></i><i class="off" style="--v:7"></i></div><small>41% with Progressive Retracking &middot; 7% without</small></div>
+          <div class="bar"><span>Catadioptric within 0.2&deg;</span><div class="pair"><i style="--v:74"></i><i class="off" style="--v:35"></i></div><small>74% with &middot; 35% without</small></div>
+          <div class="bar"><span>Rotated panorama within 0.2&deg;</span><div class="pair"><i style="--v:78"></i><i class="off" style="--v:44"></i></div><small>78% with &middot; 44% without</small></div>
+          <div class="bar"><span>Distant start within 0.5&deg;</span><div class="pair"><i style="--v:35"></i><i class="off" style="--v:13"></i></div><small>35% with Iterative Track Admission &middot; 13% without</small></div>
+        </div>
       </div>
     </div>
   </section>
 
   <section id="explorer">
-    <div class="wrap">
-      <p class="kicker">05 / Every sequence</p>
-      <h2>Results Explorer</h2>
-      <p class="lede">Every sequence of the benchmark, with the same results as the paper's tables. Each row shows four example frames of the input video, the ground-truth ray sphere and ray map, the angular error of the best baseline on that sequence and of RayCal (after one global rotation), and RayCal's effective support.</p>
+    <div class="container">
+      <div class="head">
+        <h2>Results Explorer</h2>
+        <p class="lede">Every sequence of the benchmark, with the same results as the paper's tables: example input frames, the ground-truth ray sphere and map, the angular error of the best baseline and of RayCal, and RayCal's effective support.</p>
+      </div>
       <div class="controls" role="group" aria-label="Explorer controls">
         <div class="seg" role="tablist" aria-label="Benchmark">
           <button role="tab" data-kind="main" aria-selected="true">Main benchmark</button>
@@ -140,68 +141,109 @@
         <span id="count" class="count" aria-live="polite"></span>
       </div>
       <div class="legend">
-        <span class="key"><img src="assets/figures/qualitative-legend.jpg" alt="Legend: error wheel (hue is the error direction, saturation its magnitude, rings at 0.25, 1, 3 and 10 degrees) and effective support bar (0 to at least 1000)" height="70"></span>
-        <span class="key">Error: hue gives the direction, saturation the magnitude (rings at 0.25&deg;, 1&deg;, 3&deg;, 10&deg;). Support: effective support, observations per control point (log).</span>
+        <span class="key"><img src="assets/figures/qualitative-legend.jpg" alt="Legend: error wheel (hue is the error direction, saturation its magnitude, rings at 0.25, 1, 3 and 10 degrees) and effective support bar (0 to at least 1000)" height="64"></span>
+        <span class="key">Error: hue gives the direction, saturation the magnitude (rings at 0.25&deg;, 1&deg;, 3&deg;, 10&deg;). Support: observations per control point (log).</span>
       </div>
       <div id="rows" class="rows"></div>
-      <p id="more" class="more" hidden><button id="showmore" class="btn">Show more</button></p>
-      <p class="hint muted">Scroll inside the box to browse the sequences.</p>
+      <p id="more" class="more" hidden><button id="showmore" class="btn ghost">Show more</button></p>
     </div>
   </section>
 
   <section id="qualitative">
-    <div class="wrap">
-      <p class="kicker">06 / Hard cases</p>
-      <h2>Qualitative Comparison</h2>
-      <figure>
-        <img src="assets/figures/qualitative.jpg" alt="Input frames, ground truth and angular error maps of the strongest baseline and RayCal on six sequences" loading="lazy">
-        <figcaption>Angular error of the strongest baseline and of RayCal on difficult sequences: a dark winter forest, uneven illumination in a sewer, repeated supermarket structures and severe spatial warping.</figcaption>
-      </figure>
+    <div class="container">
+      <div class="head">
+        <h2>Qualitative Comparison</h2>
+        <p class="lede">Angular error of the strongest baseline and of RayCal on a dark winter forest, uneven light in a sewer, repeated supermarket shelves and severe spatial warping.</p>
+      </div>
+      <figure class="paper"><img src="assets/figures/qualitative.jpg" alt="Input frames, ground truth and angular error maps of the strongest baseline and RayCal on six sequences" loading="lazy"></figure>
     </div>
   </section>
 
   <section id="video">
-    <div class="wrap wide">
-      <p class="kicker">07 / Overview</p>
-      <h2>Narrated Video</h2>
-      <figure class="player">
-        <video src="assets/video/raycal-video.mp4" poster="assets/video/raycal-video.jpg" controls playsinline preload="none" aria-label="Narrated overview video"></video>
-        <figcaption>A four-minute narrated tour: extreme distortion, web videos, real benchmark cameras and the sixteen-camera wall.</figcaption>
-      </figure>
+    <div class="container">
+      <div class="head">
+        <h2>Video</h2>
+      </div>
+      <video class="framed" src="assets/video/raycal-video.mp4" poster="assets/video/raycal-video.jpg" controls playsinline preload="none" aria-label="Narrated overview video"></video>
     </div>
   </section>
 
   <section id="method">
-    <div class="wrap">
-      <p class="kicker">08 / How it works</p>
-      <h2>Method</h2>
-      <p>We present RayCal, a target-free calibration framework that recovers any central camera's ray map from tens of video frames without restricting the camera motion. Instead of a parametric lens model, the ray map is a continuous pixel-to-ray mapping that accommodates arbitrary smooth, invertible distortion. RayCal jointly optimizes the ray map, camera poses and 3D landmarks from pretrained dense correspondences. Such matchers degrade under strong distortion, yet removing the distortion requires the calibration itself. Our key insight is that tracking and calibration can improve each other from an imperfect start.</p>
-      <figure>
-        <img src="assets/figures/pipeline.jpg" alt="Pipeline: video input, correspondence frontend, bundle adjustment with Iterative Track Admission and joint optimization, Progressive Retracking loop, outputs ray map, support and mask" loading="lazy">
-        <figcaption>From a video, a dense matcher produces tracks with localization covariances. Bundle adjustment jointly estimates the ray map, poses and landmarks; <b>Iterative Track Admission</b> re-tests tracks whose triangulation failed under the current geometry. <b>Progressive Retracking</b> resamples the video through the current ray map into less distorted pinhole views and tracks again. The outputs are the ray map, its support and the valid-pixel mask.</figcaption>
-      </figure>
-      <div class="steps">
-        <div class="step"><span>01</span><b>Progressive Retracking</b><p>Resample each frame through the current ray map into less distorted pinhole views, track there, and map the tracks back. Better tracks refine the ray map, which yields better views in the next round.</p></div>
-        <div class="step"><span>02</span><b>Iterative Track Admission</b><p>A wrong initial geometry can reject correct tracks. Pending tracks are re-tested as the geometry improves and admitted once they triangulate.</p></div>
-        <div class="step"><span>03</span><b>Effective Support</b><p>Every pixel reports how many admitted observations constrain its ray, through the shared spline controls, so low-support regions show where to trust the result and where to capture more.</p></div>
+    <div class="container">
+      <div class="head">
+        <h2>Method</h2>
+        <p class="lede">RayCal jointly optimizes a continuous pixel-to-ray map, camera poses and 3D landmarks from pretrained dense correspondences. Matchers degrade under strong distortion, yet removing the distortion needs the calibration itself, so tracking and calibration improve each other from an imperfect start.</p>
       </div>
-      <figure>
-        <img src="assets/figures/retracking.jpg" alt="Progressive Retracking on a rotated panoramic camera: warps and angular errors before and after retracking" loading="lazy">
-        <figcaption><b>Progressive Retracking</b> on a rotated panorama. Matching in the original image is inaccurate at the seam and near the pole; matching in pinhole views resampled through the current ray map is not.</figcaption>
-      </figure>
-      <figure class="narrow">
-        <img src="assets/figures/support.jpg" alt="Per-pixel error against support across calibrated sequences" loading="lazy">
-        <figcaption><b>Support maps</b> indicate where the calibration is well constrained: per-pixel error rises where few observations constrain the ray map.</figcaption>
-      </figure>
+      <div class="deck" id="deck">
+        <div class="decktabs" role="tablist" aria-label="Method steps">
+          <button role="tab" aria-selected="true">Overview</button>
+          <button role="tab" aria-selected="false">Ray Map</button>
+          <button role="tab" aria-selected="false">Progressive Retracking</button>
+          <button role="tab" aria-selected="false">Iterative Track Admission</button>
+          <button role="tab" aria-selected="false">Support</button>
+        </div>
+        <div class="slides">
+          <article class="slide wide-fig" data-title="Overview">
+            <div class="slidetext">
+              <h3>From a video to a ray map</h3>
+              <p>A dense matcher tracks points through the video with localization covariances. Bundle adjustment jointly estimates the ray map, poses and landmarks. Two feedback loops close the gap between tracking and calibration.</p>
+            </div>
+            <figure class="slidefig"><img src="assets/figures/pipeline.jpg" alt="Pipeline: video input, correspondence frontend, bundle adjustment with Iterative Track Admission, Progressive Retracking loop, outputs ray map, support and mask" loading="lazy"></figure>
+          </article>
+          <article class="slide" data-title="Ray Map" hidden>
+            <div class="slidetext">
+              <h3>One viewing ray per pixel</h3>
+              <p>Instead of a lens model with a handful of parameters, the camera is a continuous pixel-to-ray map on a B-spline grid. It represents pinhole, fisheye, panoramic and catadioptric cameras, and any smooth, invertible distortion in between.</p>
+              <p class="note">Shown: the ray map of a sheared fisheye converging on the sphere during optimization.</p>
+            </div>
+            <figure class="slidefig"><video class="lazy" data-src="assets/video/dist-c019-1-right.mp4" poster="assets/video/dist-c019-1-right.jpg" muted loop playsinline controls preload="none" aria-label="Ray map converging on the sphere"></video></figure>
+          </article>
+          <article class="slide" data-title="Progressive Retracking" hidden>
+            <div class="slidetext">
+              <h3>Track where the image is no longer distorted</h3>
+              <p>Matchers work best on pinhole images. RayCal resamples each frame through the current ray map into less distorted pinhole views, tracks there and maps the tracks back. Better tracks refine the ray map, which gives better views in the next round.</p>
+              <div class="kpi"><b>0.75&deg; &rarr; 0.11&deg;</b><span>median correspondence error on a rotated panorama, before and after retracking</span></div>
+            </div>
+            <figure class="slidefig"><video class="lazy" data-src="assets/video/ta-erprot-0-left.mp4" poster="assets/video/ta-erprot-0-left.jpg" muted loop playsinline controls preload="none" aria-label="Tracks added in resampled pinhole views, in orange"></video></figure>
+          </article>
+          <article class="slide" data-title="Iterative Track Admission" hidden>
+            <div class="slidetext">
+              <h3>Give rejected tracks a second chance</h3>
+              <p>Under an inaccurate ray map, correct tracks can triangulate behind the cameras and fail the admission test. Iterative Track Admission keeps them pending and re-tests them as the geometry improves, admitting them once they pass.</p>
+            </div>
+            <figure class="slidefig chartfig">
+              <p class="figtitle">Solves within 0.5&deg; from a start more than 10&deg; away, exact correspondences, 9 bounded cameras</p>
+              <div class="hbar"><span>General motion</span><div><i class="base" style="--v:13"><em>13%</em></i><i style="--v:35"><em>35%</em></i></div></div>
+              <div class="hbar"><span>Low parallax</span><div><i class="base" style="--v:3"><em>3%</em></i><i style="--v:19"><em>19%</em></i></div></div>
+              <p class="legend2"><span><i class="sw base"></i>One-time admission</span><span><i class="sw"></i>Iterative Track Admission</span></p>
+            </figure>
+          </article>
+          <article class="slide" data-title="Support" hidden>
+            <div class="slidetext">
+              <h3>Know where to trust the calibration</h3>
+              <p>Each pixel reports how many admitted observations constrain its ray through the shared spline controls. Error rises where support is low, so the support map shows which rays to trust and where more video would help.</p>
+            </div>
+            <figure class="slidefig"><img src="assets/figures/support.jpg" alt="Per-pixel error against support across calibrated sequences" loading="lazy"></figure>
+          </article>
+        </div>
+        <div class="decknav">
+          <button class="arrow" id="prev" type="button" aria-label="Previous step">&larr;</button>
+          <span id="deckpos">1 of 5 &middot; Overview</span>
+          <button class="arrow" id="next" type="button" aria-label="Next step">&rarr;</button>
+        </div>
+      </div>
+      <details class="more-details">
+        <summary>Progressive Retracking on a rotated panorama (paper figure)</summary>
+        <figure class="paper"><img src="assets/figures/retracking.jpg" alt="Progressive Retracking on a rotated panoramic camera: warps and angular errors before and after retracking" loading="lazy"><figcaption>Matching in the original image is inaccurate at the seam and near the pole; matching in pinhole views resampled through the current ray map is not.</figcaption></figure>
+      </details>
     </div>
   </section>
 
   <section id="citation">
-    <div class="wrap">
-      <p class="kicker">09 / Cite</p>
-      <h2>Citation</h2>
+    <div class="container">
+      <div class="head"><h2>BibTeX</h2></div>
       <div class="bibwrap">
-        <button id="copybib" class="btn copy" type="button">Copy</button>
+        <button id="copybib" class="btn ghost copy" type="button">Copy</button>
         <pre class="bibtex"><code id="bib">@article{yu2026raycal,
   title   = {RayCal: Calibrating Generic Ray Models for Any Camera from Video in the Wild},
   author  = {Yu, Mukai and Fei, Xiang and Wietzke, Anton and Wang, Wenshan and Jeni, L{\'a}szl{\'o} A. and Scherer, Sebastian},
@@ -209,12 +251,11 @@
   year    = {2026}
 }</code></pre>
       </div>
-      <p class="muted"><a href="#top">Back to top &uarr;</a></p>
     </div>
   </section>
 </main>
 
-<footer class="wrap foot">&copy; 2026 the authors. Web videos: NASA (public domain) and Pexels (Pexels license). This page uses no tracking, cookies or third-party resources.</footer>
+<footer class="foot"><div class="container">&copy; 2026 the authors &middot; Web videos: NASA (public domain) and Pexels (Pexels license) &middot; No tracking, cookies or third-party resources. <a class="toplink" href="#top">Back to top &uarr;</a></div></footer>
 <script src="assets/js/page.js"></script>
 <script src="assets/js/explorer.js"></script>
 </body>
