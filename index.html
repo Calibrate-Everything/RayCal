@@ -28,18 +28,21 @@
   </div>
 </nav>
 
-<header class="hero" id="top">
-  <video class="herobg" src="assets/video/hero.mp4" poster="assets/video/hero.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
-  <div class="heroshade"></div>
-  <div class="container herocenter">
-    <p class="brandmark">RayCal</p>
-    <h1 class="slogan" aria-label="Any camera. Unknown distortion. No checkerboard. Unconstrained motion.">
-      <span class="s on" aria-hidden="true">Any camera.</span><span class="s" aria-hidden="true">Unknown distortion.</span><span class="s" aria-hidden="true">No checkerboard.</span><span class="s" aria-hidden="true">Unconstrained motion.</span>
-    </h1>
-    <p class="heroline">One viewing ray per pixel, recovered from an ordinary video.</p>
+<header class="scrolly" id="top">
+  <div class="sticky">
+    <canvas id="herocanvas" aria-hidden="true"></canvas>
+    <div class="heroshade"></div>
+    <div class="container herocenter">
+      <p class="brandmark">RayCal</p>
+      <h1 class="slogan" aria-label="Any camera. Unknown distortion. No checkerboard. Unconstrained motion.">
+        <span class="s on" aria-hidden="true">Any camera.</span><span class="s" aria-hidden="true">Unknown distortion.</span><span class="s" aria-hidden="true">No checkerboard.</span><span class="s" aria-hidden="true">Unconstrained motion.</span>
+      </h1>
+      <p class="heroline">One viewing ray per pixel, recovered from an ordinary video.</p>
+    </div>
+    <a class="scrollcue" href="#paper">Scroll to explore<span>&darr;</span></a>
   </div>
-  <a class="scrollcue" href="#paper">Scroll to explore<span>&darr;</span></a>
 </header>
+<div class="progress" aria-hidden="true"><i id="progressbar"></i></div>
 
 <section id="paper" class="paperhead">
   <div class="container">

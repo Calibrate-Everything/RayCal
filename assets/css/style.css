@@ -290,3 +290,26 @@ h2 { font-weight: 600; }
 
 /* screenshot check (?static): fixed hero height */
 .static .hero { min-height: 900px; }
+
+/* ---------- scroll-driven hero ---------- */
+.scrolly { position: relative; height: 420vh; background: #050608; color: #fff; }
+.scrolly .sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+#herocanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: #050608 url(../video/hero.jpg) center / cover no-repeat; }
+.scrolly .heroshade { position: absolute; inset: 0; }
+.scrolly .herocenter { width: 100%; transition: opacity .2s linear; }
+.scrolly .slogan { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; height: auto; margin: 0 auto; font: 650 clamp(40px, 6vw, 88px)/1.15 var(--sans); letter-spacing: -.02em; color: #fff; }
+.scrolly .slogan .s { grid-area: 1 / 1; position: static; opacity: 0; transform: translateX(70px); filter: blur(8px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1), filter .7s ease; white-space: nowrap; }
+.scrolly .slogan .s.past { transform: translateX(-70px); }
+.scrolly .slogan .s.on { opacity: 1; transform: none; filter: none; }
+.scrolly .scrollcue { position: absolute; bottom: 26px; }
+.progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 40; pointer-events: none; }
+.progress i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2), var(--orange)); transform-origin: 0 0; transform: scaleX(0); }
+@media (max-width: 640px) { .scrolly .slogan .s { white-space: normal; } }
+.static .scrolly { height: 900px; }
+.static .scrolly .sticky { position: relative; height: 900px; }
+
+/* richer reveals: headings slide in from the left, media grows in */
+.head.reveal, .paperhead .container.reveal { transform: translateX(-40px); }
+.theater.reveal, .framed.reveal, .tile.reveal, .deck.reveal, .chart.reveal, .paper.reveal { transform: translateY(40px) scale(.96); }
+.reveal.in { transform: none; }
+.bento .tile:nth-child(3n+2).reveal { transition-delay: .08s; } .bento .tile:nth-child(3n).reveal { transition-delay: .16s; }

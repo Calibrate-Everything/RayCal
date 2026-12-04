@@ -5,11 +5,12 @@
   const STATIC = /[?&]static\b/.test(location.search);   // screenshot check: show posters instead of playing
   if (STATIC) document.documentElement.classList.add('static');
   const ONLY = (location.search.match(/[?&]only=([\w-]+)/) || [])[1];   // screenshot check: show one section
-  if (STATIC && ONLY) document.querySelectorAll('header.hero, section').forEach(x => { if (x.id !== ONLY) x.style.display = 'none'; });
+  if (STATIC && ONLY) document.querySelectorAll('header.scrolly, section').forEach(x => { if (x.id !== ONLY) x.style.display = 'none'; });
 
   // ---- navigation: transparent over the hero, solid below it ----
   const nav = document.querySelector('.topnav');
-  const onScroll = () => nav.classList.toggle('solid', window.scrollY > window.innerHeight * 0.55);
+  const scrolly = document.querySelector('.scrolly');
+  const onScroll = () => nav.classList.toggle('solid', window.scrollY > (scrolly ? scrolly.offsetHeight - window.innerHeight * 1.05 : window.innerHeight * 0.55));
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
   // ---- theme ----
@@ -150,15 +151,41 @@
     drawChart('dist');
   }
 
-  // ---- hero slogans ----
-  const slogans = [...document.querySelectorAll('.slogan .s')];
-  if (slogans.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    let k = 0;
-    setInterval(() => { slogans[k].classList.remove('on'); k = (k + 1) % slogans.length; slogans[k].classList.add('on'); }, 2400);
+  // ---- scroll-driven hero: frames of the ray sphere follow the scroll, the claims slide in turn ----
+  const NFR = 149, canvas = document.getElementById('herocanvas');
+  if (canvas && scrolly) {
+    const ctx = canvas.getContext('2d'), frames = new Array(NFR), slog = [...document.querySelectorAll('.slogan .s')];
+    const center = document.querySelector('.herocenter'), cue = document.querySelector('.scrollcue'), bar = document.getElementById('progressbar');
+    let want = 0, drawn = -1;
+    const src = k => `assets/hero/f${String(k + 1).padStart(3, '0')}.jpg`;
+    const load = k => { if (frames[k]) return; const im = new Image(); im.onload = () => { if (k === want || drawn < 0) draw(); }; im.src = src(k); frames[k] = im; };
+    function size() { const r = devicePixelRatio || 1; canvas.width = Math.round(innerWidth * r); canvas.height = Math.round(innerHeight * r); drawn = -1; draw(); }
+    function draw() {
+      let k = want; while (k > 0 && !(frames[k] && frames[k].complete && frames[k].naturalWidth)) k--;   // nearest loaded frame
+      const im = frames[k]; if (!im || !im.complete || !im.naturalWidth || k === drawn) return;
+      const W = canvas.width, H = canvas.height, sc = Math.max(W / im.naturalWidth, H / im.naturalHeight);
+      const w = im.naturalWidth * sc, h = im.naturalHeight * sc; ctx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); drawn = k;
+    }
+    function update() {
+      const span = scrolly.offsetHeight - innerHeight, fp = (location.search.match(/[?&]p=([\d.]+)/) || [])[1];   // p=: screenshot check of a scroll position
+      const p = STATIC && fp ? +fp : (span > 0 ? Math.min(1, Math.max(0, (scrollY - scrolly.offsetTop) / span)) : 0);
+      want = Math.min(NFR - 1, Math.round(p * (NFR - 1))); load(want); draw();
+      const idx = Math.min(slog.length - 1, Math.floor(p * slog.length * 1.08));
+      slog.forEach((x, i) => { x.classList.toggle('on', i === idx); x.classList.toggle('past', i < idx); });
+      const out = Math.min(1, Math.max(0, (p - 0.86) / 0.14));          // fade the claims out at the end of the hero
+      center.style.opacity = String(1 - out); center.style.transform = `translateY(${-40 * out}px)`;
+      cue.style.opacity = String(Math.max(0, 1 - p * 6));
+      const doc = document.documentElement, q = scrollY / Math.max(1, doc.scrollHeight - innerHeight); bar.style.transform = `scaleX(${q})`;
+    }
+    addEventListener('resize', size); addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+    load(0); size(); update();
+    // load every frame in the background, nearest to the start first
+    let n = 1; const more = () => { for (let c = 0; c < 6 && n < NFR; c++, n++) load(n); if (n < NFR) setTimeout(more, 60); };
+    setTimeout(more, 300);
   }
 
   // ---- reveal on scroll ----
-  const rv = document.querySelectorAll('main .head, main .theater, main .bento .tile, main .framed, main .chart, main .ablate, main .deck, main .paper, main .controls, .bigstat .container, .statrow .stat');
+  const rv = document.querySelectorAll('main .head, .paperhead .container, main .theater, main .bento .tile, main .framed, main .chart, main .ablate, main .deck, main .paper, main .controls, .bigstat .container, .statrow .stat');
   if ('IntersectionObserver' in window && !STATIC) {
     rv.forEach(el => el.classList.add('reveal'));
     const ro = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); ro.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
