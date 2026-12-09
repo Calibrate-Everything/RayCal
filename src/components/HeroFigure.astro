@@ -13,7 +13,7 @@ const {base} = Astro.props;
       <canvas aria-hidden="true"></canvas>
       <figcaption class="opening-copy"><p class="opening-brand"><BrandText/></p>
         <div class="opening-claims">{claims.map((claim, i)=><span class={i===0?'current':''}>{claim}</span>)}</div>
-        <p class="opening-deck">One viewing ray per pixel, recovered from an ordinary video.</p>
+        <p class="opening-deck">Dense ray map from arbitrary video</p>
       </figcaption>
     </div>
   </figure>
