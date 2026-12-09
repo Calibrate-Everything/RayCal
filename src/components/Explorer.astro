@@ -14,10 +14,9 @@ const notes=['Source frame stack','Ground-truth viewing directions',null,'Valid 
   <div class="ex-heading">
     <div><h2 id="explorer-title">Qualitative Results</h2><p>Compare viewing rays, angular error and track support for one sequence at a time.</p></div>
     <aside class="ex-keys" aria-label="How to read the maps">
-      <div class="ex-key"><svg viewBox="0 0 104 104" role="img" aria-label="Angular error wheel: rings at 0.25, 1, 3, and 10 degrees">
-        <image href={base+'fig/legend/wheel.webp'} x="2" y="2" width="100" height="100"/>
+      <div class="ex-key"><div class="ex-wheel"><img src={base+'fig/legend/wheel.webp'} loading="lazy" width="100" height="100" alt=""/><svg viewBox="0 0 104 104" role="img" aria-label="Angular error wheel: rings at 0.25, 1, 3, and 10 degrees">
         {[.25,1,3,10].map((n,i)=><g><circle cx="52" cy="52" r={50*n/(1+n)} fill="none" stroke="white" stroke-width=".9"/><text x="52" y={52+(i%2?1:-1)*50*n/(1+n)}>{n}°</text></g>)}
-      </svg><p><strong>Angular Error</strong>Hue: direction<br/>Saturation: magnitude</p></div>
+      </svg></div><p><strong>Angular Error</strong>Hue: direction<br/>Saturation: magnitude</p></div>
       <div class="ex-key"><div class="ex-scale" role="img" aria-label="Logarithmic support scale: zero to at least one thousand"></div><p><strong>Effective Support</strong>0 → ≥1,000<br/>Observations per control point</p></div>
     </aside>
   </div>
@@ -77,6 +76,9 @@ if(root) new IntersectionObserver((es,io)=>{if(es.some(e=>e.isIntersecting)){io.
 #explorer .ex-key p{font-size:.74rem;line-height:1.4}
 #explorer .ex-key strong{display:block;font-size:.8rem;color:var(--fg)}
 #explorer .ex-key svg{width:62px;height:62px;display:block}
+#explorer .ex-wheel{position:relative}
+#explorer .ex-wheel img{position:absolute;inset:1.923%;width:96.154%;height:96.154%}
+#explorer .ex-wheel svg{position:relative}
 #explorer .ex-key svg text{text-anchor:middle;dominant-baseline:central;font:600 10px var(--sans);fill:#171c1b;stroke:white;stroke-width:2;paint-order:stroke}
 #explorer .ex-scale{width:13px;height:54px;background:linear-gradient(to top,#000 0%,#0e2080 10.03%,#1664de 34.71%,#28b6ec 66.8%,#c4f0ff 100%)}
 #explorer .ex-filters,#explorer .ex-browse{display:grid;gap:.5rem 1rem;align-items:end}

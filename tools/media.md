@@ -15,3 +15,5 @@ python3 tools/media_check.py # verify dimensions, byte counts, duration, audio a
 ```
 
 The hero video poster source key is `assets/video/hero.jpg`; the original scroll sequence is `assets/hero/f001.jpg` through `assets/hero/f149.jpg`. Start with frame 001; never request the entire sequence on page load. The generator does not fetch remote assets. Science figures and result sprites use higher quality than photographic stills; no pixels are theme-inverted during conversion.
+
+The opening scene paints a tiny inline first-frame preview beneath the high-priority responsive poster. To regenerate: `magick assets/hero/f001.jpg -thumbnail 32x18 -strip -quality 48 src/assets/hero-preview.webp`. No additional preview request is required.

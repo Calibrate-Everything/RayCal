@@ -1,11 +1,12 @@
 ---
+import firstPaint from '../assets/hero-preview.webp?inline';
 import BrandText from './BrandText.astro';
 import '../styles/hero.css';
 const claims = ['Any Camera', 'Unknown Distortion', 'No Checkerboard', 'Unconstrained Motion'];
 const {base} = Astro.props;
 ---
 <figure class="opening" data-hero data-media={base+'media/'}>
-    <div class="opening-scene">
+    <div class="opening-scene" style={{backgroundImage: `url("${firstPaint}")`, backgroundPosition:"center", backgroundSize:"cover"}}>
       <picture><source media="(max-width:760px)" srcset={base+'media/f001-640.webp'}/>
         <img class="opening-poster" src={base+'media/f001-1280.webp'} width="1280" height="720" fetchpriority="high" alt="A sphere of viewing rays against a wall of camera images."/>
       </picture>

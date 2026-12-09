@@ -7,4 +7,4 @@ https://tomnotch.com/assets/img/logo/RI_CMU_Logo_Large_2608x463.png (trimmed and
 https://tomnotch.com/assets/img/logo/starlife-logo.png (unaltered).
 
 Current displayed CMU full-color seal: https://tomnotch.com/assets/img/logo/CMU-seal-4c-600x600-min.png (losslessly encoded after resizing, original alpha).
-Current RI logo: https://www.ri.cmu.edu/app/uploads/2024/03/cmu-ri-logo-march-2024.svg (official homepage artwork, removed only the full-canvas white background).
+Current RI logo: https://www.ri.cmu.edu/app/uploads/2024/03/cmu-ri-logo-march-2024.svg (official homepage artwork, standalone left-hand symbol extracted without redrawing; university and institute lettering and white backdrop omitted).

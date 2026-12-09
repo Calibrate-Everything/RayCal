@@ -45,7 +45,7 @@ export default function MethodRayMap({mode='initial',clip,field,grid,fieldKind='
     <div ref={stage} className="mrm-stage" role="region" aria-label={initial?'Initial ray directions':(fieldKind==='reference'?'Video on reference camera directions':'Video on recovered ray directions')}>
       {error&&<div className="mrm-error" role="status">{error} {clip&&<a href={clip.src}>Open source video</a>}</div>}
     </div>
-    {!initial&&clip&&<video ref={videoRef} src={!deckFilm&&active?clip.src:undefined} data-film={clip.src} poster={clip.poster} preload={deckFilm?'none':active?'auto':'none'} playsInline muted loop={!deckFilm} hidden/>}
+    {!initial&&clip&&<video ref={videoRef} src={!deckFilm&&active?clip.src:undefined} data-film={clip.src} poster={active&&!deckFilm?clip.poster:undefined} preload={deckFilm?'none':active?'auto':'none'} playsInline muted loop={!deckFilm} hidden/>}
     {!deckFilm&&<figcaption className="mrm-foot">{initial?(seed.projection==='cylindrical'?'360° longitude · '+seed.halfAngleDeg+'° vertical half-angle':seed.halfAngleDeg+'° horizontal half-angle'):(fieldKind==='reference'?'Reference camera ray map':'Recovered ray map')}
       <small>{initial?'RGB encodes forward, left and up. Drag to orbit.':(fieldKind==='reference'?'Source-video pixels on reference rays, not a recovered estimate.':'Source-video pixels on estimated viewing rays. Drag to orbit.')}</small></figcaption>}
   </figure>;

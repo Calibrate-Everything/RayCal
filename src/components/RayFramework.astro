@@ -76,7 +76,7 @@ const labelStage=(cx:number,cy:number,text:string)=>['Updated','Geometry'].inclu
     <div class="rf-evidence">
       {(s.id==='input'||s.id==='frontend') && <MethodMedia stage={s.id}/>}
       {s.id==='retracking' && <MethodRetracking/>}
-      {s.id==='initial' && <MethodRayMap mode="initial" client:idle/>}
+      {s.id==='initial' && <MethodRayMap mode="initial" client:visible/>}
       {s.id==='output' && <MethodOutput cameras={methodOutputs} client:visible/>}
       {s.id==='admission' && <MethodAdmission/>}
       {s.id==='joint' && <MethodObjective/>}

@@ -5,6 +5,7 @@ const { clips, label, cyclic = true } = Astro.props;
 const initial = clips.length >= 3 ? 1 : 0;
 ---
 <section class="filmstrip" data-cyclic={cyclic && clips.length > 1 ? "true" : "false"} aria-label={label} aria-roledescription="carousel">
+  <noscript><style is:inline>.filmstrip img[data-src]{display:none}</style></noscript>
   <div class="paging" role="group" aria-label={'Browse ' + label}>
     <button class="arrow" data-prev type="button" aria-label={'Previous ' + label} disabled={clips.length <= 1 || (!cyclic && initial === 0)}>‹</button>
     <div class="dots">{clips.map(([,title], i) => <button class="dot" type="button" aria-label={`Show ${i+1}: ${title}`} aria-current={i === initial ? 'true' : undefined}><span></span></button>)}</div>
@@ -12,7 +13,7 @@ const initial = clips.length >= 3 ? 1 : 0;
   </div>
   <div class="rail" tabindex="0" role="group" aria-label={label + ' slides'}>
     {clips.map(([id,title,sub], i) => <article class="slide" aria-roledescription="slide" aria-label={`${i+1} of ${clips.length}: ${title}`}>
-      <Clip id={id} title={title} sizes="(max-width: 760px) calc(100vw - 48px), min(960px, calc(100vw - 48px), max(320px, calc((100svh - 24rem) * 16 / 9)))"/>
+      <Clip deferPoster id={id} title={title} sizes="(max-width: 760px) calc(100vw - 48px), min(960px, calc(100vw - 48px), max(320px, calc((100svh - 24rem) * 16 / 9)))"/>
       <div class="caption"><strong>{title}</strong><span>{sub}</span></div>
     </article>)}
   </div>
@@ -84,6 +85,15 @@ const initial = clips.length >= 3 ? 1 : 0;
     const prefix = Array.from({length:guardCount},(_,i)=>guard(i-guardCount));
     const suffix = Array.from({length:guardCount},(_,i)=>guard(n+i));
     track.prepend(...prefix); track.append(...suffix);
+    // Native lazy loading can prefetch several screens of offscreen carousel images.
+    // Wait until this rail approaches the viewport, then let the browser pick each size.
+    new IntersectionObserver(([entry],observer)=>{
+      if(!entry.isIntersecting)return;
+      observer.disconnect();
+      for(const img of track.querySelectorAll<HTMLImageElement>('img[data-srcset]')){
+        img.srcset=img.dataset.srcset!;img.src=img.dataset.src!;
+      }
+    },{rootMargin:'400px 0px'}).observe(track);
     const slots = [...prefix,...slides,...suffix];
     const offset = (i:number) => {
       const s = slots[i+guardCount].getBoundingClientRect(), t = track.getBoundingClientRect();

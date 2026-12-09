@@ -60,6 +60,8 @@ export default function MethodDeck({cards,kind,label,renderCard,stillSeconds=6})
     film.addEventListener('play',played);film.addEventListener('pause',stopped);
     const error=()=>setFailed(true);
     film.addEventListener('timeupdate',update);film.addEventListener('ended',ended);film.addEventListener('error',error);
+    // preload="none" does not defer posters: keep hidden chapters off the network.
+    if(visible&&film.dataset.poster&&!film.hasAttribute('poster'))film.poster=film.dataset.poster;
     if(visible&&!film.hasAttribute('src'))film.src=film.dataset.film;
     if(visible&&!paused){if(film.ended)film.currentTime=0;film.play().catch(e=>{if(!gone&&e.name==='NotAllowedError')setPaused(true);});}
     else film.pause();

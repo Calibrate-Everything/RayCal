@@ -17,8 +17,9 @@ for(const width of [390,1440]){
  await page.evaluate(()=>localStorage.removeItem('raycal-color-scheme'));await page.reload();await page.emulateMedia({colorScheme:'dark'});
  const bg=await page.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor);
  await page.locator('#explorer').scrollIntoViewIfNeeded();await page.locator('#explorer [data-ex=jump] option').first().waitFor({state:'attached'});await page.locator('#explorer [data-ex=query]').fill('not-a-sequence');await page.waitForFunction(()=>document.querySelector('#explorer [data-ex=count]').textContent==='0 / 0');await page.locator('#explorer [data-ex=query]').fill('');
- await page.locator('#demos .clip-play').first().click();await page.waitForFunction(()=>document.querySelector('#demos video').readyState>=2);
- const selected=await page.locator('#demos video').first().evaluate(v=>({src:v.currentSrc,width:v.videoWidth}));
+ // Rail previews start automatically; exercise explicit, responsive playback on the overview.
+ await page.locator('#video .clip-play').click();await page.waitForFunction(()=>document.querySelector('#video video').readyState>=2);
+ const selected=await page.locator('#video video').evaluate(v=>({src:v.currentSrc,width:v.videoWidth}));
  console.log(JSON.stringify({width,initial,bg,selected,bad,errors}));
  if(errors.length||bad.length)throw Error('Browser errors');
  await page.close();

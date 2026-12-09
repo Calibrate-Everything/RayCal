@@ -9,7 +9,7 @@ export default function MethodCameraClips({stage}){
     <MethodDeck cards={cards} kind={stage} label={tracked?'Optical-flow tracks':'Input videos'} renderCard={(c,{front,setFilm})=>{
       const poster=base+(tracked?c.tracksPoster:c.poster);
       return front?<video ref={setFilm} controls muted playsInline preload="none" width={c.width} height={c.height}
-        data-film={base+(tracked?c.tracks:c.video)} poster={poster} aria-label={c.label+(tracked?' with optical-flow tracks':' input video')}/>:
+        data-film={base+(tracked?c.tracks:c.video)} data-poster={poster} aria-label={c.label+(tracked?' with optical-flow tracks':' input video')}/>:
         <img src={poster} alt="" loading="lazy" width={c.width} height={c.height}/>;
     }}/>
     {tracked&&<small className="md-note">White rings mark the current observations. Blue trails fade into the past.</small>}

@@ -131,4 +131,4 @@
 .opening-deck {max-width:none;white-space:nowrap;font-size:clamp(.64rem,3.2vw,1.18rem)}
 .org-marks {display:flex;flex-wrap:wrap}
 .org-marks a:first-child img {width:auto;height:clamp(1.8rem,3vw,2.6rem);filter:none!important}
-.org-marks a:nth-child(2) img {height:clamp(1.05rem,1.65vw,1.65rem)}
+.org-marks a:nth-child(2) img {height:clamp(1.8rem,3vw,2.6rem)}
