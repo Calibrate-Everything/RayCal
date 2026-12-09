@@ -4,7 +4,7 @@ import * as T from 'three';
 import {TrackballControls} from 'three/addons/controls/TrackballControls.js';
 import '../styles/sphere-viewer.css';
 
-const srgb=v=>T.ColorManagement.toWorkingColorSpace(new T.Color(v,v,v),T.SRGBColorSpace).r;
+const srgb=v=>T.ColorManagement.colorSpaceToWorking(new T.Color(v,v,v),T.SRGBColorSpace).r;
 const lut=Float32Array.from({length:256},(_,i)=>srgb(i/255));
 const axis=n=>[...Array.from({length:Math.ceil((n-1)/4)},(_,i)=>4*i),n-1];
 function decode(buf,format,grid){

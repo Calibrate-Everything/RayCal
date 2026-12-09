@@ -2,6 +2,7 @@
 import gzip
 import hashlib
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -80,3 +81,4 @@ sc.add_line_segments('/Observations',np.zeros((1,2,3),np.float32),(190,125,55),
                      thickness=.65,thickness_units='screen').visible=False
 (out/'optimization.html').write_text(srv.get_scene_serializer().as_html(dark_mode=False))
 srv.stop()
+subprocess.run(['node', str(root / 'tools/update-viser-timer.mjs'), str(out / 'optimization.html')], check=True)
