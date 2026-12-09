@@ -89,8 +89,9 @@ export async function setupExplorer(root) {
     if(since!==null)elapsed+=performance.now()-since;
     since=null;cancelAnimationFrame(frame);
   }
+  let playBlocked=false, heldPointer=null;
   function paintClock(){
-    if(film){progress(film.duration>0 && Number.isFinite(film.duration)?film.currentTime/film.duration:0);}
+    if(film&&!playBlocked){progress(film.duration>0 && Number.isFinite(film.duration)?film.currentTime/film.duration:0);}
     else progress((elapsed+(since===null?0:performance.now()-since))/8000);
     frame=requestAnimationFrame(paintClock);
   }
@@ -100,24 +101,40 @@ export async function setupExplorer(root) {
     autoButton.setAttribute('aria-label',label);autoButton.title=label;autoButton.textContent=auto?'Ⅱ':'▶';
     if(film)film.loop=!enabled;
     if(!ready||!enabled||sleeping||!inView||document.hidden)return;
-    if(!film)since=performance.now();
+    if(!film||playBlocked)since=performance.now();
     paintClock();
-    if(film && !film.ended)return; // Includes a reader-paused input video.
-    tick=setTimeout(()=>{
-      if(document.fullscreenElement||document.querySelector('.sphere-expanded')||root.querySelector('details[open]')||root.querySelector('a.baseline-paper:focus,select:focus,input:focus,canvas:focus,video:focus,.sphere-tools :focus')){if(!film){freezeClock();elapsed=0;}schedule();}
-      else step(1);
-    },film?250:Math.max(0,8000-elapsed));
+    if(film && !playBlocked && !film.ended)return;
+    const advance=()=>{
+      // Focus survives a completed select, slider drag or orbit, sometimes
+      // indefinitely. Only an ongoing interaction should defer a due advance.
+      if(heldPointer!==null||document.fullscreenElement||document.querySelector('.sphere-expanded')||
+         root.querySelector('details[open]')||root.querySelector('.ex-filters input[type=search]:focus')||
+         (CSS.supports('selector(select:open)')&&root.querySelector('select:open'))){
+        tick=setTimeout(advance,250);
+      } else step(1);
+    };
+    tick=setTimeout(advance,film&&!playBlocked?250:Math.max(0,8000-elapsed));
   }
+  root.addEventListener('pointerdown',e=>{heldPointer=e.pointerId;},{capture:true});
+  const released=e=>{if(heldPointer===e.pointerId)heldPointer=null;};
+  for(const name of ['pointerup','pointercancel'])window.addEventListener(name,released,true);
+  window.addEventListener('blur',()=>{heldPointer=null;});
   function syncFilm(){
-    if(!film)return;
-    if(ready&&!document.hidden&&inView&&!sleeping&&(!reduced.matches||auto)&&!stopped)film.play().catch(()=>{});
-    else film.pause();
+    const video=film;
+    if(!video)return;
+    if(ready&&!document.hidden&&inView&&!sleeping&&(!reduced.matches||auto)&&!stopped){
+      if(!video.ended)video.play().catch(err=>{
+        // A decoded frame is already visible. Browsers which forbid autoplay
+        // may still browse it as a still; the native play control stays usable.
+        if(video===film && err.name==='NotAllowedError' && !playBlocked){playBlocked=true;schedule();}
+      });
+    } else video.pause();
   }
   const io=new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;schedule();syncFilm();});
   io.observe(field('panels'));
   document.addEventListener('visibilitychange',()=>{schedule();syncFilm();});
   reduced.addEventListener('change',()=>{auto=!reduced.matches;schedule();syncFilm();});
-  autoButton.onclick=()=>{auto=!auto;schedule();if(auto)syncFilm();};
+  autoButton.onclick=()=>{auto=!auto;schedule();if(auto){stopped=false;syncFilm();}};
   function step(d){if(active.length){pos=(pos+d+active.length)%active.length;draw();}}
   function draw(){
     const r=active[pos];jump.selectedIndex=pos;
@@ -126,7 +143,7 @@ export async function setupExplorer(root) {
     empty.hidden=!!r;empty.textContent='No matching sequences. Try another set or search term.';
     field('panels').hidden=!r;
     field('name').textContent=r?.title??'';field('seq').textContent=r?.sequence??'';
-    ready=false;freezeClock();elapsed=0;progress(0);film=null;release();stopped=false;schedule();
+    playBlocked=false;ready=false;freezeClock();elapsed=0;progress(0);film=null;release();stopped=false;schedule();
     if(!r){root.querySelectorAll('.ex-visual,.ex-layer').forEach(v=>v.replaceChildren());return;}
     const epoch=generation, pending=[];
     function visualReady(node){
@@ -170,10 +187,10 @@ export async function setupExplorer(root) {
         const video=make('video');film=video;video.src=base+clip.src;video.controls=false;video.playsInline=true;video.muted=video.defaultMuted=true;video.loop=true;video.preload='auto';video.setAttribute('aria-label','Input clip for '+r.sequence);
         video.addEventListener('ended',()=>{if(film===video)schedule();});
         video.addEventListener('pause',()=>{if(film===video&&!video.ended&&inView&&!document.hidden&&!sleeping)stopped=true;});
-        video.addEventListener('play',()=>{if(film===video)stopped=false;});
+        video.addEventListener('play',()=>{if(film===video){stopped=false;if(playBlocked){playBlocked=false;elapsed=0;schedule();}}});
         let finish;
         pending.push(new Promise(ok=>{finish=ok;}));
-        video.addEventListener('canplay',finish,{once:true});
+        video.addEventListener('loadeddata',finish,{once:true});
         video.addEventListener('error',()=>{
           if(film!==video)return;
           const wasReady=ready;
