@@ -55,6 +55,7 @@ const initial = clips.length >= 3 ? 1 : 0;
   .rail.dragging { scroll-snap-type:none; cursor:grabbing; user-select:none }
 </style>
 <script>
+  import {observePosters} from '../lib/clip-posters';
   for (const wrapper of document.querySelectorAll<HTMLElement>('.filmstrip')) {
     const track = wrapper.querySelector<HTMLElement>('.rail')!;
     const slides = Array.from(track.querySelectorAll<HTMLElement>('.slide'));
@@ -85,15 +86,7 @@ const initial = clips.length >= 3 ? 1 : 0;
     const prefix = Array.from({length:guardCount},(_,i)=>guard(i-guardCount));
     const suffix = Array.from({length:guardCount},(_,i)=>guard(n+i));
     track.prepend(...prefix); track.append(...suffix);
-    // Native lazy loading can prefetch several screens of offscreen carousel images.
-    // Wait until this rail approaches the viewport, then let the browser pick each size.
-    new IntersectionObserver(([entry],observer)=>{
-      if(!entry.isIntersecting)return;
-      observer.disconnect();
-      for(const img of track.querySelectorAll<HTMLImageElement>('img[data-srcset]')){
-        img.srcset=img.dataset.srcset!;img.src=img.dataset.src!;
-      }
-    },{rootMargin:'400px 0px'}).observe(track);
+    observePosters(track.querySelectorAll<HTMLImageElement>('img[data-srcset]'));
     const slots = [...prefix,...slides,...suffix];
     const offset = (i:number) => {
       const s = slots[i+guardCount].getBoundingClientRect(), t = track.getBoundingClientRect();

@@ -1,3 +1,4 @@
+import {setBaselineText} from '../../src/lib/baseline-papers.js';
 // Results explorer: one JPEG sprite per sequence group (assets/results/<group>.jpg, the paper's error and support style)
 // and assets/results/meta.json with each row's offset and scores. Rows are drawn as scaled background windows.
 (function () {
@@ -34,7 +35,8 @@
     ours.innerHTML = r.ours ? `RayCal <b>${fmt(r.ours[0])}&deg;</b> / ${fmt(r.ours[1])}&deg;` : 'RayCal –';
     m.appendChild(ours);
     const best = document.createElement('span'); best.className = 'num';
-    best.innerHTML = r.best ? `best baseline (${r.best[0]}) <b>${fmt(r.best[1])}&deg;</b> / ${fmt(r.best[2])}&deg;` : 'no baseline output';
+    best.innerHTML = r.best ? `best baseline (<span></span>) <b>${fmt(r.best[1])}&deg;</b> / ${fmt(r.best[2])}&deg;` : 'no baseline output';
+    if (r.best) setBaselineText(best.querySelector('span'), r.best[0]);
     m.appendChild(best);
     const note = document.createElement('span'); note.className = 'num'; note.textContent = 'Mean / P90';
     m.appendChild(note);

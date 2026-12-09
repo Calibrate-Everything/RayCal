@@ -7,7 +7,8 @@ export default function MethodCameraClips({stage}){
   const tracked=stage==='frontend';
   return <div className="method-clips">
     <MethodDeck cards={cards} kind={stage} label={tracked?'Optical-flow tracks':'Input videos'} renderCard={(c,{front,setFilm})=>{
-      const poster=base+(tracked?c.tracksPoster:c.poster);
+      // Keep full lossless textures for the scientific viewer; these cards only need a display still.
+      const poster=base+(tracked?c.tracksPoster:c.poster).replace('.webp','-preview.webp');
       return front?<video ref={setFilm} controls muted playsInline preload="none" width={c.width} height={c.height}
         data-film={base+(tracked?c.tracks:c.video)} data-poster={poster} aria-label={c.label+(tracked?' with optical-flow tracks':' input video')}/>:
         <img src={poster} alt="" loading="lazy" width={c.width} height={c.height}/>;

@@ -28,6 +28,8 @@ try {
     console.log({width,requests:requests.length,...stats});
     assert.deepEqual(requests.filter(p=>/\/fig\/method-figure2\/|\/fig\/legend\/wheel\.webp$|\/_astro\/MethodRayMap\.|\.mp4$/.test(p)),[],
       'Hidden method chapters, Explorer legend and video should not be requested on arrival');
+    assert(!requests.some(p=>/\/(?:noto-sans-latin[^/]*\.woff2|raycal-video-\d+\.webp|optimization-states[^/]*\.js|sphere-150\.webp)$/.test(p)),
+      'Offscreen diagram font, overview poster, optimization state and result row previews must wait');
     const posters=await page.locator('.rail .slide .clip-play img[data-src]').evaluateAll(imgs=>
       imgs.map(img=>new URL(img.dataset.src,document.baseURI).pathname.replace(/-\d+\.webp$/,'')));
     assert(!requests.some(path=>posters.some(stem=>path.startsWith(stem+'-')&&path.endsWith('.webp'))),

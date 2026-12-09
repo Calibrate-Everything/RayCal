@@ -1,5 +1,3 @@
-import states from './optimization-states.json';
-
 async function loadArchive(base){
   const get=async name=>{const r=await fetch(base+name);if(!r.ok)throw Error(name);return r};
   const [meta,bytes]=await Promise.all([get('geometry.json').then(r=>r.json()),get('geometry.bin.gz').then(r=>r.arrayBuffer())]);
@@ -23,7 +21,7 @@ export function mountOptimization(lab){
     loading=true; retry.hidden=true;
     try{
       frame.hidden=false;frame.style.visibility='hidden';frame.src=base+'optimization.html';
-      const archive=await loadArchive(base);
+      const [archive,{default:states}]=await Promise.all([loadArchive(base),import('./optimization-states.json')]);
       let viewer;
       for(let i=0;i<240;i++){
         viewer=frame.contentWindow?.__viserMutable;

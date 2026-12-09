@@ -53,7 +53,7 @@ try {
  const map=root.locator('[data-layer=base]');assert.equal(await map.locator('mask').count(),1);
  assert.equal(await root.locator('[data-layer=ours] mask').count(),0,'do not transfer a method mask across runs');
  assert.equal(await root.locator('.ex-layer > svg').count(),2,'show the original archive pair');
- assert.equal(await root.locator('.ex-metrics a[href]').count(),0,'archive results never link to another run');
+ assert.equal(await root.locator('.ex-metrics [data-panel] > a[href]').count(),0,'archive metric image links never point to another run');
  const pic=map.locator('image[mask]');const masked=await map.screenshot();
  await pic.evaluate(el=>el.removeAttribute('mask'));assert.ok(!masked.equals(await map.screenshot()),'verified PNG changes the rendered panel');
  await f('query').fill('MH_01_easy');assert.ok((await f('jump').locator('option').count())>0);

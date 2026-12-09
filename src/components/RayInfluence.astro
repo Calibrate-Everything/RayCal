@@ -36,16 +36,16 @@ const rows = [
   <noscript>Enable JavaScript to change the representation and perturb a sample.</noscript>
 </figure>
 <script>
-  import {mountRayInfluence} from '../lib/ray-influence.js';
+  const mount=(el:Element)=>import('../lib/ray-influence.js').then(m=>m.mountRayInfluence(el));
   const elements = document.querySelectorAll<HTMLElement>('[data-ray-influence]');
   if ('IntersectionObserver' in window) {
     const near = new IntersectionObserver(entries => {
       for (const entry of entries) if (entry.isIntersecting) {
-        near.unobserve(entry.target); mountRayInfluence(entry.target);
+        near.unobserve(entry.target); void mount(entry.target);
       }
     }, { rootMargin: '250px' });
     elements.forEach(el => near.observe(el));
-  } else elements.forEach(mountRayInfluence);
+  } else elements.forEach(mount);
 </script>
 <style>
 .ray-influence{margin:0;min-width:0;color:var(--fg);text-align:left}

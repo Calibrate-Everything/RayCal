@@ -1,6 +1,6 @@
 ---
 import manifest from '../../public/media/manifest.json';
-const {id,title,deferPoster=false,sizes="(max-width: 700px) 80vw, 40vw"}=Astro.props;
+const {id,title,deferPoster=true,sizes="(max-width: 700px) 80vw, 40vw"}=Astro.props;
 const base=import.meta.env.BASE_URL.replace(/\/$/,'');
 const entry=ext=>manifest.assets['assets/video/'+id+'.'+ext];
 const posters=entry('jpg').variants, sources=entry('mp4').variants;
@@ -10,9 +10,11 @@ const dimensions={width:entry('jpg').width,height:entry('jpg').height};
 <div class="clip" data-sources={JSON.stringify(sources.map(v=>({w:v.width,url:base+v.src})))}>
 <button class="clip-play" type="button" aria-label={'Play '+title}>
 <img loading="lazy" decoding="async" {...dimensions} src={deferPoster?undefined:src} srcset={deferPoster?undefined:srcset} data-src={deferPoster?src:undefined} data-srcset={deferPoster?srcset:undefined} sizes={sizes} alt={title}/>
-{deferPoster&&<noscript><img loading="lazy" {...dimensions} src={src} srcset={srcset} sizes={sizes} alt={title}/></noscript>}<span aria-hidden="true">▶</span></button>
+{deferPoster&&<noscript><style is:inline>.clip img[data-src]{display:none}</style><img loading="lazy" {...dimensions} src={src} srcset={srcset} sizes={sizes} alt={title}/></noscript>}<span aria-hidden="true">▶</span></button>
 <video hidden playsinline controls preload="none" aria-label={title}></video></div>
 <script>
 import { installClips } from '../lib/clip-playback';
+import {observePosters} from '../lib/clip-posters';
+observePosters(document.querySelectorAll<HTMLImageElement>('#video img[data-srcset]'));
 installClips();
 </script>

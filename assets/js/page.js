@@ -1,3 +1,4 @@
+import {baselinePapers} from '../../src/lib/baseline-papers.js';
 // Project page: navigation, theme, demo theater, web-video grid, lazy playback, results chart, BibTeX copy.
 (function () {
   'use strict';
@@ -138,7 +139,7 @@
         s += `<rect class="fail" x="${L}" y="${y + 20}" width="${x(100) - L}" height="13" rx="4"/><text class="val failtxt" x="${x(100) + 7}" y="${y + 31}">all baselines fail</text>`;
       } else {
         const [bv, bn, bf] = base, f = bf ? ` (${bf}% fail)` : '';
-        s += `<rect class="base" x="${L}" y="${y + 20}" width="${Math.max(3, x(bv) - L)}" height="13" rx="4"/><text class="val" x="${x(bv) + 7}" y="${y + 31}">${fmt(bv)}° ${bn}${f}</text>`;
+        s += `<rect class="base" x="${L}" y="${y + 20}" width="${Math.max(3, x(bv) - L)}" height="13" rx="4"/><text class="val" x="${x(bv) + 7}" y="${y + 31}">${fmt(bv)}° <a href="${baselinePapers.get(bn)}" text-decoration="underline">${bn}</a>${f}</text>`;
       }
     });
     chart.innerHTML = s + '</svg><p class="chartkey"><span><i style="background:var(--accent)"></i>RayCal</span><span><i style="background:var(--base)"></i>Strongest baseline</span><span><i class="failkey"></i>All baselines fail or unsupported</span></p>';

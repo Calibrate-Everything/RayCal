@@ -1,3 +1,4 @@
+import {setBaselineText} from './baseline-papers.js';
 import {setBrandText} from './brand.js';
 // Load only the selected collection; keep exactly one case mounted.
 const ns = 'http://www.w3.org/2000/svg';
@@ -95,7 +96,7 @@ export async function setupExplorer(root) {
     paintClock();
     if(film && !film.ended)return; // Includes a reader-paused input video.
     tick=setTimeout(()=>{
-      if(document.fullscreenElement||document.querySelector('.sphere-expanded')||root.querySelector('details[open]')||root.querySelector('select:focus,input:focus,canvas:focus,video:focus,.sphere-tools :focus')){if(!film){freezeClock();elapsed=0;}schedule();}
+      if(document.fullscreenElement||document.querySelector('.sphere-expanded')||root.querySelector('details[open]')||root.querySelector('a.baseline-paper:focus,select:focus,input:focus,canvas:focus,video:focus,.sphere-tools :focus')){if(!film){freezeClock();elapsed=0;}schedule();}
       else step(1);
     },film?250:Math.max(0,8000-elapsed));
   }
@@ -142,7 +143,7 @@ export async function setupExplorer(root) {
       if(isError){
         // The archive can come from a different run of this case. Use its own
         // method-specific crop/mask only; never borrow a featured result.
-        const link=p.querySelector('a');
+        const link=p.querySelector(':scope > a');
         if(r.path){link.href=visual.src;link.setAttribute('aria-label','Open full-size '+label);}
         else{link.removeAttribute('href');link.removeAttribute('aria-label');}
       } else if(k==='stack'&&clip?.case===r.case){
@@ -163,7 +164,9 @@ export async function setupExplorer(root) {
         }).catch(()=>{if(generation===epoch)v.replaceChildren(visual);});
       }
       else if(r.path){node=make('a');node.href=visual.src;node.setAttribute('aria-label','Open full-size '+label);node.append(visual);}
-      v.replaceChildren(node);p.querySelector(isError?'strong':'figcaption strong').textContent=captions[i][0];setBrandText(p.querySelector(isError?'small':'figcaption small'),captions[i][1]);
+      v.replaceChildren(node);p.querySelector(isError?'strong':'figcaption strong').textContent=captions[i][0];
+      const note = p.querySelector(isError?'small':'figcaption small');
+      if(k==='base') setBaselineText(note,captions[i][1]); else setBrandText(note,captions[i][1]);
     }
 
   }

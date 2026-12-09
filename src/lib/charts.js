@@ -1,3 +1,4 @@
+import {baselinePapers} from './baseline-papers.js';
   const CHARTS = {
     dist: { lede: 'Distortion study: 16 strongly distorted cameras, 54 videos each (Table 3). Mean angular error of RayCal and of the strongest of four baselines per camera, on log scale; failure rates in brackets. Shear, rotated-panorama and catadioptric cameras defeat every baseline.',
       rows: [
@@ -26,12 +27,12 @@
         s += `<rect class="fail" x="${L}" y="${y + 20}" width="${x(100) - L}" height="13" rx="4"/><text class="val failtxt" x="${x(100) + 7}" y="${y + 31}">all baselines fail</text>`;
       } else {
         const [bv, bn, bf] = base, f = bf ? ` (${bf}% fail)` : '';
-        s += `<rect class="base" x="${L}" y="${y + 20}" width="${Math.max(3, x(bv) - L)}" height="13" rx="4"/><text class="val" x="${x(bv) + 7}" y="${y + 31}">${fmt(bv)}° ${bn}${f}</text>`;
+        s += `<rect class="base" x="${L}" y="${y + 20}" width="${Math.max(3, x(bv) - L)}" height="13" rx="4"/><text class="val" x="${x(bv) + 7}" y="${y + 31}">${fmt(bv)}° <a href="${baselinePapers.get(bn)}" text-decoration="underline">${bn}</a>${f}</text>`;
       }
     });
     chart.innerHTML = s + '</svg><p class="chartkey"><span><i style="background:var(--accent)"></i>RayCal</span><span><i style="background:var(--base)"></i>Strongest baseline</span><span><i class="failkey"></i>All baselines fail or unsupported</span></p>';
     const table=document.createElement('table');table.className='mobile-chart';
-    table.innerHTML='<thead><tr><th>Camera</th><th>RayCal</th><th>Best baseline</th></tr></thead><tbody>'+C.rows.map(([cam,sub,ours,base])=>`<tr><td>${cam}<br><small>${sub}</small></td><td>${fmt(ours)}°</td><td>${base==='F'?'No successful baseline':fmt(base[0])+'° · '+base[1]+(base[2]?' ('+base[2]+'% fail)':'')}</td></tr>`).join('')+'</tbody>';chart.append(table);
+    table.innerHTML='<thead><tr><th>Camera</th><th>RayCal</th><th>Best baseline</th></tr></thead><tbody>'+C.rows.map(([cam,sub,ours,base])=>`<tr><td>${cam}<br><small>${sub}</small></td><td>${fmt(ours)}°</td><td>${base==='F'?'No successful baseline':fmt(base[0])+'° · <a href="'+baselinePapers.get(base[1])+'">'+base[1]+'</a>'+(base[2]?' ('+base[2]+'% fail)':'')}</td></tr>`).join('')+'</tbody>';chart.append(table);
     lede.textContent = C.lede;
   }
   if (chart) {

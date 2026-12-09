@@ -1,11 +1,12 @@
 ---
+import BaselineText from './BaselineText.astro';
 import BrandText from './BrandText.astro';
 ---
 <aside class="result-highlights wrap" aria-label="Research highlights">
-  <div class="highlight-feature"><strong data-spectrum>11×</strong><div><b>Lower angular error on tangential fisheye</b><p><BrandText/>: 0.24° · DroidCalib: 2.70°<br/>Best of four baselines</p></div></div>
+  <div class="highlight-feature"><strong data-spectrum>11×</strong><div><b>Lower angular error on tangential fisheye</b><p><BrandText/>: 0.24° · <BaselineText text="DroidCalib"/>: 2.70°<br/>Best of four baselines</p></div></div>
+  <div><b>7.5×</b><p>Lower mean angular error than <BaselineText text="PRaDA"/>, the strongest baseline on Replica’s fisheye (0.02° vs. 0.15°)</p></div>
   <div><b>0.02°</b><p>Mean angular error on Replica’s 180° fisheye</p></div>
-  <div><b>0.07°</b><p>Mean error on Replica’s full 360° panoramas, versus 12.9° for UniK3D</p></div>
-  <div><b>7.5×</b><p>Lower mean angular error than PRaDA, the strongest baseline on Replica’s fisheye (0.02° vs. 0.15°)</p></div>
+  <div><b>0.07°</b><p>Mean error on Replica’s full 360° panoramas, versus 12.9° for <BaselineText text="UniK3D"/></p></div>
 </aside>
 <script>
   // A single phase drives both text masks. Their offsets differ only by the

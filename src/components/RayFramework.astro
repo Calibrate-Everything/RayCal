@@ -97,6 +97,7 @@ const labelStage=(cx:number,cy:number,text:string)=>['Updated','Geometry'].inclu
     const diagram=root.querySelector<SVGSVGElement>('.rf-map')!;
     const targets=Array.from(diagram.querySelectorAll<SVGRectElement>('[data-stage]'));
     const load=new IntersectionObserver(entries=>{if(!entries.some(e=>e.isIntersecting))return;
+      diagram.classList.add('rf-near');
       diagram.querySelectorAll<SVGImageElement>('[data-rf-src]').forEach(el=>el.setAttribute('href',el.dataset.rfSrc!));load.disconnect();
     },{rootMargin:'180px'});load.observe(overview);
     const mobile=matchMedia('(max-width: 767px)');
@@ -229,7 +230,8 @@ const labelStage=(cx:number,cy:number,text:string)=>['Updated','Geometry'].inclu
 .ray-framework :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 [data-overview]{position:relative;overflow:hidden;touch-action:pan-y pinch-zoom;transition:padding .5s var(--curve)}
 .rf-map{display:block;width:100%;height:auto;transform-origin:center;transition:transform .5s var(--curve)}
-.rf-map text{font-family:RayMethodNoto,var(--sans,sans-serif);text-anchor:middle;font-weight:650;fill:#172a3c;letter-spacing:0;user-select:text;-webkit-user-select:text;cursor:text}.rf-note{font-size:24px}
+.rf-map.rf-near text{font-family:RayMethodNoto,var(--sans,sans-serif)}
+.rf-map text{font-family:var(--sans,sans-serif);text-anchor:middle;font-weight:650;fill:#172a3c;letter-spacing:0;user-select:text;-webkit-user-select:text;cursor:text}.rf-note{font-size:24px}
 .rf-level{opacity:var(--level,1);transition:opacity .35s ease}[data-hole]{fill-opacity:0;transition:fill-opacity .35s}.rf-target{fill:transparent;stroke:none;cursor:pointer;-webkit-tap-highlight-color:transparent}.rf-target:focus-visible{stroke:var(--accent);stroke-width:4;outline:none}
 .rf-pulse{fill:var(--accent);pointer-events:none;transform-box:fill-box;transform-origin:center;animation:rf-pulse 3s ease-out infinite}[data-explored] .rf-pulse{display:none}
 @keyframes rf-pulse{0%{transform:scale(.7);opacity:.5}50%,100%{transform:scale(3);opacity:0}}

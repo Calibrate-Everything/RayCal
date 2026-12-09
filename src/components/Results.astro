@@ -1,4 +1,5 @@
 ---
+import BaselineText from './BaselineText.astro';
 import { preview, cameraLabel } from '../lib/quantitative-previews';
 import BrandText from './BrandText.astro';
 import { quantitativeResults as results } from '../lib/quantitative-results';
@@ -9,6 +10,7 @@ function position(n: number, ticks: number[], log = false) {
   return (scale(n) - lo) / (hi - lo) * 100;
 }
 ---
+<noscript><style is:inline>img[data-quant-src]{display:none}</style></noscript>
 <section id="results" aria-labelledby="quant-title">
   <div class="wrap">
     <h2 id="quant-title">Quantitative Results</h2>
@@ -49,7 +51,10 @@ function position(n: number, ticks: number[], log = false) {
                   return (
                   <li class="quant-row">
                     <div class:list={['quant-label',{'with-preview':pic}]}>
-                      {pic && <img class={pic.type} src={pic.src} alt={pic.alt} width={pic.width} height={pic.height} loading="lazy" decoding="async"/>}
+                      {pic && <>
+                        <img class={pic.type} data-quant-src={pic.src} alt={pic.alt} width={pic.width} height={pic.height} loading="lazy" decoding="async"/>
+                        <noscript><img class={pic.type} src={pic.src} alt={pic.alt} width={pic.width} height={pic.height} loading="lazy"/></noscript>
+                      </>}
                       <span><strong>{cameraLabel(name)}</strong>{note && <small>{note}</small>}</span>
                     </div>
                     {marks.map(({number, label}, j) => {
@@ -63,7 +68,7 @@ function position(n: number, ticks: number[], log = false) {
                       const paint = id === 'ablation' ? `--start:var(--neutral);--end:color-mix(in oklab,var(--neutral),${deltaTone} ${100*strength}%);` : '';
                       return <div class:list={['quant-track',j ? 'second' : 'first',{missing:number===null}]} style={`--origin:${origin}%;--tip:${Math.max(origin,end)}%;--grow-ms:${Math.round(230+6*Math.abs(end-origin))}ms;${paint}`}>
                         {number !== null && <b aria-hidden="true" class:list={[j ? 'second' : 'first',{unchanged:number===0}]} style={`left:${Math.min(origin,end)}%;width:${Math.abs(end-origin)}%;--bar-origin:${negative?"right":"left"};--angle:${negative?270:90}deg`}></b>}
-                        <div class="quant-value"><span class:list={[{'sr-only':id !== 'ablation'}]}><BrandText text={series[j]}/>: </span>{label}</div>
+                        <div class="quant-value"><span class:list={[{'sr-only':id !== 'ablation'}]}><BrandText text={series[j]}/>: </span><BaselineText text={label}/></div>
                       </div>;
                     })}
                   </li>
@@ -80,6 +85,16 @@ function position(n: number, ticks: number[], log = false) {
 </section>
 
 <script>
+  // Native lazy loading can request whole result rows while still at the hero
+  // on slow networks. Only arm images in the tab the reader is approaching.
+  const arm=(panel:Element)=>panel.querySelectorAll<HTMLImageElement>('img[data-quant-src]:not([src])').forEach(img=>img.src=img.dataset.quantSrc!);
+  const near=new IntersectionObserver(entries=>{
+    for(const entry of entries)if(entry.isIntersecting){
+      arm(entry.target);
+      near.unobserve(entry.target);
+    }
+  },{rootMargin:'240px'});
+  document.querySelectorAll('#results [role=tabpanel]').forEach(panel=>near.observe(panel));
   const root = document.querySelector('#results .quant');
   if (root) {
     const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
@@ -91,6 +106,7 @@ function position(n: number, ticks: number[], log = false) {
     },{threshold:.12});
     io.observe(root);
     const select = (selected: number) => {
+      arm(panels[selected]);
       tabs.forEach((tab, i) => {
         const active = i === selected;
         tab.setAttribute('aria-selected', String(active));

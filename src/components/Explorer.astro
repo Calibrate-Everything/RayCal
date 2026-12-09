@@ -1,4 +1,5 @@
 ---
+import BaselineText from './BaselineText.astro';
 import BrandText from './BrandText.astro';
 import {existsSync} from 'node:fs';
 import featured from '../../public/explorer/featured.json';
@@ -45,7 +46,7 @@ const notes=['Source frame stack','Ground-truth viewing directions',null,'Valid 
           {['base','ours'].map((key,j)=><span data-panel={key}>
             <a href={base+r.path+key+'.webp'}><BrandText text={j?'RayCal':'Best Baseline'}/></a>
             <strong>{angle(j?r.ours:r.best.slice(1) as number[])}</strong>
-            <small><BrandText text={j?'RayCal':String(r.best[0])}/> · mean / P90</small>
+            <small>{j ? <BrandText/> : <BaselineText text={String(r.best[0])}/>} · mean / P90</small>
           </span>)}
         </span>
         <small id="ex-comparison-help">Drag the divider or use the arrow keys to compare.</small>
@@ -60,7 +61,20 @@ const notes=['Source frame stack','Ground-truth viewing directions',null,'Valid 
 </div></section>
 <script>
 const root=document.querySelector<HTMLElement>('#explorer');
-if(root) new IntersectionObserver((es,io)=>{if(es.some(e=>e.isIntersecting)){io.disconnect();import('../lib/explorer.js').then(m=>m.setupExplorer(root));}},{rootMargin:'300px'}).observe(root);
+if(root){
+  // A chapter opening can temporarily move the distant Explorer through
+  // the browser's look-ahead region. Don't mount its movie and 3D renderer
+  // until the heading or actual panels are visible (or a control is focused).
+  let started=false;
+  const mount=()=>{
+    if(started)return;
+    started=true;io.disconnect();root.removeEventListener('focusin',mount);
+    import('../lib/explorer.js').then(m=>m.setupExplorer(root));
+  };
+  const io=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))mount()});
+  root.querySelectorAll('.ex-heading,.ex-panels,.ex-filters').forEach(el=>io.observe(el));
+  root.addEventListener('focusin',mount);
+}
 </script>
 <style is:global>
 #explorer .ex-panels[hidden],#explorer [hidden]{display:none}
@@ -131,7 +145,7 @@ if(root) new IntersectionObserver((es,io)=>{if(es.some(e=>e.isIntersecting)){io.
 #explorer input[data-ex=split]{position:absolute;inset:0;cursor:ew-resize;width:100%;height:100%;margin:0;padding:0;opacity:0;touch-action:pan-y}
 #explorer .ex-wipe:has(:focus-visible){outline:3px solid var(--accent);outline-offset:3px}
 #explorer .ex-metrics{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
-#explorer .ex-metrics a{font-size:.8rem;color:var(--fg);font-weight:650;text-decoration-thickness:1px}
+#explorer .ex-metrics [data-panel]>a{font-size:.8rem;color:var(--fg);font-weight:650;text-decoration-thickness:1px}
 #explorer .ex-metrics a:not([href]){text-decoration:none}
 #explorer #ex-comparison-help{margin-top:.5rem}
 #explorer .ex-panels h4{min-height:0;font-size:.87rem;display:block;margin:0 0 .4rem}

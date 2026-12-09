@@ -1,4 +1,5 @@
 ---
+import BaselineText from './BaselineText.astro';
 import BrandText from './BrandText.astro';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -57,7 +58,7 @@ const logGradient = ticks.map((n,i)=>shades[i]+' '+100*normalized(n)+'%').join('
       {cells.map(([col,label])=> <div class="qcell">
         <span class="local-head"><BrandText text={label}/></span>
         <img src={asset('qualitative/'+c.key+'-'+col)} srcset={figureSizes(asset('qualitative/'+c.key+'-'+col))} sizes="(max-width:720px) 48vw, 22vw" alt={c.name+' '+c.family+': '+label} loading="lazy" decoding="async" width="320" height="320"/>
-        {col==='base' && <span class="qvalue">{pair(c.best)}<small>{c.baseline}</small></span>}
+        {col==='base' && <span class="qvalue">{pair(c.best)}<small><BaselineText text={c.baseline}/></small></span>}
         {col==='ours' && <strong class="qvalue">{pair(c.ours)}</strong>}
         {col==='support' && <span class="qvalue">{c.support.toFixed(2)}%</span>}
       </div>)}

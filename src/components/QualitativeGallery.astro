@@ -1,4 +1,5 @@
 ---
+import BaselineText from './BaselineText.astro';
 import BrandText from './BrandText.astro';
 import scientific from '../../public/fig/scientific.json';
 import supplement from '../../public/fig/gallery/cases.json';
@@ -69,7 +70,7 @@ const id=Astro.props.id || 'qual-gallery';
                 sizes="(max-width:560px) 29vw, (max-width:820px) 15vw, (max-width:1180px) 12vw, 150px"
                 alt={n+' · '+r.title+' · '+seq(r.sequence)} loading="lazy" decoding="async" width="300" height="300"/>
             </a>
-            {c==='base' && <span class="metric">{pair(r.best,fig)}<small>{r.baseline}</small></span>}
+            {c==='base' && <span class="metric">{pair(r.best,fig)}<small><BaselineText text={r.baseline}/></small></span>}
             {c==='ours' && <strong class="metric">{pair(r.ours,fig)}</strong>}
             {c==='support' && <span class="metric">{r.support.toFixed(2)}%</span>}
           </div>
