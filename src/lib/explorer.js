@@ -1,6 +1,7 @@
 import {setBaselineText} from './baseline-papers.js';
 import {setBrandText} from './brand.js';
 // Load only the selected collection; keep exactly one case mounted.
+const svgLoads = new WeakMap();
 const ns = 'http://www.w3.org/2000/svg';
 const keys = ['stack','sphere','base','ours','support'];
 const make = (tag, text) => Object.assign(document.createElement(tag), text == null ? {} : {textContent:text});
@@ -10,7 +11,14 @@ function archiveCrop(row, index, base, domain) {
   const {g,i,widths} = row;
   const start = i - i%4, top = g.rows[start].y;
   const x = widths.slice(0,index).reduce((a,w,j)=>a+w+4+([3,5,7].includes(j)?12:0),0);
-  const el = tag => document.createElementNS(ns,tag);
+  const el = tag => {
+    const node=document.createElementNS(ns,tag);
+    if(tag==='image')svgLoads.set(node,new Promise(done=>{
+      node.addEventListener('load',()=>done(true),{once:true});
+      node.addEventListener('error',()=>done(false),{once:true});
+    }));
+    return node;
+  };
   const attrs = (node,v) => { for (const [k,s] of Object.entries(v)) node.setAttribute(k,s); return node; };
   const svg = attrs(el('svg'),{viewBox:[x,row.y-top,widths[index],g.ph].join(' '),'aria-label':row.sequence+' · '+(['frame 1','frame 2','frame 3','frame 4','GT sphere','GT ray map','baseline error','RayCal error','support'][index]),role:'img'});
   // A nested viewport clips away neighbouring panels even when letterboxed.
@@ -62,7 +70,7 @@ export async function setupExplorer(root) {
       }));
     }).catch(e=>{archivePromise=null;throw e;});
   }
-  let generation=0;
+  let generation=0, ready=false;
   function release(){
     generation++;cleanup();cleanup=()=>{};
     for(const v of root.querySelectorAll('video')){v.pause();v.removeAttribute('src');v.load();}
@@ -91,7 +99,7 @@ export async function setupExplorer(root) {
     const label=auto?'Pause automatic browsing':'Start automatic browsing';
     autoButton.setAttribute('aria-label',label);autoButton.title=label;autoButton.textContent=auto?'Ⅱ':'▶';
     if(film)film.loop=!enabled;
-    if(!enabled||sleeping||!inView||document.hidden)return;
+    if(!ready||!enabled||sleeping||!inView||document.hidden)return;
     if(!film)since=performance.now();
     paintClock();
     if(film && !film.ended)return; // Includes a reader-paused input video.
@@ -102,7 +110,7 @@ export async function setupExplorer(root) {
   }
   function syncFilm(){
     if(!film)return;
-    if(!document.hidden&&inView&&!sleeping&&(!reduced.matches||auto)&&!stopped)film.play().catch(()=>{});
+    if(ready&&!document.hidden&&inView&&!sleeping&&(!reduced.matches||auto)&&!stopped)film.play().catch(()=>{});
     else film.pause();
   }
   const io=new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;schedule();syncFilm();});
@@ -118,8 +126,20 @@ export async function setupExplorer(root) {
     empty.hidden=!!r;empty.textContent='No matching sequences. Try another set or search term.';
     field('panels').hidden=!r;
     field('name').textContent=r?.title??'';field('seq').textContent=r?.sequence??'';
-    freezeClock();elapsed=0;progress(0);film=null;release();stopped=false;schedule();
+    ready=false;freezeClock();elapsed=0;progress(0);film=null;release();stopped=false;schedule();
     if(!r){root.querySelectorAll('.ex-visual,.ex-layer').forEach(v=>v.replaceChildren());return;}
+    const epoch=generation, pending=[];
+    function visualReady(node){
+      if(node instanceof HTMLImageElement)return node.decode();
+      return Promise.all([...node.querySelectorAll('image')].map(image=>svgLoads.get(image))).then(results=>{
+        if(results.includes(false))throw Error('Archive crop unavailable');
+      });
+    }
+    function waitVisual(node,host){
+      return visualReady(node).catch(()=>{
+        if(epoch===generation)host.replaceChildren(make('span','Image unavailable'));
+      });
+    }
     const clip=videos[r.case], sphere=spheres[r.key]??extras[r.case]?.sphere, masks=domains[r.g?.id]?.[r.case]??{};
     const valid=r.pixels?.[1], captions=[
       [r.size.join(' × ')+' px',clip?(clip.kind==='full-frame'?'Full-frame input clip':'Cropped input excerpt'):(r.path||extras[r.case]?.stack?'Source frame stack':'Archived source frames')],
@@ -147,28 +167,41 @@ export async function setupExplorer(root) {
         if(r.path){link.href=visual.src;link.setAttribute('aria-label','Open full-size '+label);}
         else{link.removeAttribute('href');link.removeAttribute('aria-label');}
       } else if(k==='stack'&&clip?.case===r.case){
-        const video=make('video');film=video;video.src=base+clip.src;video.controls=true;video.playsInline=true;video.muted=video.defaultMuted=true;video.loop=true;video.preload='metadata';video.setAttribute('aria-label','Input clip for '+r.sequence);
+        const video=make('video');film=video;video.src=base+clip.src;video.controls=false;video.playsInline=true;video.muted=video.defaultMuted=true;video.loop=true;video.preload='auto';video.setAttribute('aria-label','Input clip for '+r.sequence);
         video.addEventListener('ended',()=>{if(film===video)schedule();});
         video.addEventListener('pause',()=>{if(film===video&&!video.ended&&inView&&!document.hidden&&!sleeping)stopped=true;});
         video.addEventListener('play',()=>{if(film===video)stopped=false;});
-        video.addEventListener('error',()=>{if(film===video){film=null;v.replaceChildren(visual);schedule();}});
-        node=video;schedule();queueMicrotask(syncFilm);
+        let finish;
+        pending.push(new Promise(ok=>{finish=ok;}));
+        video.addEventListener('canplay',finish,{once:true});
+        video.addEventListener('error',()=>{
+          if(film!==video)return;
+          const wasReady=ready;
+          ready=false;film=null;schedule();v.replaceChildren(visual);
+          waitVisual(visual,v).then(()=>{finish();if(wasReady&&epoch===generation){ready=true;schedule();}});
+        });
+        node=video;
       }
       else if(k==='sphere'&&sphere?.case===r.case){
         const epoch=generation,stage=make('div');node=stage;stage.className='ex-sphere';stage.append(visual);
+        let finish;pending.push(new Promise(ok=>{finish=ok;}));
+        const fallback=()=>{if(generation===epoch){v.replaceChildren(visual);cleanup();cleanup=()=>{};waitVisual(visual,v).then(finish);}};
         import('./sphere-viewer.js').then(({mountSphereViewer})=>{
           if(generation!==epoch||!stage.isConnected)return;
-          const fallback=()=>{if(generation===epoch){v.replaceChildren(visual);cleanup();cleanup=()=>{};}};
-          const viewer=mountSphereViewer(stage,{onReady(){visual.remove();},onError:fallback});
+          const viewer=mountSphereViewer(stage,{onReady(){visual.remove();finish();},onError:fallback});
           cleanup=()=>viewer.dispose();viewer.load(base+'explorer/spheres/'+sphere.file);
-        }).catch(()=>{if(generation===epoch)v.replaceChildren(visual);});
+        }).catch(fallback);
       }
       else if(r.path){node=make('a');node.href=visual.src;node.setAttribute('aria-label','Open full-size '+label);node.append(visual);}
+      if(node!==film&&!node.classList.contains('ex-sphere'))pending.push(waitVisual(visual,v));
       v.replaceChildren(node);p.querySelector(isError?'strong':'figcaption strong').textContent=captions[i][0];
       const note = p.querySelector(isError?'small':'figcaption small');
       if(k==='base') setBaselineText(note,captions[i][1]); else setBrandText(note,captions[i][1]);
     }
-
+    Promise.all(pending).then(()=>requestAnimationFrame(()=>{
+      if(epoch!==generation)return;
+      ready=true;if(film)film.controls=true;schedule();syncFilm();
+    }));
   }
   function filter(){
     const term=query.value.trim().toLowerCase();
