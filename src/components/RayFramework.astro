@@ -63,7 +63,7 @@ const labelStage=(cx:number,cy:number,text:string)=>['Updated','Geometry'].inclu
       </defs>
       <circle class="rf-pulse" cx="1232" cy="240" r="15" aria-hidden="true"/>
     </svg>
-    <div class="rf-corner-mark"><BrandLogo placement="framework"/></div>
+    <div class="rf-tracks-mark"><BrandLogo placement="framework"/></div>
   </div>
   <div class="rf-caption"><div><p><strong><BrandText/> framework.</strong> In the inner loop, Iterative Track Admission (ITA) retests pending tracks as bundle adjustment refines the ray map, camera poses and landmarks. In the outer loop, Progressive Retracking (PR) uses the updated map to find new correspondences.</p></div></div>
   <div class="rf-accordion">
@@ -288,7 +288,7 @@ const labelStage=(cx:number,cy:number,text:string)=>['Updated','Geometry'].inclu
 </style>
 
 <style>
-.rf-corner-mark{position:absolute;left:17.95%;top:4.02%;width:4.29%;pointer-events:none;transition:opacity .25s}
-[data-active] .rf-corner-mark{opacity:.25}
-@media(max-width:767px){[data-active]:not([data-peek]) .rf-corner-mark{opacity:0}}
+.rf-tracks-mark{position:absolute;/* Native diagram: center on the Tracks & Covariance column (x=812 of 2100). */left:38.666667%;top:7.6%;width:9.05%;transform:translateX(-50%);pointer-events:none;transition:opacity .25s}
+[data-active] .rf-tracks-mark{opacity:.25}
+@media(max-width:767px){[data-active]:not([data-peek]) .rf-tracks-mark{opacity:0}}
 </style>
