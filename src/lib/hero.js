@@ -7,7 +7,7 @@ export function setupHero(root) {
   const video=pin.querySelector('video');
   const copy=pin.querySelector('figcaption');
   const claims=[...pin.querySelectorAll('.opening-claims span')];
-  let active=false, tick=0, lastClaim=-1, lastProgress=-1, target=0, position=0, animator=0, previous=0;
+  let active=false, tick=0, lastClaim=-1, target=0, position=0, animator=0, previous=0;
   function animate(now){
     animator=0;
     if(!active||!video.hasAttribute('src')||video.readyState<2)return;
@@ -52,10 +52,6 @@ export function setupHero(root) {
       claims.forEach((el,j)=>{el.classList.toggle('current',j===i);el.classList.toggle('past',j<i)});
       lastClaim=i;
     }
-    if (p!==lastProgress) {
-      copy.style.top=(coarse.matches?sceneH*.5:Math.max(0,sceneH-p*span)*.5)+'px';
-      lastProgress=p;
-    }
     target=p*148;
     if(!target)video.removeAttribute('data-drawn');
     if(target && !video.hasAttribute('src'))void loadClip();
@@ -66,24 +62,22 @@ export function setupHero(root) {
   function configure() {
     active=Boolean(video && !reduce.matches && !net?.saveData && !/^(slow-2g|2g)$/.test(net?.effectiveType||'') && CSS.supports('height','1svh'));
     root.toggleAttribute('data-scrub',active);
-    lastProgress=-1;
     if (!active) {
       target=position=previous=0;cancelAnimationFrame(animator);animator=0;video.removeAttribute('data-drawn');
       request?.abort();
       if(video.hasAttribute('src')){video.removeAttribute('src');video.load();}
       if(objectURL){URL.revokeObjectURL(objectURL);objectURL=null;}
-      copy.style.removeProperty('top');
     } else update();
   }
-  // On phones the title comes up to the caption before pushing the pinned
+  // The title comes up to the caption before pushing the pinned
   // scene away. Measure the caption, so font size and translation can't collide.
   function measureCaption(){
     root.style.setProperty('--hero-caption-h',copy.offsetHeight+'px');
-    lastProgress=-1;schedule();
+    schedule();
   }
   new ResizeObserver(measureCaption).observe(copy);measureCaption();
   reduce.addEventListener('change',configure);net?.addEventListener('change',configure);
-  addEventListener('resize',()=>{lastProgress=-1;schedule()});
+  addEventListener('resize',schedule);
   addEventListener('scroll',schedule,{passive:true});
   configure();
 }

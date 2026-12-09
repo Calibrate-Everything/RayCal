@@ -31,7 +31,7 @@
 .opening-claims span {display:inline}
 .opening-claims span:not(:last-child)::after {content:' '}
 .opening-deck {max-width: 35ch; font-size: clamp(.92rem,1.35vw,1.25rem); line-height:1.4; margin:.9rem 0 0}
-.opening[data-scrub] {--travel: 50svh}
+
 .opening[data-scrub] .opening-claims {display:grid}
 .opening[data-scrub] .opening-claims span {grid-area:1 / 1; opacity:0; transform:translateX(.3em); transition:opacity .13s ease-out,transform .15s ease-out}
 .opening[data-scrub] .opening-claims .current {opacity:1;transform:none}
@@ -43,7 +43,6 @@
 .opening:not([data-scrub]) .opening-claims {font-size:clamp(1.8rem,3.6vw,3.8rem)}
 @media(max-width:760px){
   .opening {--nav-height:49px}
-  .opening[data-scrub] {--travel:20svh}
   .opening-copy {top:44%}
   .opening-brand {margin-bottom:.45rem}
   .opening-deck {max-width:29ch;font-size:.88rem;margin-top:.55rem}
@@ -150,6 +149,15 @@
 @media (max-width:500px) {
   .result-highlights>div:not(.highlight-feature) {display:block}
 }
+/* Release the pinned scene when the title approaches the measured caption.
+   Scale the breathing room with both viewport axes, on every platform. */
+.opening[data-scrub] {
+  --handoff-gap: clamp(.65rem, min(3.8vw, 3svh), 2.25rem);
+  --travel: max(0px, calc((var(--stage-height) - var(--hero-caption-h, 6rem)) / 2 - var(--handoff-gap)));
+}
 @media(max-width:760px){
- .opening[data-scrub] {--travel:max(0px, calc((var(--stage-height) - var(--hero-caption-h, 6rem)) / 2 - 16px))}
+  .opening-brand {font-size:clamp(1.65rem,7.5vw,3.25rem)}
+  .opening .opening-claims {font-size:clamp(1.75rem,9.3vw,4rem)}
+  .opening-deck {font-size:clamp(.84rem,4.4vw,1.5rem)}
+  .opening:not([data-scrub]) .opening-claims {grid-template-columns:1fr}
 }

@@ -33,10 +33,17 @@ try {
     const movies=[...requests].filter(u=>u.includes('/scroll-sphere-'));
     assert.equal(movies.length,1);
     console.log(width, movies[0], 'forward/reverse decoded frames match');
-    if(width===390){
-      const gap=await page.evaluate(()=>document.querySelector('#paper').getBoundingClientRect().top-document.querySelector('.opening-copy').getBoundingClientRect().bottom);
-      assert.ok(gap>=12 && gap<=20, String(gap));console.log('caption to rising title panel:',gap);
-    }
+    const {gap, expected, claimWidth, font}=await page.evaluate(()=>{
+      const h=document.querySelector('[data-hero]'), copy=h.querySelector('figcaption');
+      const measure=document.createElement('i'); measure.style.cssText='position:absolute;width:var(--handoff-gap);';h.append(measure);
+      const expected=measure.getBoundingClientRect().width;measure.remove();
+      const claim=h.querySelector('.opening-claims .current'), range=document.createRange();range.selectNodeContents(claim);
+      return {gap:document.querySelector('#paper').getBoundingClientRect().top-copy.getBoundingClientRect().bottom,
+        expected,claimWidth:range.getBoundingClientRect().width,font:getComputedStyle(claim).fontSize};
+    });
+    assert.ok(Math.abs(gap-expected)<2,JSON.stringify({gap,expected}));
+    assert.ok(claimWidth<width);
+    console.log({width,gap,claimWidth,font});
     await page.close();
   }
 }finally{await browser.close()}
