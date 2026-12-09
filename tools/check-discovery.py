@@ -49,7 +49,7 @@ authors = [a['name'] for a in article['author']]
 assert len(authors) == 6 and authors == head.meta['citation_author']
 assert head.meta['citation_title'] == [article['name']]
 desc, = head.meta['description']
-assert 'camera prior' in desc and 'any camera' in desc and desc.endswith('and more results.')
+assert 'intrinsics' in desc and 'camera prior' in desc and 'any camera' in desc and desc.endswith('and more results.')
 assert 'sufficiently informative tracks of a static scene' in html
 assert 'noindex' not in head.meta.get('robots', [])
 files = {x['href'].split('/')[-1] for x in head.links if x['rel'] == 'alternate'}
