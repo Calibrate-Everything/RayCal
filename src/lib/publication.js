@@ -15,7 +15,7 @@ export const paper = {
   ].map(([given,family,url,affiliation,mark,display])=>({given,family,name:given+' '+family,display:display||given+' '+family,url,affiliation,mark})),
 };
 export const title = 'RayCal: '+paper.subtitle;
-export const searchTitle = 'RayCal: Target-Free Camera Calibration from Video';
+export const searchTitle = title;
 export const description = 'Calibrate any camera from video without a camera prior. Recover its intrinsics as a dense ray map. Explore pinhole, fisheye, panoramic, and more results.';
 export const method = 'RayCal estimates camera intrinsics from video without a calibration target or a camera prior specifying the lens model. It represents the intrinsics of any camera as a dense ray map with one viewing direction per pixel. Instead of fitting a prescribed projection, it optimizes a continuous ray map that can represent arbitrary smooth, invertible distortion.';
 export const constraints = 'The output describes ray directions, not a separate origin for each pixel. For non-central optics, this is a central approximation. The ray map is held fixed throughout the clip. RayCal jointly estimates the ray map, camera poses, and 3D landmarks using camera motion and sufficiently informative tracks of a static scene.';
