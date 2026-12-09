@@ -10,7 +10,7 @@ const {base} = Astro.props;
       <picture><source media="(max-width:760px)" srcset={base+'media/f001-640.webp'}/>
         <img class="opening-poster" src={base+'media/f001-1280.webp'} width="1280" height="720" fetchpriority="high" alt="A sphere of viewing rays against a wall of camera images."/>
       </picture>
-      <canvas aria-hidden="true"></canvas>
+      <video class="opening-scrub" aria-hidden="true" preload="none" muted playsinline disablepictureinpicture></video>
       <figcaption class="opening-copy"><p class="opening-brand"><BrandText/></p>
         <div class="opening-claims">{claims.map((claim, i)=><span class={i===0?'current':''}>{claim}</span>)}</div>
         <p class="opening-deck">Dense ray map from arbitrary video</p>
