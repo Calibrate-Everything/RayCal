@@ -54,7 +54,7 @@ const labelStage=(cx:number,cy:number,text:string)=>['Updated','Geometry'].inclu
       {labels.map(t=><text class={t.text==='RayCal'?'raycal-label':undefined} data-label-stage={labelStage(t.x,t.y,t.text)} x={t.x} y={t.y} font-size={t.size} font-style={t.italic?'italic':'normal'} textLength={t.width} lengthAdjust="spacingAndGlyphs">{t.text}</text>)}
       </g>
       <defs>
-        <linearGradient id="rf-brand"><stop class="raycal-stop" offset="0"/><stop class="raycal-stop" offset=".34"/><stop class="raycal-stop" offset=".67"/><stop class="raycal-stop" offset="1"/></linearGradient>
+        <linearGradient id="rf-brand">{Array.from({length:9},(_,i)=><stop class="raycal-stop" offset={i/8}/>)}</linearGradient>
         <filter id="rf-soft-edge" x="-24%" y="-24%" width="148%" height="148%"><feGaussianBlur stdDeviation="8"/></filter>
         <mask id="rf-spotlight" maskUnits="userSpaceOnUse" x="0" y="0" width="2100" height="920">
           <rect class="rf-level" width="2100" height="920" fill="white"/>

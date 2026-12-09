@@ -26,7 +26,7 @@
   position: absolute; left: max(4%, calc(50% - 590px)); top: 48%; z-index: 1;
   transform: translateY(-50%); width: min(92%, 60rem);
 }
-.opening-brand {font: 690 clamp(1.4rem,2.9vw,2.8rem)/1.06 var(--sans); letter-spacing: -.025em; text-transform:none; color:#b4f3cf; margin: 0 0 .8rem}
+
 .opening-claims {font: 670 clamp(2rem,5.2vw,5.2rem)/1.03 var(--sans); letter-spacing: -.055em; text-wrap: balance}
 .opening-claims span {display:inline}
 .opening-claims span:not(:last-child)::after {content:' '}
@@ -36,17 +36,14 @@
 .opening[data-scrub] .opening-claims span {grid-area:1 / 1; opacity:0; transform:translateX(.3em); transition:opacity .13s ease-out,transform .15s ease-out}
 .opening[data-scrub] .opening-claims .current {opacity:1;transform:none}
 .opening[data-scrub] .opening-claims .past {transform:translateX(-.3em)}
-.paper-intro {position:relative;background:var(--bg);border-top:1px solid var(--line)}
-.paper-intro .cover {display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(1rem,5vw,5rem);align-items:start}
-.paper-intro .cover h1 {animation:none}
+.paper-intro {container:paper / inline-size;position:relative;background:var(--bg);border-top:1px solid var(--line)}
+.paper-intro .cover {display:grid;grid-template-columns:minmax(0,1.65fr) minmax(23rem,1fr);align-items:center}
 
 .opening:not([data-scrub]) .opening-claims {font-size:clamp(1.8rem,3.6vw,3.8rem)}
 @media(max-width:760px){
   .opening {--nav-height:49px}
   .opening-copy {top:44%}
-  .opening-brand {margin-bottom:.45rem}
   .opening-deck {max-width:29ch;font-size:.88rem;margin-top:.55rem}
-  .paper-intro .cover {display:block}
 }
 
 /* The pinned scene may run behind the opaque title, but never beyond it. */
@@ -58,8 +55,10 @@
 .opening-claims span {white-space:nowrap}
 .opening-deck {margin:.55rem auto 0;max-width:46ch}
 .opening:not([data-scrub]) .opening-claims {display:grid;grid-template-columns:repeat(2,max-content);gap:.12em .6em;justify-content:center;font-size:clamp(1.4rem,2.5vw,2.5rem)}
-.paper-intro .cover {padding-block:clamp(1rem,2.1vw,2.25rem);gap:clamp(1rem,3vw,3rem);grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
-.paper-intro .cover h1 {font-size:clamp(3.7rem,6.5vw,6.5rem);line-height:1.18;margin:0 0 .06em;letter-spacing:-.025em}
+.paper-intro .cover {padding-block:clamp(1rem,2.1vw,2.25rem);gap:clamp(1rem,3vw,3rem)}
+.paper-intro .cover h1 {display:flex;align-items:center;gap:clamp(1rem,2vw,2rem);margin:0;
+  font:550 clamp(1.35rem,2.1vw,2rem)/1.14 var(--sans);letter-spacing:-.035em;animation:none}
+.paper-subtitle {text-wrap:balance}
 .paper-intro .authors {margin:0 0 .35rem;font-weight:600;line-height:1.45}
 .paper-intro .author-row {display:flex;flex-wrap:wrap;align-items:baseline;gap:0 clamp(.4em,1.15vw,1em);margin:0}
 .paper-intro .affils a {color:inherit;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)}
@@ -82,31 +81,9 @@
 .result-highlights p {font-size:.83rem;line-height:1.45;color:var(--muted);margin:.35em 0 0}
 .highlight-feature {display:flex;align-items:center;gap:.8rem}
 .highlight-feature strong {display:inline-block;font:750 clamp(3.5rem,5vw,5rem)/1 var(--sans);letter-spacing:-.065em}
-/* Give the title its own paint box; don't use a tight heading line as a
-   glyph mask. Font descent and rounding vary with face, zoom and display DPI. */
-.paper-intro .cover h1 {line-height:1.3;margin:0;overflow:visible}
-.title-word {display:inline-block;vertical-align:top;line-height:1.3;padding:.035em .04em .12em 0}
-/* In the two-column layout align the ink, not two differently sized line
-   boxes. Trim only above the first line; the gradient still paints a padded
-   box around the ascenders and the full y descent. */
-@media (min-width:761px) {
-  @supports (text-box:trim-start cap alphabetic) {
-    .paper-intro .title-word {
-      display:block;width:fit-content;text-box:trim-start cap alphabetic;
-      padding-block-start:.15em;margin-block-start:-.135em;
-    }
-    .paper-intro .author-row:first-child > span {text-box:trim-start cap alphabetic}
-    .paper-intro .authors sup {line-height:0}
-  }
-  @supports not (text-box:trim-start cap alphabetic) {
-    /* Keep an optical approximation on engines without cap trimming. */
-    .paper-intro .cover h1 {margin-block-start:-.21em}
-  }
-}
 @media(max-width:760px){
  .opening-copy {top:50%}
  .opening:not([data-scrub]) .opening-claims {grid-template-columns:1fr}
- .paper-intro .paper-credits {margin-top:.85rem}
  .org-marks {gap:.8rem}.org-marks img {height:1.9rem}.org-marks a:first-child img {height:1.25rem}.org-marks a:last-child img {height:1.05rem}
  .result-highlights {grid-template-columns:1fr 1fr}
 }
@@ -121,8 +98,8 @@
  .paper-intro .authors {font-size:clamp(.72rem,3.65vw,.89rem)}
  .paper-intro .author-row {column-gap:.43em}
 }
-@media(min-width:761px) and (max-width:940px) {
- .paper-intro .cover {grid-template-columns:minmax(0,1fr) minmax(23rem,1.25fr)}
+@media(min-width:761px) and (max-width:1100px) {
+ .paper-intro .cover {grid-template-columns:minmax(0,1.25fr) minmax(23rem,1fr);gap:1rem}
  .paper-intro .authors {font-size:.88rem}
 }
 @media(max-width:360px) {.paper-intro .author-row {column-gap:.29em}}
@@ -134,14 +111,18 @@
 .org-marks a:first-child img {width:auto;height:clamp(1.8rem,3vw,2.6rem);filter:none!important}
 .org-marks a:nth-child(2) img {height:clamp(1.8rem,3vw,2.6rem)}
 
-/* Single-column presentation uses the viewport center, not the desktop text edge. */
-@media (max-width:760px) {
-  .paper-intro .cover {text-align:center}
-  .paper-intro .cover h2 {margin-inline:auto;text-wrap:balance}
+@container paper (max-width:760px) {
+  .paper-intro .cover {display:block;text-align:center}
+  .paper-intro .paper-credits {margin-top:.85rem}
+  .paper-intro .cover h1 {flex-direction:column;gap:.55rem;font-size:1.25rem}
+  .paper-subtitle {max-width:32ch}
   .paper-intro :is(.author-row,.org-marks,.actions) {justify-content:center}
   .paper-intro .affils .institution {display:block}
   .paper-intro .affils .institution a {white-space:nowrap}
   .paper-intro .affil-sep,.paper-intro .affils br {display:none}
+}
+/* Single-column presentation uses the viewport center, not the desktop text edge. */
+@media (max-width:760px) {
   .result-highlights {text-align:center}
   .result-highlights .highlight-feature {flex-direction:column;gap:.35rem}
   .result-highlights p {max-width:38ch;margin-inline:auto;text-wrap:pretty}
@@ -156,7 +137,6 @@
   --travel: max(0px, calc((var(--stage-height) - var(--hero-caption-h, 6rem)) / 2 - var(--handoff-gap)));
 }
 @media(max-width:760px){
-  .opening-brand {font-size:clamp(1.65rem,7.5vw,3.25rem)}
   .opening .opening-claims {font-size:clamp(1.75rem,9.3vw,4rem)}
   .opening-deck {font-size:clamp(.84rem,4.4vw,1.5rem)}
   .opening:not([data-scrub]) .opening-claims {grid-template-columns:1fr}

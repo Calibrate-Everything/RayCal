@@ -1,6 +1,6 @@
 ---
 import firstPaint from '../assets/hero-preview.webp?inline';
-import BrandText from './BrandText.astro';
+import BrandLogo from './BrandLogo.astro';
 import '../styles/hero.css';
 const claims = ['Any Camera', 'Unknown Distortion', 'No Checkerboard', 'Unconstrained Motion'];
 const {base} = Astro.props;
@@ -11,7 +11,7 @@ const {base} = Astro.props;
         <img class="opening-poster" src={base+'media/f001-1280.webp'} width="1280" height="720" fetchpriority="high" alt="A sphere of viewing rays against a wall of camera images."/>
       </picture>
       <video class="opening-scrub" aria-hidden="true" preload="none" muted playsinline disablepictureinpicture></video>
-      <figcaption class="opening-copy"><p class="opening-brand"><BrandText/></p>
+      <figcaption class="opening-copy"><p class="opening-brand"><BrandLogo placement="opening"/></p>
         <div class="opening-claims">{claims.map((claim, i)=><span class={i===0?'current':''}>{claim}</span>)}</div>
         <p class="opening-deck">Dense ray map from arbitrary video</p>
       </figcaption>

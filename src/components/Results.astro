@@ -73,7 +73,7 @@ function position(n: number, ticks: number[], log = false) {
                         <div class="quant-value"><span class:list={[{'sr-only':id !== 'ablation'}]}><BrandText text={series[j]}/>: </span><BaselineText text={label}/></div>
                       </div>;
                     })}
-                    {claim && <p class="quant-row-evidence"><strong>{claim.condition}.</strong> {claim.denominator}</p>}
+                    {claim && <p class="quant-row-evidence"><strong>{claim.condition}.</strong> <BrandText text={claim.denominator}/></p>}
                   </li>
                 );})}
                 </ul>

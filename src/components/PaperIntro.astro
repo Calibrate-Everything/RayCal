@@ -1,6 +1,6 @@
 ---
-import BrandText from './BrandText.astro';
-import {paper} from '../lib/publication.js';
+import BrandLogo from './BrandLogo.astro';
+import {paper,title} from '../lib/publication.js';
 const {base} = Astro.props;
 const rows=paper.authors.map(a=>[a.display,a.mark,a.url]);
 const authorGroups=[rows.slice(0,3),rows.slice(3)];
@@ -17,7 +17,7 @@ const logoSizes = {
 };
 ---
 <header class="paper-intro" id="paper"><div class="wrap cover">
-<div class="cover-copy"><h1><BrandText title/></h1><h2>{paper.subtitle}</h2></div>
+<h1 class="cover-copy" aria-label={title}><BrandLogo placement="title"/><span class="paper-subtitle">{paper.subtitle}</span></h1>
 <div class="paper-credits"><div class="authors" aria-label="Authors">{authorGroups.map(group=><p class="author-row">{group.map(([name,mark,url])=><span><a href={url}>{name}</a><sup>{mark}</sup></span>)}</p>)}</div>
 <p class="affils"><span class="institution"><sup>1</sup> <a href={orgs[1][2]}>Robotics Institute</a>, <a href={orgs[0][2]}>Carnegie Mellon University</a></span><span class="affil-sep"> · </span><span class="institution"><sup>2</sup> <a href={orgs[4][2]}>Starlife Technologies, Inc.</a></span><br/>* Equal contribution · † Project lead and corresponding author</p>
 <div class="org-marks">{orgs.map(([file,name,url])=><a href={url} title={name}><img src={base+'organizations/'+file} srcset={logoSizes[file] && [48,96,logoSizes[file].natural].map(w=>base+'organizations/'+(w===logoSizes[file].natural?file:logoSizes[file].stem+'-'+w+'.webp')+' '+w+'w').join(', ')} sizes={logoSizes[file]?.slot} decoding="async" alt={name}/></a>)}</div>

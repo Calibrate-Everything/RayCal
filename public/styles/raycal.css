@@ -1,10 +1,14 @@
 /* Use real text for the wordmark; a solid foreground remains the default
    for readers or renderers without gradient clipping. */
 :root, .opening, #rf-brand {
-  --ink-a: color-mix(in srgb, #d45786 67%, var(--ink-paper,var(--fg)));
-  --ink-b: color-mix(in srgb, #905fde 67%, var(--ink-paper,var(--fg)));
-  --ink-c: color-mix(in srgb, #377dd0 67%, var(--ink-paper,var(--fg)));
-  --ink-d: color-mix(in srgb, #1b9688 67%, var(--ink-paper,var(--fg)));
+  --ink-a: color-mix(in srgb, #DB5087 67%, var(--ink-paper,var(--fg)));
+  --ink-b: color-mix(in srgb, #9B60DB 67%, var(--ink-paper,var(--fg)));
+  --ink-c: color-mix(in srgb, #586CDA 67%, var(--ink-paper,var(--fg)));
+  --ink-d: color-mix(in srgb, #328EC1 67%, var(--ink-paper,var(--fg)));
+  --ink-e: color-mix(in srgb, #23A898 67%, var(--ink-paper,var(--fg)));
+  --ink-f: color-mix(in srgb, #71B858 67%, var(--ink-paper,var(--fg)));
+  --ink-g: color-mix(in srgb, #D3B043 67%, var(--ink-paper,var(--fg)));
+  --ink-h: color-mix(in srgb, #EE8850 67%, var(--ink-paper,var(--fg)));
 }
 .opening {--ink-paper: white}
 /* The entire paper diagram is inverted together on dark paper; supply its
@@ -13,7 +17,7 @@
 .opening-brand .raycal-word {text-shadow:none;filter:drop-shadow(0 1px 2px #071311)}
 @supports (background-clip:text) and (color:color-mix(in srgb,red,blue)) {
   .raycal-word, [data-spectrum] {
-    background-image:linear-gradient(110deg,var(--ink-a),var(--ink-b) 12.5%,var(--ink-c) 25%,var(--ink-d) 37.5%,var(--ink-a) 50%,var(--ink-b) 62.5%,var(--ink-c) 75%,var(--ink-d) 87.5%,var(--ink-a));
+    background-image:linear-gradient(110deg,var(--ink-a) 0%,var(--ink-b) 6.25%,var(--ink-c) 12.5%,var(--ink-d) 18.75%,var(--ink-e) 25%,var(--ink-f) 31.25%,var(--ink-g) 37.5%,var(--ink-h) 43.75%,var(--ink-a) 50%,var(--ink-b) 56.25%,var(--ink-c) 62.5%,var(--ink-d) 68.75%,var(--ink-e) 75%,var(--ink-f) 81.25%,var(--ink-g) 87.5%,var(--ink-h) 93.75%,var(--ink-a) 100%);
     background-size:200% 100%;
     background-clip:text;
     -webkit-background-clip:text;
@@ -23,7 +27,7 @@
   /* Keep the original title/highlight's continuous page-space field. Inline
      inscriptions use a local tile so the full spectrum fits even tiny text. */
   [data-spectrum] {
-    background-image:repeating-linear-gradient(135deg,var(--ink-a) 0%,var(--ink-b) 12.5%,var(--ink-c) 25%,var(--ink-d) 37.5%,var(--ink-a) 50%);
+    background-image:repeating-linear-gradient(135deg,var(--ink-a) 0%,var(--ink-b) 6.25%,var(--ink-c) 12.5%,var(--ink-d) 18.75%,var(--ink-e) 25%,var(--ink-f) 31.25%,var(--ink-g) 37.5%,var(--ink-h) 43.75%,var(--ink-a) 50%);
     background-size:900px 900px;
   }
   @media(prefers-reduced-motion:no-preference) {
@@ -35,15 +39,27 @@
 /* Native SVG text remains selectable and keeps its exact original geometry. */
 #method .rf-map text.raycal-label {fill:url(#rf-brand)}
 .raycal-stop {stop-color:var(--ink-a)}
-.raycal-stop:nth-child(2) {stop-color:var(--ink-b);animation-delay:-3s}
-.raycal-stop:nth-child(3) {stop-color:var(--ink-c);animation-delay:-6s}
-.raycal-stop:nth-child(4) {stop-color:var(--ink-d);animation-delay:-9s}
+.raycal-stop:nth-child(2) {stop-color:var(--ink-b);animation-delay:-1.5s}
+.raycal-stop:nth-child(3) {stop-color:var(--ink-c);animation-delay:-3s}
+.raycal-stop:nth-child(4) {stop-color:var(--ink-d);animation-delay:-4.5s}
+.raycal-stop:nth-child(5) {stop-color:var(--ink-e);animation-delay:-6s}
+.raycal-stop:nth-child(6) {stop-color:var(--ink-f);animation-delay:-7.5s}
+.raycal-stop:nth-child(7) {stop-color:var(--ink-g);animation-delay:-9s}
+.raycal-stop:nth-child(8) {stop-color:var(--ink-h);animation-delay:-10.5s}
+.raycal-stop:nth-child(9) {stop-color:var(--ink-a);animation-delay:-0s}
 @media(prefers-reduced-motion:no-preference) {
   .raycal-stop {animation-name:raycal-ink-cycle;animation-duration:12s;animation-iteration-count:infinite;animation-timing-function:linear}
 }
 @keyframes raycal-ink-cycle {
-  0%,100% {stop-color:var(--ink-a)} 25% {stop-color:var(--ink-b)}
-  50% {stop-color:var(--ink-c)} 75% {stop-color:var(--ink-d)}
+  0% {stop-color:var(--ink-a)}
+  12.5% {stop-color:var(--ink-b)}
+  25% {stop-color:var(--ink-c)}
+  37.5% {stop-color:var(--ink-d)}
+  50% {stop-color:var(--ink-e)}
+  62.5% {stop-color:var(--ink-f)}
+  75% {stop-color:var(--ink-g)}
+  87.5% {stop-color:var(--ink-h)}
+  100% {stop-color:var(--ink-a)}
 }
 .raycal-word::selection, [data-spectrum]::selection {background:Highlight;color:HighlightText;-webkit-text-fill-color:HighlightText}
 @media(forced-colors:active), print {

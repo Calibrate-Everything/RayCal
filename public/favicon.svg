@@ -1,25 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
-  <title>RayCal</title>
-  <!-- One still of the wordmark's rose/violet/blue/teal spectrum.
-       Letter outlines and counters are fitted to the 16px tab-icon grid. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="25 -12 428 428" width="64" height="64" role="img" aria-label="RayCal">
+  <title>RayCal &#8212; Pen Section</title>
   <defs>
-    <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="16" y2="9">
-      <stop stop-color="#d45786"/>
-      <stop offset=".33" stop-color="#905fde"/>
-      <stop offset=".67" stop-color="#377dd0"/>
-      <stop offset="1" stop-color="#1b9688"/>
+    <linearGradient id="spectrum" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0" stop-color="#db5087" />
+      <stop offset="0.2" stop-color="#9b60db" />
+      <stop offset="0.4" stop-color="#586cda" />
+      <stop offset="0.55" stop-color="#328ec1" />
+      <stop offset="0.68" stop-color="#23a898" />
+      <stop offset="0.8" stop-color="#71b858" />
+      <stop offset="0.9" stop-color="#d3b043" />
+      <stop offset="1" stop-color="#ee8850" />
     </linearGradient>
-    <path id="a" fill-rule="evenodd" d="M6 2.8Q6.8 2 8.1 2Q10.5 2 10.5 4.3V7H9.1L9 6.5Q8.4 7.1 7.5 7.1Q5.9 7.1 5.9 5.6Q5.9 4 8.1 4H9Q9 3.2 8 3.2Q7.3 3.2 6.6 3.7ZM9 5H8.2Q7.3 5 7.3 5.6Q7.3 6 7.9 6Q9 6 9 5Z"/>
-    <mask id="wordmark" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16">
-    <g fill="white">
-    <path fill-rule="evenodd" d="M0 1H2.9Q5.2 1 5.2 3Q5.2 4.4 3.9 4.9L5.6 7H3.6L2.1 5H1.6V7H0ZM1.6 2.3V3.8H2.8Q3.6 3.8 3.6 3Q3.6 2.3 2.8 2.3Z"/>
-    <use href="#a"/>
-    <path d="M11 2H12.7L13.7 5.1L14.6 2H16L14.3 7.4Q13.7 9.1 11.7 9V7.7Q12.9 7.7 13 6.9Z"/>
-    <path d="M6.8 9.6L5.9 10.8Q5.3 10.3 4.5 10.3Q2.8 10.3 2.8 12Q2.8 13.8 4.5 13.8Q5.4 13.8 6 13.1L7 14.2Q6.1 15.2 4.4 15.2Q1.1 15.2 1.1 12Q1.1 8.9 4.4 8.9Q5.9 8.9 6.8 9.6Z"/>
-    <use href="#a" x="1.6" y="8"/>
-    <path d="M13.1 9.9H14.6V13.4Q14.6 13.9 15.3 13.8V15Q13.1 15.4 13.1 13.5Z"/>
-    </g>
-    </mask>
   </defs>
-  <rect width="16" height="16" fill="url(#ink)" mask="url(#wordmark)"/>
+  <style>
+  @media (prefers-color-scheme: dark) {
+    [fill="#17191E"] { fill: #F4F4F1 }
+    [stroke="#17191E"] { stroke: #F4F4F1 }
+    [fill="#DBA01D"] { fill: #F2C450; stroke: #F2C450 }
+  }
+</style>
+  <g id="y-ink-under-ray">
+    <path fill="#17191E" stroke="#17191E" transform="translate(9 0)" d="M255 101 Q254 95 259 94 Q264 93 266 100 C271 121 276 142 284 144 Q291 147 302 131 Q299 146 291 152 Q284 158 277 151 C265 143 260 119 255 101Z" stroke-width="4" stroke-linejoin="round" />
+  </g>
+  <g id="outgoing-ray-behind">
+    <path fill="#DBA01D" d="M231.700 264.1 C242.500 246.2 257.000 220.2 269.800 198.6 C280.596 179 294.490 152 306.696 129 L327.000 93 L314.590 102 Q311.668 103 310.512 101 Q309.356 99 312.200 97 L334.000 81 Q337.000 79 337.000 83 L337.980 107 Q338.214 110 336.214 110 Q334.214 110 333.980 107 L332.044 95 L313.930 132 C300.958 158 287.986 184 274.400 201.8 C261.400 223.4 246.200 249.1 235.100 266.3 C233.400 269 230.200 267.2 231.700 264.1Z" stroke="#DBA01D" stroke-width="4" stroke-linejoin="round" />
+  </g>
+  <g>
+    <path d="M275 228 C285 195 260 187 233 204 C209 219 181 268 178 302 C176 328 184 345 201 345 C224 346 248 321 265 300" fill="none" stroke="url(#spectrum)" stroke-width="18" stroke-linecap="round" />
+  </g>
+  <g id="incoming-ray-in-front">
+    <path fill="#DBA01D" d="M85 111 C103 132 123 157 145 184 C171 216 197 248 215 266 L210 251 Q209 248 212 248 Q214 248 215 251 L224 276 Q225 280 221 279 L197 269 Q194 267 195 265 Q196 263 199 264 L212 269 C188 243 164 215 139 190 C119 165 98 140 80 119 Q77 115 80 112 Q82 110 85 111Z" stroke="#DBA01D" stroke-width="4" stroke-linejoin="round" />
+  </g>
+  <g id="ink-lettering" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g id="Ray" stroke="#17191E" stroke-width="19">
+      <path d="M48 164 Q51 108 52 52 M44 55 C72 43 133 38 141 61 C152 88 104 115 58 120" />
+      <path transform="translate(2 0)" d="M217 103 C209 89 190 97 178 117 C163 142 165 159 175 159 C189 160 208 130 220 103 C214 130 207 154 219 155 Q228 156 241 141" />
+    </g>
+    <g stroke-width="19">
+      <path stroke="#17191E" d="M345 283 C336 266 315 278 303 298 C290 320 289 337 300 337 C312 337 332 310 348 280 C340 309 334 332 346 332 Q358 332 372 316" />
+      <path stroke="#17191E" d="M433 215 C426 248 408 303 405 322 C402 337 411 337 431 320" />
+    </g>
+  </g>
 </svg>

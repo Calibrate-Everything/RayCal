@@ -26,7 +26,7 @@ for(const w of [320,375,390,430,760,768,1440]){
     return [authors.length,new Set(authors.map(a=>Math.round(a.getBoundingClientRect().top))).size];
  })),[[3,1],[3,1]]);
  if(w<=760){
-  for(const selector of ['#paper .title-word','#paper h2','.author-row','.org-marks','.paper-intro .actions']){
+  for(const selector of ['#paper .brand-logo','#paper .paper-subtitle','.author-row','.org-marks','.paper-intro .actions']){
    const dx=await page.locator(selector).first().evaluate(el=>{
     const items=el.matches('.author-row,.org-marks,.actions')?[...el.children]:[el];
     const rects=items.map(i=>i.getBoundingClientRect());
@@ -39,7 +39,8 @@ for(const w of [320,375,390,430,760,768,1440]){
  assert.equal(await page.locator('.affils a[href^="https://"]').count(),3);
  assert.deepEqual(await page.locator('.org-marks a').evaluateAll(as=>as.slice(0,2).map(a=>a.href)),['https://www.cmu.edu/','https://www.ri.cmu.edu/']);
  assert.ok(await page.locator('.opening-deck').evaluate(p=>{const r=document.createRange();r.selectNodeContents(p);const rect=r.getBoundingClientRect();return r.getClientRects().length===1 && rect.left>=0 && rect.right<=innerWidth}));
- assert.equal(await page.locator('.opening-brand').innerText(),'RayCal');
+ assert.equal(await page.locator('.opening-brand').getByRole('img',{name:'RayCal',exact:true}).count(),1);
+ assert.ok(await page.locator('.opening-brand').evaluate(e=>e.getBoundingClientRect().bottom<=e.nextElementSibling.getBoundingClientRect().top));
  assert.equal(await page.locator('.opening-copy').evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(0, 0, 0, 0)');
  assert.equal(await page.evaluate(()=>['#paper','.result-highlights','#video'].map(s=>document.querySelector(s)).every((el,i,all)=>!i||!!(all[i-1].compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING))),true);
  assert.equal(await page.locator('#video h2').count(),0);

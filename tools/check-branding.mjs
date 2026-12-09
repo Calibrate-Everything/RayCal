@@ -12,24 +12,14 @@ const audit=async page=>{
     const bare=[],walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
     while(walker.nextNode()){
       const n=walker.currentNode,p=n.parentElement;
-      if(/\bRayCal\b/.test(n.nodeValue)&&!p.closest('script,style,.raycal-word,.raycal-label,template'))bare.push([p.tagName,n.nodeValue.slice(0,120)]);
+      if(/\bRayCal\b/.test(n.nodeValue)&&!p.closest('script,noscript,style,.raycal-word,.raycal-label,template'))bare.push([p.tagName,n.nodeValue.slice(0,120)]);
     }
     return bare;
   });
   assert.deepEqual(bare,[],'Unbranded text nodes (including inactive panels)');
 };
-async function inkBounds(png){
-  const {data,info:{width,height,channels}}=await sharp(png).removeAlpha().raw().toBuffer({resolveWithObject:true});
-  let top=height,bottom=-1,left=width,right=-1;
-  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
-    let i=(y*width+x)*channels;
-    // Actual ink, not pale antialias fringes on the light paper.
-    if(Math.max(data[i],data[i+1],data[i+2])<218){
-      top=Math.min(top,y);bottom=Math.max(bottom,y);left=Math.min(left,x);right=Math.max(right,x);
-    }
-  }
-  assert.ok(bottom>top && right>left);
-  return {top,bottom,left,right,height};
+async function pixels(locator){
+  return sharp(await locator.screenshot()).removeAlpha().raw().toBuffer({resolveWithObject:true});
 }
 try{
   const ssr=await browser.newPage({javaScriptEnabled:false});
@@ -42,10 +32,10 @@ try{
   await page.goto(url,{waitUntil:'domcontentloaded'});await audit(page);
   const selection=await page.locator('#citation h2').evaluate(h=>{const range=document.createRange();range.selectNodeContents(h);getSelection().removeAllRanges();getSelection().addRange(range);return getSelection().toString();});
   assert.equal(selection,'Cite RayCal');
-  assert.equal(await page.getByRole('heading',{level:1,name:'RayCal'}).count(),1);
+  assert.equal(await page.getByRole('heading',{level:1,name:'RayCal: Calibrating Generic Ray Models for Any Camera from Video in the Wild',exact:true}).count(),1);
   assert.equal(await page.getByRole('link',{name:'RayCal, back to top'}).count(),1);
   const bib=await page.locator('#bib').textContent();
-  assert.match(bib,/title\s+= \{RayCal: Calibrating Generic/);
+  assert.match(bib,/title\s+= \{\{RayCal\}: Calibrating Generic/);
   await page.locator('#copy').click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),bib);
   const sort=page.locator('[data-ex=sort]');
   await sort.scrollIntoViewIfNeeded();await page.waitForSelector('[data-ex=split]:not([disabled])');
@@ -53,10 +43,41 @@ try{
   await page.waitForFunction(()=>document.querySelector('[data-panel=ours] small .raycal-word')?.textContent==='RayCal');
   await audit(page);
   assert.match(await page.locator('.raycal-label').evaluate(e=>getComputedStyle(e).fill),/url\(.*#rf-brand/);
-  const mark=page.locator('.opening-brand .raycal-word');
+  const mark=page.locator('#citation h2 .raycal-word');
   assert.equal(await mark.evaluate(e=>getComputedStyle(e).animationName),'none');
   await page.emulateMedia({reducedMotion:'no-preference'});assert.equal(await mark.evaluate(e=>getComputedStyle(e).animationName),'raycal-ink-travel');
   await page.emulateMedia({forcedColors:'active'});assert.equal(await mark.evaluate(e=>getComputedStyle(e).backgroundImage),'none');
+  await page.emulateMedia({forcedColors:'none',reducedMotion:'reduce'});
+  const logos=page.locator('.brand-logo img');
+  assert.equal(await logos.count(),3);
+  const waitVariant = suffix => page.waitForFunction(s=>[...document.querySelectorAll('.brand-logo img')]
+    .every(im=>im.complete&&im.naturalWidth>0&&im.currentSrc.endsWith(s)),suffix);
+  await waitVariant('/raycal-pen.svg');
+  for(const [system,theme,expected] of [['light','device','light'],['dark','device','dark'],['dark','light','light'],['light','dark','dark']]){
+    await page.emulateMedia({colorScheme:system});
+    await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);
+    assert.deepEqual(await logos.evaluateAll(imgs=>imgs.map(i=>getComputedStyle(i).colorScheme)),[expected,'dark',expected]);
+  }
+  const title=page.locator('.brand-logo-title img');
+  const frozen=await pixels(title);
+  assert.deepEqual((await pixels(title)).data,frozen.data,'reduced-motion SVG must be static');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await waitVariant('/raycal-pen-flow.svg');
+  const first=await pixels(title);
+  await page.waitForTimeout(650);
+  const last=await pixels(title);
+  let inside=0,outside=0;
+  const {width:w,height:h,channels}=first.info;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const i=(y*w+x)*channels;
+    if([0,1,2].some(c=>Math.abs(first.data[i+c]-last.data[i+c])>3)){
+      // Handwritten C's bounds in the SVG's cropped viewBox, plus 2px for antialiasing.
+      if(x>=(172-32)*w/413-2&&x<=(282-32)*w/413+2&&y>=(190-34)*h/322-2&&y<=(350-34)*h/322+2)inside++;
+      else outside++;
+    }
+  }
+  assert.ok(inside>15,'C ink must visibly flow');
+  assert.equal(outside,0,'Non-C artwork must remain stationary');
   await context.close();
   for(const [width,dpr,zoom,face] of [
     [320,1,1,'system-ui'],[390,2,1,'Arial'],[760,1,1,'system-ui'],[761,1,1,'system-ui'],[1440,1,1,'Verdana'],[1600,1,1,'system-ui'],[1366,1.25,1,'win'],[1280,1.5,1.25,'win'],[1024,2,1.5,'win'],[1280,1.25,2,'Tahoma']
@@ -69,36 +90,15 @@ try{
       document.fonts.add(f);
     },font.toString('base64'));
     await p.addStyleTag({content:'html{zoom:'+zoom+'}.paper-intro .cover h1,.paper-intro .authors{font-family:"'+family+'",sans-serif}'});
-    const title=p.locator('.title-word');
-    await p.locator('.cover').evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
-    const name=p.locator('.author-row a').first();
-    const [t,a]=await Promise.all([title.boundingBox(),name.boundingBox()]);
-    if(await p.locator('.cover').evaluate(e=>getComputedStyle(e).display==='grid')){
-      assert.ok(a.x>t.x+t.width,'desktop name must be beside title');
-      // Sample both columns in the *same frame*, from a common screen y.
-      // Crop horizontally to the name itself: affiliation superscripts are not letters.
-      const frame=await p.screenshot();
-      const top=Math.floor((Math.min(t.y,a.y)-2)*dpr);
-      const tops=await Promise.all([t,a].map(async r=>{
-        const left=Math.ceil(r.x*dpr), width=Math.floor((r.x+r.width)*dpr)-left;
-        const height=Math.floor((r.y+r.height)*dpr)-top;
-        const png=await sharp(frame).extract({top,left,width,height}).png().toBuffer();
-        return (await inkBounds(png)).top;
-      }));
-      const delta=Math.abs(tops[0]-tops[1]);
-      assert.ok(delta<=Math.ceil(2*dpr*zoom),JSON.stringify({family,width,dpr,zoom,tops,delta}));
-      console.log('Aligned first visible title/name pixels:',family,width,'DPR',dpr,'zoom',zoom,'delta',delta,'physical px');
+    const [logo,subtitle,credits]=await Promise.all(['.brand-logo-title','.paper-subtitle','.paper-credits']
+      .map(s=>p.locator(s).boundingBox()));
+    if(await p.locator('.cover-copy').evaluate(e=>getComputedStyle(e).flexDirection==='row')){
+      assert.ok(logo.x+logo.width<=subtitle.x && subtitle.x+subtitle.width<=credits.x,JSON.stringify({width,dpr,zoom,logo,subtitle,credits}));
+      const centers=[logo,subtitle,credits].map(r=>r.y+r.height/2);
+      assert.ok(Math.max(...centers)-Math.min(...centers)<2*zoom,'align desktop row centers');
     }else{
-      const subtitle=await p.locator('.cover-copy h2').boundingBox();
-      assert.ok(a.y>=subtitle.y+subtitle.height,'mobile credits must remain below subtitle');
+      assert.ok(logo.y+logo.height<=subtitle.y && subtitle.y+subtitle.height<=credits.y,'stack on mobile');
     }
-    const ink=await inkBounds(await title.screenshot());
-    // Reference: paint the same glyphs normally, without any gradient clip.
-    await title.evaluate(e=>{e.style.cssText+=';background:none!important;color:#151515!important;-webkit-text-fill-color:currentColor!important'});
-    const solid=await inkBounds(await title.screenshot());
-    for(const k of ['top','bottom','left','right'])assert.ok(Math.abs(ink[k]-solid[k])<=2,JSON.stringify({family,dpr,zoom,k,ink,solid}));
-    assert.ok(ink.height-1-ink.bottom>=5*dpr && ink.top>=3*dpr,JSON.stringify(ink));
-    console.log(family,width,'DPR',dpr,'zoom',zoom,'bottom clearance',ink.height-1-ink.bottom,'physical px');
     await p.close();
   }
   console.log('SSR/dynamic coverage, native SVG, heading/link names, selection, clipboard, motion/contrast modes and title ink passed');
