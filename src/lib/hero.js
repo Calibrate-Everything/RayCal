@@ -22,6 +22,23 @@ export function setupHero(root) {
   function wake(){if(!animator)animator=requestAnimationFrame(animate);}
   video.addEventListener('loadeddata',wake);
   video.addEventListener('seeked',()=>{if(active){video.toggleAttribute('data-drawn',target>0);wake();}});
+  // One small clip per viewport. Buffer it once: repeated HTTPS range seeks
+  // while dragging can otherwise stall on high-latency connections.
+  let request=null, objectURL=null, retryAt=0;
+  async function loadClip(){
+    if(request || objectURL || performance.now()<retryAt)return;
+    const controller=new AbortController(); request=controller;
+    try {
+      const size=coarse.matches||net?.effectiveType==='3g'?512:960;
+      const response=await fetch(root.dataset.media+'scroll-sphere-'+size+'.mp4',{signal:controller.signal});
+      if(!response.ok)throw Error(response.statusText);
+      const blob=await response.blob();
+      if(!active || controller.signal.aborted)return;
+      objectURL=URL.createObjectURL(blob);
+      video.preload='auto';video.src=objectURL;video.load();
+    } catch {retryAt=performance.now()+1500;}
+    finally {if(request===controller)request=null;}
+  }
   function update() {
     tick=0;
     if (!active) return;
@@ -41,11 +58,7 @@ export function setupHero(root) {
     }
     target=p*148;
     if(!target)video.removeAttribute('data-drawn');
-    if(target && !video.hasAttribute('src')) {
-      video.preload='auto';
-      video.src=root.dataset.media+'scroll-sphere-'+(coarse.matches||net?.effectiveType==='3g'?512:960)+'.mp4';
-      video.load();
-    }
+    if(target && !video.hasAttribute('src'))void loadClip();
     if(target && video.currentTime>0 && !video.seeking)video.setAttribute('data-drawn','');
     wake();
   }
@@ -56,7 +69,9 @@ export function setupHero(root) {
     lastProgress=-1;
     if (!active) {
       target=position=previous=0;cancelAnimationFrame(animator);animator=0;video.removeAttribute('data-drawn');
+      request?.abort();
       if(video.hasAttribute('src')){video.removeAttribute('src');video.load();}
+      if(objectURL){URL.revokeObjectURL(objectURL);objectURL=null;}
       copy.style.removeProperty('top');
     } else update();
   }
