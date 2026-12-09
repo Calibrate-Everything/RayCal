@@ -42,21 +42,21 @@ try{
   await page.locator('[data-ex=next]').click();
   await page.waitForFunction(()=>document.querySelector('[data-panel=ours] small .raycal-word')?.textContent==='RayCal');
   await audit(page);
-  assert.match(await page.locator('.raycal-label').evaluate(e=>getComputedStyle(e).fill),/url\(.*#rf-brand/);
+  assert.equal(await page.locator('.highlight-feature strong').evaluate(e=>getComputedStyle(e).backgroundImage),await page.locator('#citation h2 .raycal-word').evaluate(e=>getComputedStyle(e).backgroundImage));
   const mark=page.locator('#citation h2 .raycal-word');
   assert.equal(await mark.evaluate(e=>getComputedStyle(e).animationName),'none');
   await page.emulateMedia({reducedMotion:'no-preference'});assert.equal(await mark.evaluate(e=>getComputedStyle(e).animationName),'raycal-ink-travel');
   await page.emulateMedia({forcedColors:'active'});assert.equal(await mark.evaluate(e=>getComputedStyle(e).backgroundImage),'none');
   await page.emulateMedia({forcedColors:'none',reducedMotion:'reduce'});
   const logos=page.locator('.brand-logo img');
-  assert.equal(await logos.count(),3);
+  assert.equal(await logos.count(),4);
   const waitVariant = suffix => page.waitForFunction(s=>[...document.querySelectorAll('.brand-logo img')]
     .every(im=>im.complete&&im.naturalWidth>0&&im.currentSrc.endsWith(s)),suffix);
   await waitVariant('/raycal-pen.svg');
   for(const [system,theme,expected] of [['light','device','light'],['dark','device','dark'],['dark','light','light'],['light','dark','dark']]){
     await page.emulateMedia({colorScheme:system});
     await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);
-    assert.deepEqual(await logos.evaluateAll(imgs=>imgs.map(i=>getComputedStyle(i).colorScheme)),[expected,'dark',expected]);
+    assert.deepEqual(await logos.evaluateAll(imgs=>imgs.map(i=>getComputedStyle(i).colorScheme)),[expected,'dark',expected,expected]);
   }
   const title=page.locator('.brand-logo-title img');
   const frozen=await pixels(title);

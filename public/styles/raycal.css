@@ -1,6 +1,6 @@
 /* Use real text for the wordmark; a solid foreground remains the default
    for readers or renderers without gradient clipping. */
-:root, .opening, #rf-brand {
+:root, .opening {
   --ink-a: color-mix(in srgb, #DB5087 67%, var(--ink-paper,var(--fg)));
   --ink-b: color-mix(in srgb, #9B60DB 67%, var(--ink-paper,var(--fg)));
   --ink-c: color-mix(in srgb, #586CDA 67%, var(--ink-paper,var(--fg)));
@@ -11,12 +11,9 @@
   --ink-h: color-mix(in srgb, #EE8850 67%, var(--ink-paper,var(--fg)));
 }
 .opening {--ink-paper: white}
-/* The entire paper diagram is inverted together on dark paper; supply its
-   label in the same pre-inversion space as the other diagram lettering. */
-#rf-brand {--ink-paper:#0d1117}
 .opening-brand .raycal-word {text-shadow:none;filter:drop-shadow(0 1px 2px #071311)}
 @supports (background-clip:text) and (color:color-mix(in srgb,red,blue)) {
-  .raycal-word, [data-spectrum] {
+  .raycal-word {
     background-image:linear-gradient(110deg,var(--ink-a) 0%,var(--ink-b) 6.25%,var(--ink-c) 12.5%,var(--ink-d) 18.75%,var(--ink-e) 25%,var(--ink-f) 31.25%,var(--ink-g) 37.5%,var(--ink-h) 43.75%,var(--ink-a) 50%,var(--ink-b) 56.25%,var(--ink-c) 62.5%,var(--ink-d) 68.75%,var(--ink-e) 75%,var(--ink-f) 81.25%,var(--ink-g) 87.5%,var(--ink-h) 93.75%,var(--ink-a) 100%);
     background-size:200% 100%;
     background-clip:text;
@@ -24,46 +21,13 @@
     color:transparent;
     -webkit-text-fill-color:transparent;
   }
-  /* Keep the original title/highlight's continuous page-space field. Inline
-     inscriptions use a local tile so the full spectrum fits even tiny text. */
-  [data-spectrum] {
-    background-image:repeating-linear-gradient(135deg,var(--ink-a) 0%,var(--ink-b) 6.25%,var(--ink-c) 12.5%,var(--ink-d) 18.75%,var(--ink-e) 25%,var(--ink-f) 31.25%,var(--ink-g) 37.5%,var(--ink-h) 43.75%,var(--ink-a) 50%);
-    background-size:900px 900px;
-  }
   @media(prefers-reduced-motion:no-preference) {
-    .raycal-word:not([data-spectrum]) {animation:raycal-ink-travel 12s linear infinite}
+    .raycal-word {animation:raycal-ink-travel 12s linear infinite}
     .sr-only .raycal-word {animation:none}
   }
 }
 @keyframes raycal-ink-travel {to{background-position:200% 0}}
-/* Native SVG text remains selectable and keeps its exact original geometry. */
-#method .rf-map text.raycal-label {fill:url(#rf-brand)}
-.raycal-stop {stop-color:var(--ink-a)}
-.raycal-stop:nth-child(2) {stop-color:var(--ink-b);animation-delay:-1.5s}
-.raycal-stop:nth-child(3) {stop-color:var(--ink-c);animation-delay:-3s}
-.raycal-stop:nth-child(4) {stop-color:var(--ink-d);animation-delay:-4.5s}
-.raycal-stop:nth-child(5) {stop-color:var(--ink-e);animation-delay:-6s}
-.raycal-stop:nth-child(6) {stop-color:var(--ink-f);animation-delay:-7.5s}
-.raycal-stop:nth-child(7) {stop-color:var(--ink-g);animation-delay:-9s}
-.raycal-stop:nth-child(8) {stop-color:var(--ink-h);animation-delay:-10.5s}
-.raycal-stop:nth-child(9) {stop-color:var(--ink-a);animation-delay:-0s}
-@media(prefers-reduced-motion:no-preference) {
-  .raycal-stop {animation-name:raycal-ink-cycle;animation-duration:12s;animation-iteration-count:infinite;animation-timing-function:linear}
-}
-@keyframes raycal-ink-cycle {
-  0% {stop-color:var(--ink-a)}
-  12.5% {stop-color:var(--ink-b)}
-  25% {stop-color:var(--ink-c)}
-  37.5% {stop-color:var(--ink-d)}
-  50% {stop-color:var(--ink-e)}
-  62.5% {stop-color:var(--ink-f)}
-  75% {stop-color:var(--ink-g)}
-  87.5% {stop-color:var(--ink-h)}
-  100% {stop-color:var(--ink-a)}
-}
-.raycal-word::selection, [data-spectrum]::selection {background:Highlight;color:HighlightText;-webkit-text-fill-color:HighlightText}
+.raycal-word::selection {background:Highlight;color:HighlightText;-webkit-text-fill-color:HighlightText}
 @media(forced-colors:active), print {
-  .raycal-word,[data-spectrum] {background:none;color:inherit;-webkit-text-fill-color:currentColor;animation:none}
-  #method .rf-map text.raycal-label {fill:currentColor}
-  .raycal-stop {animation:none}
+  .raycal-word {background:none;color:inherit;-webkit-text-fill-color:currentColor;animation:none}
 }

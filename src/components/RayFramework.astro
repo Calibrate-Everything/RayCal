@@ -1,4 +1,5 @@
 ---
+import BrandLogo from './BrandLogo.astro';
 import BrandText from './BrandText.astro';
 // Interaction adapted from Tom-Notch/USF website@fcf9c7a,
 // src/components/InteractiveFramework.tsx (BSD-3-Clause; public/licenses/USF.txt).
@@ -51,10 +52,9 @@ const labelStage=(cx:number,cy:number,text:string)=>['Updated','Geometry'].inclu
       <image class="rf-art" data-rf-src={img('paper-art.webp')} width="2100" height="920" aria-hidden="true"/>
       <image class="rf-mask-inset" data-rf-src={img('figure-mask')} x={2258/1.2} y={744/1.2} width={195/1.2} height={195/1.2} aria-hidden="true"/>
       {stages.map(s=>{const [x,y,width,height]=box(s.id);return <rect class="rf-target" data-stage={s.id} x={x} y={y} width={width} height={height} rx="24" tabindex="0" role="button" aria-expanded="false" aria-controls={'rf-detail-'+s.id} aria-label={'Inspect '+s.title}/>})}
-      {labels.map(t=><text class={t.text==='RayCal'?'raycal-label':undefined} data-label-stage={labelStage(t.x,t.y,t.text)} x={t.x} y={t.y} font-size={t.size} font-style={t.italic?'italic':'normal'} textLength={t.width} lengthAdjust="spacingAndGlyphs">{t.text}</text>)}
+      {labels.filter(t=>t.text!=='RayCal').map(t=><text data-label-stage={labelStage(t.x,t.y,t.text)} x={t.x} y={t.y} font-size={t.size} font-style={t.italic?'italic':'normal'} textLength={t.width} lengthAdjust="spacingAndGlyphs">{t.text}</text>)}
       </g>
       <defs>
-        <linearGradient id="rf-brand">{Array.from({length:9},(_,i)=><stop class="raycal-stop" offset={i/8}/>)}</linearGradient>
         <filter id="rf-soft-edge" x="-24%" y="-24%" width="148%" height="148%"><feGaussianBlur stdDeviation="8"/></filter>
         <mask id="rf-spotlight" maskUnits="userSpaceOnUse" x="0" y="0" width="2100" height="920">
           <rect class="rf-level" width="2100" height="920" fill="white"/>
@@ -63,6 +63,7 @@ const labelStage=(cx:number,cy:number,text:string)=>['Updated','Geometry'].inclu
       </defs>
       <circle class="rf-pulse" cx="1232" cy="240" r="15" aria-hidden="true"/>
     </svg>
+    <div class="rf-corner-mark"><BrandLogo placement="framework"/></div>
   </div>
   <div class="rf-caption"><div><p><strong><BrandText/> framework.</strong> In the inner loop, Iterative Track Admission (ITA) retests pending tracks as bundle adjustment refines the ray map, camera poses and landmarks. In the outer loop, Progressive Retracking (PR) uses the updated map to find new correspondences.</p></div></div>
   <div class="rf-accordion">
@@ -284,4 +285,10 @@ const labelStage=(cx:number,cy:number,text:string)=>['Updated','Geometry'].inclu
 
 @media(max-width:767px){.rf-accordion .rf-close{grid-template-columns:minmax(0,1fr);gap:.8rem;padding-block-start:1rem}.rf-story h3{font-size:1.3rem}.rf-guide{font-size:.83rem}}
 @media(prefers-reduced-motion:reduce){:global(main>#method){transition:none}}
+</style>
+
+<style>
+.rf-corner-mark{position:absolute;left:17.95%;top:4.02%;width:4.29%;pointer-events:none;transition:opacity .25s}
+[data-active] .rf-corner-mark{opacity:.25}
+@media(max-width:767px){[data-active]:not([data-peek]) .rf-corner-mark{opacity:0}}
 </style>

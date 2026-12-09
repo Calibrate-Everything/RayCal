@@ -31,7 +31,7 @@ try{
   await root.locator('.rf-art[href]').waitFor({state:'attached'});
   assert.equal(await root.locator('select[data-choice]').count(),0);
   const expectedLabels=JSON.parse(await readFile('public/fig/method/paper-labels.json'));
-  assert.deepEqual(await root.locator('.rf-map text').allTextContents(),expectedLabels.map(t=>t.text));
+  assert.deepEqual(await root.locator('.rf-map text').allTextContents(),expectedLabels.filter(t=>t.text!=='RayCal').map(t=>t.text));
   assert.equal(await root.locator('.rf-nav,[data-reset],path[data-arrow]').count(),0);
   assert.equal(await root.locator('.rf-guide').evaluate(el=>getComputedStyle(el.parentNode).textAlign),'center');
   assert.doesNotMatch(await root.locator('.rf-map').evaluate(el=>getComputedStyle(el).filter),/drop-shadow/);

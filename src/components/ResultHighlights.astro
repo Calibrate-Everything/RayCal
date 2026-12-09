@@ -5,50 +5,8 @@ import { headlineEvidence } from '../lib/quantitative-results';
 const {tangentialFisheye: dist, replicaFisheye: fish, replicaErp: erp} = headlineEvidence;
 ---
 <aside class="result-highlights wrap" aria-label="Research highlights">
-  <div class="highlight-feature"><strong data-spectrum>{dist.errorRatio}×</strong><div><b>Lower angular error on tangential fisheye</b><p><BrandText/>: {dist.raycalMeanDegrees.toFixed(2)}° · <BaselineText text={dist.comparator}/>: {dist.comparatorMeanDegrees.toFixed(2)}°<br/><a href={'#' + dist.rowId}>See the distortion row</a> · mean on successes below 5° (108/108 vs. 57/108; {dist.raycalFailurePercent}% vs. {dist.comparatorFailurePercent}% failed).</p></div></div>
+  <div class="highlight-feature"><strong class="raycal-word highlight-ink">{dist.errorRatio}×</strong><div><b>Lower angular error on tangential fisheye</b><p><BrandText/>: {dist.raycalMeanDegrees.toFixed(2)}° · <BaselineText text={dist.comparator}/>: {dist.comparatorMeanDegrees.toFixed(2)}°<br/><a href={'#' + dist.rowId}>See the distortion row</a> · mean on successes below 5° (108/108 vs. 57/108; {dist.raycalFailurePercent}% vs. {dist.comparatorFailurePercent}% failed).</p></div></div>
   <div><b>{fish.errorRatio}×</b><p>Lower mean angular error than <BaselineText text={fish.comparator}/>, the strongest baseline on <a href={'#' + fish.rowId}>Replica’s 180° fisheye</a> ({fish.raycalMeanDegrees}° vs. {fish.comparatorMeanDegrees}°, 10 scenes).</p></div>
   <div><b>{fish.raycalMeanDegrees}°</b><p>Mean angular error on <a href={'#' + fish.rowId}>Replica’s 180° fisheye</a>.</p></div>
   <div><b>{erp.raycalMeanDegrees}°</b><p>Mean error on <a href={'#' + erp.rowId}>Replica’s full 360° panoramas</a>, versus {erp.comparatorMeanDegrees}° for <BaselineText text={erp.comparator}/>.</p></div>
 </aside>
-<script>
-  // A single phase drives both text masks. Their offsets differ only by the
-  // position of each element on the page. Scrolling never restarts the field.
-  const ink = [...document.querySelectorAll<HTMLElement>('[data-spectrum]')];
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const visible = new Set<Element>();
-  let origins: {x:number,y:number}[] = [], frame = 0;
-  function paint(time:number) {
-    const phase = reduce.matches ? 0 : (time / 16000 % 1) * 900;
-    ink.forEach((el,i) => {
-      const {x,y} = origins[i];
-      el.style.backgroundPosition = (phase-x)+'px '+(-y)+'px';
-    });
-  }
-  function step(time:number) {
-    frame = 0;
-    paint(time);
-    if (visible.size && !document.hidden && !reduce.matches) frame=requestAnimationFrame(step);
-  }
-  function measure() {
-    origins = ink.map(el=>{
-      const r=el.getBoundingClientRect();
-      return {x:r.left+scrollX, y:r.top+scrollY};
-    });
-    paint(performance.now());
-  }
-  function sync() {
-    if (frame) cancelAnimationFrame(frame);
-    measure();
-    step(performance.now());
-  }
-  const size=new ResizeObserver(measure);
-  [document.body,...document.querySelectorAll('.title-sequence,.paper-intro,.result-highlights')].forEach(el=>size.observe(el));
-  const nearby=new IntersectionObserver(entries=>{
-    for (const e of entries) e.isIntersecting ? visible.add(e.target) : visible.delete(e.target);
-    sync();
-  });
-  ink.forEach(el=>nearby.observe(el));
-  reduce.addEventListener('change',sync);
-  document.addEventListener('visibilitychange',sync);
-  measure();
-</script>
