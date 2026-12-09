@@ -25,3 +25,11 @@ unzip -n RayCal-Pen-Section-04.zip
 `public/favicon.svg` derives from the approved Pen-Section-04 static mark. It keeps the layered rays and lettering, thickens fine strokes, and uses the original C centerline with a continuous gradient so the mark survives at tab size. It has no background. Its own `prefers-color-scheme` query changes the ink and gold to the approved dark-browser colors independently of the site's theme button. The transparent 16/32/48px ICO is a fallback with medium-gray lettering for visibility on either background; ICO cannot contain a media query.
 
 From the repository root, rebuild with `python3 design/logo/make-favicon.py` (Python 3.9+ and ImageMagick 7 with SVG support). Run `node tools/check-favicon.mjs` with Playwright Chromium installed to verify both browser schemes, actual lettering pixels and transparency.
+
+## Directional gold
+
+The production mark preserves the Pen-Section-04 silhouettes. In
+`public/brand/raycal-pen-flow.svg`, each gold gradient travels one shaft length
+from tail to tip per 3.6 seconds: R points inward and y points outward.
+`public/brand/raycal-pen.svg` freezes the same gradients at their initial
+phase for print and reduced motion. The original review exports remain unchanged.

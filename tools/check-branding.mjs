@@ -66,18 +66,24 @@ try{
   const first=await pixels(title);
   await page.waitForTimeout(650);
   const last=await pixels(title);
-  let inside=0,outside=0;
+  let inside=0,incoming=0,outgoing=0,outside=0;
   const {width:w,height:h,channels}=first.info;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
     const i=(y*w+x)*channels;
     if([0,1,2].some(c=>Math.abs(first.data[i+c]-last.data[i+c])>3)){
       // Handwritten C's bounds in the SVG's cropped viewBox, plus 2px for antialiasing.
       if(x>=(172-32)*w/413-2&&x<=(282-32)*w/413+2&&y>=(190-34)*h/322-2&&y<=(350-34)*h/322+2)inside++;
-      else outside++;
+      else {
+        const X=32+x*413/w,Y=34+y*322/h;
+        if(X>=75&&X<=225&&Math.abs(Y-115-(X-82)*163/141)<30)incoming++;
+        else if(X>=227&&X<=342&&Math.abs(Y-266-(X-233)*184/-102)<38)outgoing++;
+        else outside++;
+      }
     }
   }
   assert.ok(inside>15,'C ink must visibly flow');
-  assert.equal(outside,0,'Non-C artwork must remain stationary');
+  assert.ok(incoming>10&&outgoing>10,'Both gold rays must visibly flow');
+  assert.equal(outside,0,'Plain ink must remain stationary');
   await context.close();
   for(const [width,dpr,zoom,face] of [
     [320,1,1,'system-ui'],[390,2,1,'Arial'],[760,1,1,'system-ui'],[761,1,1,'system-ui'],[1440,1,1,'Verdana'],[1600,1,1,'system-ui'],[1366,1.25,1,'win'],[1280,1.5,1.25,'win'],[1024,2,1.5,'win'],[1280,1.25,2,'Tahoma']
