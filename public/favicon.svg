@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <title>RayCal</title>
+  <!-- One still of the wordmark's rose/violet/blue/teal spectrum.
+       Letter outlines and counters are fitted to the 16px tab-icon grid. -->
+  <defs>
+    <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="16" y2="9">
+      <stop stop-color="#d45786"/>
+      <stop offset=".33" stop-color="#905fde"/>
+      <stop offset=".67" stop-color="#377dd0"/>
+      <stop offset="1" stop-color="#1b9688"/>
+    </linearGradient>
+    <path id="a" fill-rule="evenodd" d="M6 2.8Q6.8 2 8.1 2Q10.5 2 10.5 4.3V7H9.1L9 6.5Q8.4 7.1 7.5 7.1Q5.9 7.1 5.9 5.6Q5.9 4 8.1 4H9Q9 3.2 8 3.2Q7.3 3.2 6.6 3.7ZM9 5H8.2Q7.3 5 7.3 5.6Q7.3 6 7.9 6Q9 6 9 5Z"/>
+    <mask id="wordmark" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16">
+    <g fill="white">
+    <path fill-rule="evenodd" d="M0 1H2.9Q5.2 1 5.2 3Q5.2 4.4 3.9 4.9L5.6 7H3.6L2.1 5H1.6V7H0ZM1.6 2.3V3.8H2.8Q3.6 3.8 3.6 3Q3.6 2.3 2.8 2.3Z"/>
+    <use href="#a"/>
+    <path d="M11 2H12.7L13.7 5.1L14.6 2H16L14.3 7.4Q13.7 9.1 11.7 9V7.7Q12.9 7.7 13 6.9Z"/>
+    <path d="M6.8 9.6L5.9 10.8Q5.3 10.3 4.5 10.3Q2.8 10.3 2.8 12Q2.8 13.8 4.5 13.8Q5.4 13.8 6 13.1L7 14.2Q6.1 15.2 4.4 15.2Q1.1 15.2 1.1 12Q1.1 8.9 4.4 8.9Q5.9 8.9 6.8 9.6Z"/>
+    <use href="#a" x="1.6" y="8"/>
+    <path d="M13.1 9.9H14.6V13.4Q14.6 13.9 15.3 13.8V15Q13.1 15.4 13.1 13.5Z"/>
+    </g>
+    </mask>
+  </defs>
+  <rect width="16" height="16" fill="url(#ink)" mask="url(#wordmark)"/>
+</svg>

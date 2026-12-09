@@ -16,8 +16,16 @@ try {
   assert.deepEqual(await page.locator('#section-links a').evaluateAll(a=>a.map(x=>x.hash.slice(1))),await page.locator('main>section[id]').evaluateAll(a=>a.map(x=>x.id)));
   assert.equal(downloads.some(u=>/\.mp4(?:\?|$)/.test(u)),false);
   const progress=page.locator('.reading-progress i');
-  await page.locator('#citation').scrollIntoViewIfNeeded();
-  await page.waitForFunction(()=>{const bar=document.querySelector('.reading-progress i');return new DOMMatrix(getComputedStyle(bar).transform).a>.9});
+  // The gradient keeps its viewport-wide coordinate space even halfway through a read.
+  for(const fraction of [0,.25,.5,1,.25,0]){
+   await page.evaluate(f=>window.scrollTo({top:f*(document.documentElement.scrollHeight-innerHeight),behavior:'instant'}),fraction);
+   await page.waitForFunction(f=>{
+    const bar=document.querySelector('.reading-progress i'), style=getComputedStyle(bar);
+    const right=Number(/inset\(0px ([-.\d]+)%/.exec(style.clipPath)?.[1]);
+    return style.transform==='none' && Math.abs(bar.getBoundingClientRect().width-innerWidth)<1
+     && Math.abs(right-(1-f)*100)<1;
+   },fraction);
+  }
   assert.ok(await progress.isVisible());
   await page.close();
   console.log('Page order, duplicate removal, no autoplay and reading progress verified at '+width+'px');

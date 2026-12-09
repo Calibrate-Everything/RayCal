@@ -29,7 +29,7 @@
 .cover-art figcaption{display:flex;align-items:center;justify-content:space-between;gap:.35rem}.cover-art button{font:inherit;letter-spacing:0}.hero-frame{overflow:hidden;border-radius:var(--corner-media)}.hero-frame video{width:100%;aspect-ratio:16/9;display:block;filter:brightness(1.18)}.mobile-chart{display:none}@media(max-width:700px){.chart svg,.chartkey{display:none}.mobile-chart{display:table;border-collapse:collapse;width:100%;font-size:.78rem}.mobile-chart th,.mobile-chart td{text-align:left;vertical-align:top;padding:.42rem .25rem;border-bottom:1px solid var(--line)}.mobile-chart small{color:var(--muted)}}
 
 /* Restore the reading indicator and first-visit camera motion without a scroll trap. */
-.reading-progress{position:fixed;inset:0 0 auto;height:2px;z-index:40;pointer-events:none}.reading-progress i{display:block;height:100%;background:linear-gradient(90deg,#0a84d6,#7c4dff,#d26a00);transform-origin:left;transform:scaleX(0)}
+.reading-progress{position:fixed;inset:0 0 auto;height:2px;z-index:40;pointer-events:none}.reading-progress i{display:block;height:100%;background:linear-gradient(90deg,#0a84d6,#7c4dff,#d26a00);clip-path:inset(0 100% 0 0)}
 .hero-frame{position:relative}.hero-frame>.arrival{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .cover{padding-block:clamp(1rem,2.4vw,2.4rem);grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr)}
 #video{padding-top:clamp(.85rem,1.8vw,1.8rem)}#video>.wrap{width:min(96%,1440px)}#video h2{font-size:clamp(1.2rem,2vw,1.85rem);margin:0 0 .65rem}
