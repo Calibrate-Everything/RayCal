@@ -5,7 +5,7 @@ const url=process.env.SITE_URL||'http://localhost:8769/RayCal/';
 if(process.env.SHOTS)await mkdir(process.env.SHOTS,{recursive:true});
 const browser=await chromium.launch();
 try{
-for(const w of [320,390,768,1440]){
+for(const w of [320,375,390,430,760,768,1440]){
  const page=await browser.newPage({viewport:{width:w,height:844},reducedMotion:'no-preference'});
  await page.goto(url,{waitUntil:'networkidle'});
  const shot=async id=>{if(process.env.SHOTS) await page.screenshot({path:process.env.SHOTS+'/'+w+'-'+id+'.png'})};
@@ -25,6 +25,17 @@ for(const w of [320,390,768,1440]){
     const authors=[...row.querySelectorAll('a')];
     return [authors.length,new Set(authors.map(a=>Math.round(a.getBoundingClientRect().top))).size];
  })),[[3,1],[3,1]]);
+ if(w<=760){
+  for(const selector of ['#paper .title-word','#paper h2','.author-row','.org-marks','.paper-intro .actions']){
+   const dx=await page.locator(selector).first().evaluate(el=>{
+    const items=el.matches('.author-row,.org-marks,.actions')?[...el.children]:[el];
+    const rects=items.map(i=>i.getBoundingClientRect());
+    return (Math.min(...rects.map(r=>r.left))+Math.max(...rects.map(r=>r.right))-innerWidth)/2;
+   });
+   assert.ok(Math.abs(dx)<2,selector+' offset '+dx+'px at '+w);
+  }
+  assert.equal(await page.locator('.affils a[href="https://starlife.ai/"]').evaluate(a=>a.getClientRects().length),1);
+ }
  assert.equal(await page.locator('.affils a[href^="https://"]').count(),3);
  assert.deepEqual(await page.locator('.org-marks a').evaluateAll(as=>as.slice(0,2).map(a=>a.href)),['https://www.cmu.edu/','https://www.ri.cmu.edu/']);
  assert.ok(await page.locator('.opening-deck').evaluate(p=>{const r=document.createRange();r.selectNodeContents(p);const rect=r.getBoundingClientRect();return r.getClientRects().length===1 && rect.left>=0 && rect.right<=innerWidth}));
@@ -44,6 +55,7 @@ for(const w of [320,390,768,1440]){
  }
  await page.locator('.result-highlights').scrollIntoViewIfNeeded();await shot('highlights');
  await page.emulateMedia({reducedMotion:'reduce'});await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+ await page.waitForFunction(()=>!document.querySelector("[data-hero][data-scrub]"));
  assert.equal(await page.locator('[data-hero][data-scrub]').count(),0);await shot('reduced');
  assert.equal(await page.evaluate(()=>document.body.scrollWidth<=innerWidth),true);
  await page.close();

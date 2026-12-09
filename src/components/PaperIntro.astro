@@ -25,7 +25,7 @@ const logoSizes = {
 <header class="paper-intro" id="paper"><div class="wrap cover">
 <div class="cover-copy"><h1><BrandText title/></h1><h2>Calibrating Generic Ray Models for Any Camera from Video in the Wild</h2></div>
 <div class="paper-credits"><div class="authors" aria-label="Authors">{authorGroups.map(group=><p class="author-row">{group.map(([name,mark,url])=><span><a href={url}>{name}</a><sup>{mark}</sup></span>)}</p>)}</div>
-<p class="affils"><sup>1</sup> <a href={orgs[1][2]}>Robotics Institute</a>, <a href={orgs[0][2]}>Carnegie Mellon University</a> · <sup>2</sup> <a href={orgs[4][2]}>Starlife Technologies, Inc.</a><br/>* Equal contribution · † Project lead and corresponding author</p>
+<p class="affils"><span class="institution"><sup>1</sup> <a href={orgs[1][2]}>Robotics Institute</a>, <a href={orgs[0][2]}>Carnegie Mellon University</a></span><span class="affil-sep"> · </span><span class="institution"><sup>2</sup> <a href={orgs[4][2]}>Starlife Technologies, Inc.</a></span><br/>* Equal contribution · † Project lead and corresponding author</p>
 <div class="org-marks">{orgs.map(([file,name,url])=><a href={url} title={name}><img src={base+'organizations/'+file} srcset={logoSizes[file] && [48,96,logoSizes[file].natural].map(w=>base+'organizations/'+(w===logoSizes[file].natural?file:logoSizes[file].stem+'-'+w+'.webp')+' '+w+'w').join(', ')} sizes={logoSizes[file]?.slot} decoding="async" alt={name}/></a>)}</div>
 <div class="actions"><span>Paper <small>Coming soon</small></span><span>Code <small>Coming soon</small></span><a href="#citation">BibTeX</a></div>
 </div></div></header>

@@ -106,3 +106,10 @@ main .rf-mask img{filter:var(--visual-depth)}
 @media(max-width:600px){.rc-switches .rc-switch{font-size:.86rem;padding:.45rem .7rem}}
 
 #citation pre{border-radius:var(--corner-panel)}
+
+@media (max-width:760px) {
+  #explorer .ex-summary {justify-content:center;text-align:center}
+  #explorer .ex-panels h4,#explorer .ex-panels figcaption,footer.wrap {text-align:center}
+  #citation .wrap {text-align:center}
+  #citation pre {text-align:start}
+}

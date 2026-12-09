@@ -132,3 +132,19 @@
 .org-marks {display:flex;flex-wrap:wrap}
 .org-marks a:first-child img {width:auto;height:clamp(1.8rem,3vw,2.6rem);filter:none!important}
 .org-marks a:nth-child(2) img {height:clamp(1.8rem,3vw,2.6rem)}
+
+/* Single-column presentation uses the viewport center, not the desktop text edge. */
+@media (max-width:760px) {
+  .paper-intro .cover {text-align:center}
+  .paper-intro .cover h2 {margin-inline:auto;text-wrap:balance}
+  .paper-intro :is(.author-row,.org-marks,.actions) {justify-content:center}
+  .paper-intro .affils .institution {display:block}
+  .paper-intro .affils .institution a {white-space:nowrap}
+  .paper-intro .affil-sep,.paper-intro .affils br {display:none}
+  .result-highlights {text-align:center}
+  .result-highlights .highlight-feature {flex-direction:column;gap:.35rem}
+  .result-highlights p {max-width:38ch;margin-inline:auto;text-wrap:pretty}
+}
+@media (max-width:500px) {
+  .result-highlights>div:not(.highlight-feature) {display:block}
+}
