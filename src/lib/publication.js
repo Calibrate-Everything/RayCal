@@ -1,0 +1,35 @@
+// Verified public manuscript details. Set publication identifiers only after release.
+export const pageURL = 'https://calibrate-everything.github.io/RayCal/';
+const ri = {name:'Robotics Institute, Carnegie Mellon University', url:'https://www.ri.cmu.edu/'};
+const starlife = {name:'Starlife Technologies, Inc.', url:'https://starlife.ai/'};
+export const paper = {
+  subtitle:'Calibrating Generic Ray Models for Any Camera from Video in the Wild',
+  year:2026,
+  authors:[
+    ['Mukai','Yu','https://tomnotch.com/',ri,'1,*'],
+    ['Xiang','Fei','https://edgarfx.github.io/',ri,'1,*,†','Xiang (Shawn) Fei'],
+    ['Anton','Wietzke','https://www.linkedin.com/in/anton-wietzke-82ab98185',starlife,'2'],
+    ['Wenshan','Wang','http://www.wangwenshan.com/',ri,'1'],
+    ['László A.','Jeni','https://www.laszlojeni.com/',ri,'1'],
+    ['Sebastian','Scherer','https://theairlab.org/team/sebastian/',ri,'1'],
+  ].map(([given,family,url,affiliation,mark,display])=>({given,family,name:given+' '+family,display:display||given+' '+family,url,affiliation,mark})),
+};
+export const title = 'RayCal: '+paper.subtitle;
+export const searchTitle = 'RayCal: Target-Free Camera Calibration from Video';
+export const description = 'Recover a dense ray map for any central camera from video without a camera prior. Explore pinhole, fisheye, panoramic, and more results.';
+export const method = 'RayCal estimates a viewing direction for every pixel of a central camera from video, without a calibration target or a camera prior specifying the lens model. Instead of fitting a prescribed projection, it optimizes a continuous ray map that can represent arbitrary smooth, invertible distortion.';
+export const constraints = 'The viewing rays must share one optical center, and the ray map must stay fixed throughout the clip. RayCal jointly estimates the ray map, camera poses, and 3D landmarks using camera motion and sufficiently informative tracks of a static scene.';
+export const bib = `@misc{yu2026raycal,
+  title  = {{RayCal}: ${paper.subtitle}},
+  author = {${paper.authors.map(a=>a.family+', '+a.given).join(' and ')}},
+  year   = {${paper.year}},
+  url    = {${pageURL}}
+}`;
+export const graph = {
+  '@context':'https://schema.org','@graph':[
+    {'@type':'WebPage','@id':pageURL,url:pageURL,name:searchTitle,description,inLanguage:'en',mainEntity:{'@id':pageURL+'#manuscript'}},
+    {'@type':'ScholarlyArticle','@id':pageURL+'#manuscript',name:title,headline:title,inLanguage:'en',
+      description:method+' '+constraints,mainEntityOfPage:{'@id':pageURL},
+      author:paper.authors.map(a=>({'@type':'Person',name:a.name,givenName:a.given,familyName:a.family,url:a.url,affiliation:{'@type':'Organization',...a.affiliation}}))},
+  ],
+};

@@ -7,23 +7,30 @@ import ResultHighlights from '../components/ResultHighlights.astro';
 import HeroFigure from '../components/HeroFigure.astro';
 import ClipRail from '../components/ClipRail.astro';
 import Clip from '../components/Clip.astro';
-
 import Results from '../components/Results.astro';
 import Explorer from '../components/Explorer.astro';
 import ScientificFigures from '../components/ScientificFigures.astro';
-
 import { CLIPS, WILD } from '../lib/clips.js';
+import {bib, constraints, description, graph, method, paper, searchTitle, title} from '../lib/publication.js';
+
+
 const base=import.meta.env.BASE_URL.replace(/\/?$/,'/');
 const canonical=new URL('/RayCal/', Astro.site);
 const preview=import.meta.env.DEV || base!==canonical.pathname;
-const bib=String.raw`@article{yu2026raycal,
-  title   = {RayCal: Calibrating Generic Ray Models for Any Camera from Video in the Wild},
-  author  = {Yu, Mukai and Fei, Xiang and Wietzke, Anton and Wang, Wenshan and Jeni, L{\'a}szl{\'o} A. and Scherer, Sebastian},
-  journal = {arXiv preprint},
-  year    = {2026}
-}`;
+const schemaText = JSON.stringify(graph).replace(/</g,'\\u003c');
+const shareImage = new URL('cover/raycal-share.jpg',canonical).href;
 ---
-<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><link rel="canonical" href={canonical}/>{preview && <meta name="robots" content="noindex,nofollow"/>}<meta name="description" content="Explore RayCal: calibrating a viewing ray for every pixel from video in the wild."/><title>RayCal · Camera calibration from video</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><link rel="canonical" href={canonical}/>{preview && <meta name="robots" content="noindex,nofollow"/>}<meta name="description" content={description}/><title>{searchTitle}</title>
+<meta name="citation_title" content={title}/>
+{paper.authors.map(a=><meta name="citation_author" content={a.name}/>)}
+<meta property="og:type" content="website"/><meta property="og:title" content={searchTitle}/>
+<meta property="og:description" content={description}/><meta property="og:url" content={canonical.href}/>
+<meta property="og:image" content={shareImage}/><meta property="og:image:alt" content="Calibrated viewing rays on a sphere surrounded by the corresponding camera views."/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link rel="alternate" href={base+'results.json'} type="application/json" title="Experimental results"/>
+<link rel="alternate" href={base+'llms.txt'} type="text/plain" title="Research guide"/>
+<link rel="alternate" href={base+'citation.bib'} type="application/x-bibtex" title="BibTeX citation"/>
+<script is:inline type="application/ld+json" set:html={schemaText}></script>
 <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href={base+'favicon.ico'}/>
 <link rel="icon" type="image/svg+xml" sizes="any" href={base+'favicon.svg'}/>
 <link rel="stylesheet" href={base+'styles/raycal.css'} />
@@ -37,12 +44,12 @@ const bib=String.raw`@article{yu2026raycal,
 <section id="video" class="block" aria-label="Narrated overview"><div class="wrap"><Clip id="raycal-video" title="RayCal narrated overview" sizes="min(96vw, 1440px)"/></div></section>
 <section id="demos" class="block"><div class="wrap"><h2>Calibration Example</h2><p class="lede">Follow the tracks in the input video and the recovered viewing rays on the sphere. Orange tracks are added after retracking in virtual pinhole views.</p>
 <ClipRail label="calibration results" clips={[...CLIPS.distorted,...CLIPS.real]}/></div></section>
-<section id="wild" class="block"><div class="wrap"><h2>Web Videos</h2><p class="lede">No checkerboard, camera metadata, or prescribed motion. Each clip ends with lines undistorted using the recovered rays. Errors are independent two-view reprojection errors.</p><ClipRail label="web videos" clips={WILD}/></div></section>
-<section id="method" class="block"><div class="wrap"><h2>How <BrandText/> Works</h2><ScientificFigures kind="method"/></div></section>
+<section id="wild" class="block"><div class="wrap"><h2>Web Videos</h2><p class="lede">No checkerboard, camera prior, or prescribed motion. Each clip ends with lines undistorted using the recovered rays. Errors are independent two-view reprojection errors.</p><ClipRail label="web videos" clips={WILD}/></div></section>
+<section id="method" class="block"><div class="wrap"><h2>How <BrandText/> Works</h2><p class="method-summary"><BrandText text={method}/> <BrandText text={constraints}/></p><ScientificFigures kind="method"/></div></section>
 <Results/>
 <Explorer/>
 <section id="citation" class="block"><div class="wrap"><h2>Cite <BrandText/></h2><button id="copy">Copy BibTeX</button><pre><code id="bib"><BrandText text={bib}/></code></pre></div></section>
-</main><footer class="wrap">© 2026 the authors · Web video sources: NASA and Pexels. <a href={base+'credits/media.txt'}>Media credits</a> · <a href={base+'licenses/README.txt'}>Software notices</a> · <a href="#top">Back to top ↑</a></footer>
+</main><footer class="wrap">© 2026 the authors · Web video sources: NASA and Pexels. <a href={base+'credits/media.txt'}>Media credits</a> · <a href={base+'licenses/README.txt'}>Software notices</a> · <a href={base+'results.json'}>Results data</a> · <a href={base+'llms.txt'}>Research guide</a> · <a href={base+'citation.bib'}>BibTeX</a> · <a href="#top">Back to top ↑</a></footer>
 <script>document.querySelector('#copy')?.addEventListener('click',async(e)=>{try{await navigator.clipboard.writeText(document.querySelector('#bib')!.textContent!);(document.querySelector('#copy') as HTMLElement).textContent='Copied'}catch{const s=getSelection(),r=document.createRange();r.selectNodeContents(document.querySelector('#bib')!);s?.removeAllRanges();s?.addRange(r)}})</script>
 <script>
 import {setupHero} from '../lib/hero.js';
@@ -70,3 +77,5 @@ for(const svg of document.querySelectorAll('svg:has([data-lazy-href])'))lazySvg.
 .credit:hover, .credit:focus-visible { text-decoration: underline; }
 </style>
 
+
+<style>.method-summary{max-width:76ch;margin:.7rem auto 1.5rem;line-height:1.55;text-wrap:pretty}</style>

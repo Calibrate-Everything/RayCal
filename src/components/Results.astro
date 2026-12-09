@@ -2,15 +2,16 @@
 import BaselineText from './BaselineText.astro';
 import { preview, cameraLabel } from '../lib/quantitative-previews';
 import BrandText from './BrandText.astro';
-import { quantitativeResults as results } from '../lib/quantitative-results';
+import { quantitativeResults as results, rowId, headlineEvidence } from '../lib/quantitative-results';
 
+const claims = Object.values(headlineEvidence);
 function position(n: number, ticks: number[], log = false) {
   const scale = log ? Math.log10 : (v: number) => v;
   const lo = scale(ticks[0]), hi = scale(ticks[ticks.length - 1]);
   return (scale(n) - lo) / (hi - lo) * 100;
 }
 ---
-<noscript><style is:inline>img[data-quant-src]{display:none}</style></noscript>
+<noscript><style is:inline>#results img[data-quant-src],#results .quant-tabs{display:none}#results .quant-panel[hidden]{display:flex}#results .quant-panel{margin-block:1rem}</style></noscript>
 <section id="results" aria-labelledby="quant-title">
   <div class="wrap">
     <h2 id="quant-title">Quantitative Results</h2>
@@ -22,7 +23,7 @@ function position(n: number, ticks: number[], log = false) {
             tabindex={i === 0 ? 0 : -1}>{tab}</button>
         ))}
       </div>
-      {results.map(({id, tab, title, caption, axis, ticks, log, series, rows}, i) => {
+      {results.map(({id, tab, title, caption, denominator, axis, ticks, log, series, rows}, i) => {
         const origin = ticks[0] < 0 ? position(0,ticks) : 0;
         const deltas = id === 'ablation' ? rows.flatMap(row => row.marks.map(mark => mark.number ?? 0)) : [];
         const improvement = -Math.min(0,...deltas), worsening = Math.max(0,...deltas);
@@ -46,16 +47,17 @@ function position(n: number, ticks: number[], log = false) {
                   {ticks.map(t => <i class:list={['guide',{zero:position(t,ticks,log)===origin}]} style={`left:${position(t,ticks,log)}%`}></i>)}
                 </div></div>
                 <ul class="quant-rows" role="list">
-                {rows.map(({name, note, marks}) => {
+                {rows.map(({name, note, marks, attempts, returnedMaps}) => {
                   const pic = preview(id, name);
+                  const claim = claims.find(c => c.rowId === rowId(id,name));
                   return (
-                  <li class="quant-row">
+                  <li class="quant-row" id={rowId(id,name)}>
                     <div class:list={['quant-label',{'with-preview':pic}]}>
                       {pic && <>
                         <img class={pic.type} data-quant-src={pic.src} alt={pic.alt} width={pic.width} height={pic.height} loading="lazy" decoding="async"/>
                         <noscript><img class={pic.type} src={pic.src} alt={pic.alt} width={pic.width} height={pic.height} loading="lazy"/></noscript>
                       </>}
-                      <span><strong>{cameraLabel(name)}</strong>{note && <small>{note}</small>}</span>
+                      <span><strong>{cameraLabel(name)}</strong><small>{returnedMaps != null ? returnedMaps + " maps / " : ""}{attempts} attempts</small>{note && <small>{note}</small>}</span>
                     </div>
                     {marks.map(({number, label}, j) => {
                       const end = number == null ? origin : position(number,ticks,log);
@@ -71,15 +73,17 @@ function position(n: number, ticks: number[], log = false) {
                         <div class="quant-value"><span class:list={[{'sr-only':id !== 'ablation'}]}><BrandText text={series[j]}/>: </span><BaselineText text={label}/></div>
                       </div>;
                     })}
+                    {claim && <p class="quant-row-evidence"><strong>{claim.condition}.</strong> {claim.denominator}</p>}
                   </li>
                 );})}
                 </ul>
               </div>
             </div>
-            <figcaption><strong>{title}</strong> <BrandText text={caption}/></figcaption>
+            <figcaption><strong>{title}</strong> <BrandText text={caption}/><span class="quant-denominator">{denominator}</span></figcaption>
           </figure>
         </div>
       )})}
+      <a class="quant-download" href={import.meta.env.BASE_URL.replace(/\/$/,'') + '/results.json'}>Download chart data (JSON)</a>
     </div>
   </div>
 </section>
@@ -114,8 +118,21 @@ function position(n: number, ticks: number[], log = false) {
         panels[i].hidden = !active;
       });
     };
+    function followFragment() {
+      const target = document.getElementById(location.hash.slice(1));
+      const panel = target?.closest<HTMLElement>('.quant-panel');
+      if (!target || !panel || !panels.includes(panel)) return;
+      select(panels.indexOf(panel));
+      target.scrollIntoView({block: 'center', behavior: 'instant'});
+    }
+    followFragment();
+    window.addEventListener('hashchange', followFragment);
+    const activateTab = (i: number) => {
+      select(i);
+      history.replaceState(history.state, '', '#' + panels[i].id);
+    };
     tabs.forEach((tab, i) => {
-      tab.addEventListener('click', () => select(i));
+      tab.addEventListener('click', () => activateTab(i));
       tab.addEventListener('keydown', event => {
         const n = tabs.length;
         const keys: Record<string, number> = {
@@ -123,7 +140,7 @@ function position(n: number, ticks: number[], log = false) {
         };
         if (!(event.key in keys)) return;
         event.preventDefault();
-        select(keys[event.key]);
+        activateTab(keys[event.key]);
         tabs[keys[event.key]].focus({preventScroll: true});
       });
     });
@@ -131,6 +148,11 @@ function position(n: number, ticks: number[], log = false) {
 </script>
 
 <style>
+  .quant-row-evidence { display:none; grid-column:1/-1; margin:.25rem .4rem; font-size:.85rem; }
+  .quant-row:target .quant-row-evidence { display:block; }
+  .quant-row:target { outline:2px solid var(--q-muted); outline-offset:2px; }
+  .quant-denominator { display:block; margin-block:.35rem; font-size:.85em; }
+  .quant-download { align-self:center; margin-top:.5rem; }
   .quant { --q-ink: #18181b; --q-muted: #52525b; --q-rule: #d4d4d8; --q-active: #e4e4e7; --q-hover: #d4d4d8; color: var(--q-ink); }
   :global([data-theme=dark]) .quant { --q-ink: #f4f4f5; --q-muted: #a1a1aa; --q-rule: #52525b; --q-active: #3f3f46; --q-hover: #52525b; }
   @media(prefers-color-scheme: dark) {

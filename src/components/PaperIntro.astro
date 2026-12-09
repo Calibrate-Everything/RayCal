@@ -1,15 +1,9 @@
 ---
 import BrandText from './BrandText.astro';
+import {paper} from '../lib/publication.js';
 const {base} = Astro.props;
-const authorGroups = [[
-  ['Mukai Yu','1,*','https://tomnotch.com/'],
-  ['Xiang (Shawn) Fei','1,*,†','https://edgarfx.github.io/'],
-  ['Anton Wietzke','2','https://www.linkedin.com/in/anton-wietzke-82ab98185'],
-], [
-  ['Wenshan Wang','1','http://www.wangwenshan.com/'],
-  ['László A. Jeni','1','https://www.laszlojeni.com/'],
-  ['Sebastian Scherer','1','https://theairlab.org/team/sebastian/'],
-]];
+const rows=paper.authors.map(a=>[a.display,a.mark,a.url]);
+const authorGroups=[rows.slice(0,3),rows.slice(3)];
 const orgs=[
   ['cmu-seal.webp','Carnegie Mellon University','https://www.cmu.edu/'],
   ['ri.svg','Robotics Institute','https://www.ri.cmu.edu/'],
@@ -23,7 +17,7 @@ const logoSizes = {
 };
 ---
 <header class="paper-intro" id="paper"><div class="wrap cover">
-<div class="cover-copy"><h1><BrandText title/></h1><h2>Calibrating Generic Ray Models for Any Camera from Video in the Wild</h2></div>
+<div class="cover-copy"><h1><BrandText title/></h1><h2>{paper.subtitle}</h2></div>
 <div class="paper-credits"><div class="authors" aria-label="Authors">{authorGroups.map(group=><p class="author-row">{group.map(([name,mark,url])=><span><a href={url}>{name}</a><sup>{mark}</sup></span>)}</p>)}</div>
 <p class="affils"><span class="institution"><sup>1</sup> <a href={orgs[1][2]}>Robotics Institute</a>, <a href={orgs[0][2]}>Carnegie Mellon University</a></span><span class="affil-sep"> · </span><span class="institution"><sup>2</sup> <a href={orgs[4][2]}>Starlife Technologies, Inc.</a></span><br/>* Equal contribution · † Project lead and corresponding author</p>
 <div class="org-marks">{orgs.map(([file,name,url])=><a href={url} title={name}><img src={base+'organizations/'+file} srcset={logoSizes[file] && [48,96,logoSizes[file].natural].map(w=>base+'organizations/'+(w===logoSizes[file].natural?file:logoSizes[file].stem+'-'+w+'.webp')+' '+w+'w').join(', ')} sizes={logoSizes[file]?.slot} decoding="async" alt={name}/></a>)}</div>
