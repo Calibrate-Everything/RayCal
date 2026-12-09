@@ -12,10 +12,12 @@
 }
 .opening {--ink-paper: white}
 .opening-brand .raycal-word {text-shadow:none;filter:drop-shadow(0 1px 2px #071311)}
+@property --ray-phase { syntax:"<percentage>";inherits:false;initial-value:0% }
 @supports (background-clip:text) and (color:color-mix(in srgb,red,blue)) {
   .raycal-word {
-    background-image:linear-gradient(110deg,var(--ink-a) 0%,var(--ink-b) 6.25%,var(--ink-c) 12.5%,var(--ink-d) 18.75%,var(--ink-e) 25%,var(--ink-f) 31.25%,var(--ink-g) 37.5%,var(--ink-h) 43.75%,var(--ink-a) 50%,var(--ink-b) 56.25%,var(--ink-c) 62.5%,var(--ink-d) 68.75%,var(--ink-e) 75%,var(--ink-f) 81.25%,var(--ink-g) 87.5%,var(--ink-h) 93.75%,var(--ink-a) 100%);
-    background-size:200% 100%;
+    --ray-phase:0%;
+    /* Offset the stops, not a rasterized background tile: one repeat is one full turn. */
+    background-image:repeating-linear-gradient(90deg,var(--ink-a) calc(var(--ray-phase) + 0.0%), var(--ink-b) calc(var(--ray-phase) + 12.5%), var(--ink-c) calc(var(--ray-phase) + 25.0%), var(--ink-d) calc(var(--ray-phase) + 37.5%), var(--ink-e) calc(var(--ray-phase) + 50.0%), var(--ink-f) calc(var(--ray-phase) + 62.5%), var(--ink-g) calc(var(--ray-phase) + 75.0%), var(--ink-h) calc(var(--ray-phase) + 87.5%), var(--ink-a) calc(var(--ray-phase) + 100.0%));
     background-clip:text;
     -webkit-background-clip:text;
     color:transparent;
@@ -26,7 +28,7 @@
     .sr-only .raycal-word {animation:none}
   }
 }
-@keyframes raycal-ink-travel {to{background-position:200% 0}}
+@keyframes raycal-ink-travel {from{--ray-phase:0%}to{--ray-phase:-100%}}
 .raycal-word::selection {background:Highlight;color:HighlightText;-webkit-text-fill-color:HighlightText}
 @media(forced-colors:active), print {
   .raycal-word {background:none;color:inherit;-webkit-text-fill-color:currentColor;animation:none}
