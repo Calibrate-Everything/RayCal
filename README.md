@@ -2,7 +2,7 @@
 
 [Project page](https://calibrate-everything.github.io/RayCal/) · [Benchmark results (JSON)](https://calibrate-everything.github.io/RayCal/results.json) · [Guide for automated readers (llms.txt)](https://calibrate-everything.github.io/RayCal/llms.txt)
 
-RayCal estimates a viewing direction for every pixel from video captured by any central camera with fixed intrinsics, without requiring a supplied camera prior. Its output is a dense pixel-to-ray map rather than a choice of lens model.
+RayCal estimates a viewing direction for every pixel from video captured by any camera with fixed intrinsics, without requiring a supplied camera prior. Its output is a dense pixel-to-ray map rather than a choice of lens model.
 
 This repository contains the Astro source and self-hosted interactive visualizations for the **project website**, not the calibration implementation. [ray-cal.github.io](https://ray-cal.github.io/) redirects to the canonical project page above.
 

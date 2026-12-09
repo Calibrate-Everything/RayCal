@@ -16,9 +16,9 @@ export const paper = {
 };
 export const title = 'RayCal: '+paper.subtitle;
 export const searchTitle = 'RayCal: Target-Free Camera Calibration from Video';
-export const description = 'Recover a dense ray map for any central camera from video without a camera prior. Explore pinhole, fisheye, panoramic, and more results.';
-export const method = 'RayCal estimates a viewing direction for every pixel of a central camera from video, without a calibration target or a camera prior specifying the lens model. Instead of fitting a prescribed projection, it optimizes a continuous ray map that can represent arbitrary smooth, invertible distortion.';
-export const constraints = 'The viewing rays must share one optical center, and the ray map must stay fixed throughout the clip. RayCal jointly estimates the ray map, camera poses, and 3D landmarks using camera motion and sufficiently informative tracks of a static scene.';
+export const description = 'Recover a dense ray map for any camera from video without a camera prior. Explore pinhole, fisheye, panoramic, and more results.';
+export const method = 'RayCal estimates a viewing direction for every pixel of any camera from video, without a calibration target or a camera prior specifying the lens model. Instead of fitting a prescribed projection, it optimizes a continuous ray map that can represent arbitrary smooth, invertible distortion.';
+export const constraints = 'The output describes ray directions, not a separate origin for each pixel. For non-central optics, this is a central approximation. The ray map is held fixed throughout the clip. RayCal jointly estimates the ray map, camera poses, and 3D landmarks using camera motion and sufficiently informative tracks of a static scene.';
 export const bib = `@misc{yu2026raycal,
   title  = {{RayCal}: ${paper.subtitle}},
   author = {${paper.authors.map(a=>a.family+', '+a.given).join(' and ')}},
