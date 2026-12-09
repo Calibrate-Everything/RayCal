@@ -1,0 +1,34 @@
+# Install with: npm ci && pre-commit install
+# Local commits check staged files. CI uses the same hooks before building.
+exclude: '^(?:dist|node_modules|\.astro|\.worktrees|test-results|playwright-report)/'
+repos:
+  - repo: https://github.com/sirosen/check-jsonschema
+    rev: 0.39.0
+    hooks:
+      - id: check-github-workflows
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-json
+      - id: check-ast
+      - id: check-merge-conflict
+        args: [--assume-in-merge]
+      - id: check-case-conflict
+      - id: detect-private-key
+      - id: check-added-large-files
+        # The responsive movie is 44 MiB. Catch unintended large binaries
+        # without exempting public/ or disabling size checks for videos.
+        args: [--enforce-all, --maxkb=51200]
+        # Tracked 85 MiB archival master predates the Astro site; never deployed.
+        exclude: '^assets/video/raycal-video\.mp4$'
+
+  - repo: local
+    hooks:
+      - id: website-syntax
+        name: Parse changed website source with the locked Astro and esbuild compilers
+        entry: node .github/scripts/check-source.mjs
+        language: system
+        files: '^(?:(?:src|tools|\.github/scripts)/.*|astro\.config)\.(?:astro|css|[cm]?js|jsx|tsx?)$'
+        require_serial: true

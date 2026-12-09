@@ -1,0 +1,10 @@
+Marks identify the participating organizations; no endorsement or trademark license implied.
+AirLab and CUBE Lab: Tom-Notch/USF, website commit fcf9c7a94d4d1a7ce55845e39d8d03cdadf3869a.
+https://github.com/Tom-Notch/USF/tree/fcf9c7a94d4d1a7ce55845e39d8d03cdadf3869a/public
+AirLab-Stacked.svg (unaltered); CUBE Lab Logo.png (trimmed and resized).
+Carnegie Mellon Robotics Institute and Starlife: author Mukai Yu's site logo assets:
+https://tomnotch.com/assets/img/logo/RI_CMU_Logo_Large_2608x463.png (trimmed and resized)
+https://tomnotch.com/assets/img/logo/starlife-logo.png (unaltered).
+
+Current displayed CMU full-color seal: https://tomnotch.com/assets/img/logo/CMU-seal-4c-600x600-min.png (losslessly encoded after resizing, original alpha).
+Current RI logo: https://www.ri.cmu.edu/app/uploads/2024/03/cmu-ri-logo-march-2024.svg (official homepage artwork, removed only the full-canvas white background).

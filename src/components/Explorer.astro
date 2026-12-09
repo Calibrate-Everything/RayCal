@@ -1,0 +1,142 @@
+---
+import BrandText from './BrandText.astro';
+import {existsSync} from 'node:fs';
+import featured from '../../public/explorer/featured.json';
+const base=import.meta.env.BASE_URL.replace(/\/?$/,'/');
+const r=featured[0];
+const fields=[['stack','Input Sequence'],['sphere','Ground-Truth Ray Sphere'],['comparison','Angular Error Comparison'],['support','Effective Support']];
+const angle=(a:number[])=>a.map(x=>x.toFixed(2)+'°').join(' / ');
+const details=[r.size.join(' × ')+' px',r.pixels[1].toLocaleString('en-US')+' valid pixels',null,(100*r.pixels[0]/r.pixels[1]).toFixed(2)+'%'];
+const notes=['Source frame stack','Ground-truth viewing directions',null,'Valid pixels with support ≥ 1'];
+---
+<section id="explorer" aria-labelledby="explorer-title" data-base={base} data-archive-media={existsSync('public/explorer/archive-media.json')?'yes':'no'} data-domains={existsSync('public/explorer/domains/index.json')?'yes':'no'}>
+<div class="wrap">
+  <div class="ex-heading">
+    <div><h2 id="explorer-title">Qualitative Results</h2><p>Compare viewing rays, angular error and track support for one sequence at a time.</p></div>
+    <aside class="ex-keys" aria-label="How to read the maps">
+      <div class="ex-key"><svg viewBox="0 0 104 104" role="img" aria-label="Angular error wheel: rings at 0.25, 1, 3, and 10 degrees">
+        <image href={base+'fig/legend/wheel.webp'} x="2" y="2" width="100" height="100"/>
+        {[.25,1,3,10].map((n,i)=><g><circle cx="52" cy="52" r={50*n/(1+n)} fill="none" stroke="white" stroke-width=".9"/><text x="52" y={52+(i%2?1:-1)*50*n/(1+n)}>{n}°</text></g>)}
+      </svg><p><strong>Angular Error</strong>Hue: direction<br/>Saturation: magnitude</p></div>
+      <div class="ex-key"><div class="ex-scale" role="img" aria-label="Logarithmic support scale: zero to at least one thousand"></div><p><strong>Effective Support</strong>0 → ≥1,000<br/>Observations per control point</p></div>
+    </aside>
+  </div>
+  <div class="ex-filters" aria-label="Filter results" role="group">
+    <label>Collection<select data-ex="scope"><option value="featured">Featured examples (56)</option><option value="full">Full benchmark (1,098)</option></select></label>
+    <label>Set<select data-ex="group"><option value="">All sets</option></select></label>
+    <label>Order<select data-ex="sort"><option value="original">Original order</option><option value="name">Sequence name</option><option value="low">Lowest error (ours)</option><option value="high">Highest error (ours)</option><option value="baseline">Highest baseline error</option><option value="gain">Largest error reduction (ratio)</option></select></label>
+    <label>Search<input data-ex="query" type="search" placeholder="Camera or sequence" autocomplete="off"/></label>
+  </div>
+  <div class="ex-browse">
+    <label>Sequence<select data-ex="jump"><option>{r.sequence}</option></select></label>
+    <div class="ex-pager"><button type="button" data-ex="auto" aria-label="Pause automatic browsing" title="Pause automatic browsing">Ⅱ</button><button type="button" data-ex="prev" aria-label="Previous result">←</button><span class="ex-position"><output data-ex="count" aria-live="off">1 / 56</output><span class="ex-clock" data-ex="clock" aria-hidden="true"><i></i></span></span><button type="button" data-ex="next" aria-label="Next result">→</button></div>
+  </div>
+  <div class="ex-summary"><h3 data-ex="name">{r.title}</h3><p data-ex="seq">TartanAir V2 / MiddleEast / Data_hard / P000</p></div>
+  <div class="ex-panels" data-ex="panels">
+    {fields.map(([key,title],i)=>key==='comparison'?<figure class="ex-comparison">
+      <h4>{title}</h4>
+      <div class="ex-wipe" data-ex="wipe">
+        {['base','ours'].map(key=><div class="ex-layer" data-layer={key}><img src={base+r.path+key+'.webp'} alt={(key==='ours'?'RayCal':r.best[0])+' angular error for '+r.sequence} loading="lazy" decoding="async" /></div>)}
+        <div class="ex-divider" aria-hidden="true"><span>◂ ▸</span></div>
+        <input type="range" data-ex="split" min="0" max="100" step="1" value="50" disabled
+          aria-label="Baseline share of angular error comparison" aria-describedby="ex-comparison-help"/>
+      </div>
+      <figcaption>
+        <span class="ex-metrics">
+          {['base','ours'].map((key,j)=><span data-panel={key}>
+            <a href={base+r.path+key+'.webp'}><BrandText text={j?'RayCal':'Best Baseline'}/></a>
+            <strong>{angle(j?r.ours:r.best.slice(1) as number[])}</strong>
+            <small><BrandText text={j?'RayCal':String(r.best[0])}/> · mean / P90</small>
+          </span>)}
+        </span>
+        <small id="ex-comparison-help">Drag the divider or use the arrow keys to compare.</small>
+      </figcaption>
+    </figure>:<figure data-panel={key}>
+      <h4>{title}</h4><div class="ex-visual"><a href={base+r.path+key+'.webp'} aria-label={'Open full-size '+title}><img src={base+r.path+key+'.webp'} alt={title+' for '+r.sequence} loading="lazy" decoding="async" width="240" height="240"/></a></div>
+      <figcaption><strong>{details[i]}</strong><small>{notes[i]}</small></figcaption>
+    </figure>)}
+  </div>
+  <p data-ex="empty" class="ex-empty" hidden></p>
+  <noscript>Enable JavaScript to browse the other sequences.</noscript>
+</div></section>
+<script>
+const root=document.querySelector<HTMLElement>('#explorer');
+if(root) new IntersectionObserver((es,io)=>{if(es.some(e=>e.isIntersecting)){io.disconnect();import('../lib/explorer.js').then(m=>m.setupExplorer(root));}},{rootMargin:'300px'}).observe(root);
+</script>
+<style is:global>
+#explorer .ex-panels[hidden],#explorer [hidden]{display:none}
+#explorer .ex-visual>figure{height:100%;width:100%;min-height:0}
+#explorer .ex-visual .explorer-sphere-canvas{height:100%!important;min-height:0}
+#explorer .ex-visual figure[data-renderer]:not([data-failed]) figcaption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#explorer .ex-heading{display:flex;align-items:center;justify-content:space-between;gap:1rem 2.8rem;flex-wrap:wrap}
+#explorer .ex-heading h2{margin:0 0 .28em}
+#explorer .ex-heading p,#explorer .ex-summary p{margin:0;color:var(--muted)}
+#explorer .ex-heading>div{max-width:55ch}
+#explorer .ex-keys{display:flex;align-items:center;gap:1.35rem;flex-wrap:wrap}
+#explorer .ex-key{display:flex;align-items:center;gap:.6rem}
+#explorer .ex-key p{font-size:.74rem;line-height:1.4}
+#explorer .ex-key strong{display:block;font-size:.8rem;color:var(--fg)}
+#explorer .ex-key svg{width:62px;height:62px;display:block}
+#explorer .ex-key svg text{text-anchor:middle;dominant-baseline:central;font:600 10px var(--sans);fill:#171c1b;stroke:white;stroke-width:2;paint-order:stroke}
+#explorer .ex-scale{width:13px;height:54px;background:linear-gradient(to top,#000 0%,#0e2080 10.03%,#1664de 34.71%,#28b6ec 66.8%,#c4f0ff 100%)}
+#explorer .ex-filters,#explorer .ex-browse{display:grid;gap:.5rem 1rem;align-items:end}
+#explorer .ex-filters{grid-template-columns:1fr 1.4fr 1fr 1.15fr;padding:1rem 0 .6rem}
+#explorer .ex-browse{grid-template-columns:minmax(0,1fr) auto;border-bottom:1px solid var(--line);padding:0 0 .8rem}
+#explorer .ex-filters label,#explorer .ex-browse label{font-size:.72rem;font-weight:650;color:var(--muted);display:grid;gap:.15rem;min-width:0}
+#explorer :is(select,input){width:100%;min-width:0;color:var(--fg);border-radius:var(--corner-control);background:var(--bg);border:1px solid var(--line);font:500 .84rem var(--sans);height:36px;padding:0 .5rem}
+#explorer select option{background:var(--bg);color:var(--fg)}
+#explorer .ex-pager{display:flex;align-items:center;gap:.45rem;font:500 .8rem var(--mono);font-variant-numeric:tabular-nums}
+#explorer .ex-pager button{font:600 1.15rem var(--sans);color:var(--fg);width:38px;height:36px;background:transparent;border:1px solid var(--line);border-radius:var(--corner-control);padding:0}
+#explorer .ex-position{display:grid;justify-items:stretch;gap:4px}
+#explorer .ex-clock{height:3px;overflow:hidden;border-radius:var(--corner-pill);background:var(--line);color:var(--fg)}
+#explorer .ex-clock i{display:block;height:100%;background:currentColor;transform-origin:left;transform:scaleX(var(--elapsed,0))}
+#explorer .ex-pager output{min-width:7ch;text-align:center}
+#explorer .ex-summary{display:flex;align-items:baseline;flex-wrap:wrap;gap:.15rem .75rem;margin:.8rem 0}
+#explorer .ex-summary h3{font:650 clamp(1.1rem,2vw,1.5rem)/1.2 var(--sans);letter-spacing:-.025em;margin:0}
+#explorer .ex-summary p{font-size:.82rem;overflow-wrap:anywhere}
+#explorer .ex-panels figure{display:flex;align-items:stretch;flex-direction:column;min-width:0;margin:0}
+#explorer .ex-panels h4{font:600 .84rem/1.25 var(--sans);min-height:1.3em;margin:0 0 .4rem;text-align:center}
+#explorer .ex-visual>a,#explorer .ex-visual>button,#explorer .ex-visual>div,#explorer .ex-visual>svg,#explorer .ex-visual>video{width:100%;height:100%;min-height:0}
+#explorer .ex-visual :is(img,video){display:block;width:100%;height:100%;object-fit:contain;border:none;border-radius:0;background:transparent}
+#explorer .ex-visual>button{position:relative;border:0;border-radius:0;background:transparent;padding:0}
+#explorer .ex-visual .ex-action{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 .7rem/1.3 var(--sans);border-radius:var(--corner-control);padding:.22rem .4rem;background:#182020e6;color:white}
+#explorer figcaption{text-align:center;line-height:1.35;margin-top:.4rem}
+#explorer figcaption strong{display:block;font-size:.85rem;font-weight:650;font-variant-numeric:tabular-nums}
+#explorer figcaption small{display:block;font-size:.72rem;color:var(--muted);margin-top:.1rem}
+#explorer .ex-empty{color:var(--muted)}
+@media(max-width:1000px){#explorer .ex-heading{gap:.8rem}#explorer .ex-heading>div{max-width:100%}#explorer .ex-keys{gap:1.1rem}#explorer .ex-key svg{width:50px;height:50px}}
+@media(max-width:650px){#explorer .ex-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:.42rem .6rem}#explorer .ex-browse{gap:.45rem}#explorer .ex-keys{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}#explorer .ex-key{gap:.35rem}#explorer .ex-key p{font-size:.67rem}#explorer .ex-panels{gap:.7rem .4rem}#explorer .ex-panels h4{font-size:.74rem;min-height:2.5em;display:grid;align-items:end}#explorer figcaption strong{font-size:.72rem}#explorer figcaption small{font-size:.66rem}#explorer .ex-pager{gap:.18rem}#explorer .ex-pager button{width:34px}#explorer .ex-heading>div p{font-size:.88rem}#explorer .ex-summary{margin:.6rem 0 .2rem}}
+
+#explorer .ex-heading{display:grid;grid-template-columns:1fr;justify-items:center;text-align:center;gap:.7rem}
+#explorer .ex-heading>div{max-width:none}
+#explorer .ex-keys{text-align:left;justify-content:center}
+#explorer .ex-visual>.sphere-stage{height:100%;width:auto;max-width:100%;justify-self:center;aspect-ratio:1}
+#explorer .ex-visual>.sphere-stage:fullscreen,#explorer .ex-visual>.sphere-stage.sphere-expanded{height:100dvh;width:100vw}
+#explorer .ex-pager [data-ex=auto]{font-size:.9rem}
+@media(max-width:650px){#explorer .ex-visual .sphere-tools button{width:24px;height:24px;font-size:14px}#explorer .ex-pager [data-ex=auto]{width:29px}}
+
+/* A shared image viewport, not two independently resized crops. Clip BOTH
+   halves so transparent/invalid pixels never reveal the opposite method. */
+#explorer .ex-panels{--media-height:clamp(152px,19vw,236px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.3fr) minmax(0,1fr);gap:1rem;align-items:start}
+#explorer .ex-visual{position:relative;display:grid;place-items:center;height:var(--media-height);min-width:0}
+#explorer .ex-wipe{--split:50%;position:relative;overflow:hidden;isolation:isolate;width:min(100%,var(--media-height));aspect-ratio:1;margin-inline:auto;border-radius:var(--corner-square);background:var(--bg);color:var(--fg)}
+#explorer .ex-layer{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+#explorer .ex-layer img,#explorer .ex-layer svg{width:100%;height:100%;display:block;object-fit:contain}
+#explorer [data-layer=base]{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#explorer [data-layer=ours]{clip-path:inset(0 0 0 var(--split))}
+#explorer .ex-divider{pointer-events:none;position:absolute;inset-block:0;left:var(--split);transform:translateX(-50%);width:2px;display:grid;place-items:center;background:#fff;box-shadow:0 0 4px #0008}
+#explorer .ex-divider span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:var(--corner-circle);border:2px solid #fff;background:#18202088;color:white;font:700 1.1rem var(--sans);box-shadow:0 1px 4px #0004;backdrop-filter:blur(5px);white-space:pre}
+#explorer input[data-ex=split]{position:absolute;inset:0;cursor:ew-resize;width:100%;height:100%;margin:0;padding:0;opacity:0;touch-action:pan-y}
+#explorer .ex-wipe:has(:focus-visible){outline:3px solid var(--accent);outline-offset:3px}
+#explorer .ex-metrics{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+#explorer .ex-metrics a{font-size:.8rem;color:var(--fg);font-weight:650;text-decoration-thickness:1px}
+#explorer .ex-metrics a:not([href]){text-decoration:none}
+#explorer #ex-comparison-help{margin-top:.5rem}
+#explorer .ex-panels h4{min-height:0;font-size:.87rem;display:block;margin:0 0 .4rem}
+@media(max-width:850px){
+ #explorer .ex-panels{--media-height:clamp(145px,30vw,215px);grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem .75rem}
+}
+@media(max-width:480px){
+ #explorer .ex-panels{--media-height:clamp(160px,54vw,215px);grid-template-columns:minmax(0,1fr)}
+}
+</style>

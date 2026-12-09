@@ -1,0 +1,52 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+const url=process.env.SITE_URL||'http://localhost:8769/RayCal/';
+if(process.env.SHOTS)await mkdir(process.env.SHOTS,{recursive:true});
+const browser=await chromium.launch();
+try{
+for(const w of [320,390,768,1440]){
+ const page=await browser.newPage({viewport:{width:w,height:844},reducedMotion:'no-preference'});
+ await page.goto(url,{waitUntil:'networkidle'});
+ const shot=async id=>{if(process.env.SHOTS) await page.screenshot({path:process.env.SHOTS+'/'+w+'-'+id+'.png'})};
+ assert.deepEqual(await page.locator('.opening-claims span').allTextContents(),['Any Camera','Unknown Distortion','No Checkerboard','Unconstrained Motion']);
+ await page.waitForSelector('[data-hero][data-scrub]'); await shot('arrival');
+ for(let i=0;i<4;i++){
+  await page.evaluate(i=>{const root=document.querySelector('[data-hero]'),scene=root.firstElementChild;const range=root.offsetHeight-scene.offsetHeight;scrollTo({top:scrollY+root.getBoundingClientRect().top-parseFloat(getComputedStyle(scene).top)+range*(i+.2)/4,behavior:'instant'})},i);
+  await page.waitForFunction(i=>document.querySelectorAll('.opening-claims span')[i].classList.contains('current'),i);
+  const geom=await page.locator('.opening-copy').boundingBox();assert.ok(Math.abs(geom.x+geom.width/2-w/2)<2);
+  if(i===3){await page.waitForTimeout(180);await shot('scroll');}
+ }
+ const hero=await page.locator('.title-sequence').evaluate(el=>getComputedStyle(el).overflow);
+ assert.equal(hero,'clip');
+ assert.ok(await page.locator('.org-marks img').evaluateAll(imgs=>imgs.length===5&&imgs.every(im=>im.complete&&im.naturalWidth)));
+ assert.equal(await page.locator('.authors span').evaluateAll(a=>a.filter(el=>getComputedStyle(el).whiteSpace==='nowrap').length),6);
+ assert.deepEqual(await page.locator('.author-row').evaluateAll(rows=>rows.map(row=>{
+    const authors=[...row.querySelectorAll('a')];
+    return [authors.length,new Set(authors.map(a=>Math.round(a.getBoundingClientRect().top))).size];
+ })),[[3,1],[3,1]]);
+ assert.equal(await page.locator('.affils a[href^="https://"]').count(),3);
+ assert.deepEqual(await page.locator('.org-marks a').evaluateAll(as=>as.slice(0,2).map(a=>a.href)),['https://www.cmu.edu/','https://www.ri.cmu.edu/']);
+ assert.ok(await page.locator('.opening-deck').evaluate(p=>{const r=document.createRange();r.selectNodeContents(p);const rect=r.getBoundingClientRect();return r.getClientRects().length===1 && rect.left>=0 && rect.right<=innerWidth}));
+ assert.equal(await page.locator('.opening-brand').innerText(),'RayCal');
+ assert.equal(await page.locator('.opening-copy').evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(0, 0, 0, 0)');
+ assert.equal(await page.evaluate(()=>['#paper','.result-highlights','#video'].map(s=>document.querySelector(s)).every((el,i,all)=>!i||!!(all[i-1].compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING))),true);
+ assert.equal(await page.locator('#video h2').count(),0);
+ await page.locator('#paper').evaluate(e=>scrollTo({top:scrollY+e.getBoundingClientRect().top-55,behavior:'instant'}));await page.waitForTimeout(180);await shot('paper');
+ for (const scheme of ['dark','light']){
+  await page.evaluate(t=>document.documentElement.dataset.theme=t,scheme);
+  assert.ok(await page.locator('.org-marks').evaluate(el=>[el,...el.querySelectorAll('img,a')].every(n=>getComputedStyle(n).backgroundColor==='rgba(0, 0, 0, 0)')));
+  assert.ok(await page.locator('.org-marks img').evaluateAll(imgs=>imgs.every(im=>{
+   const ctx=document.createElement('canvas').getContext('2d');
+   ctx.drawImage(im,0,0);return ctx.getImageData(0,0,1,1).data[3]===0;
+  })));
+  await shot('paper-'+scheme);
+ }
+ await page.locator('.result-highlights').scrollIntoViewIfNeeded();await shot('highlights');
+ await page.emulateMedia({reducedMotion:'reduce'});await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+ assert.equal(await page.locator('[data-hero][data-scrub]').count(),0);await shot('reduced');
+ assert.equal(await page.evaluate(()=>document.body.scrollWidth<=innerWidth),true);
+ await page.close();
+ console.log('Verified title, art, paper resources, qualifiers, highlights and reduced motion at '+w+'px');
+}
+}finally{await browser.close()}

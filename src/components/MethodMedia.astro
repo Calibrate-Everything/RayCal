@@ -1,0 +1,7 @@
+---
+import MethodCameraClips from './MethodCameraClips.jsx';
+type Stage = 'input'|'frontend';
+interface Props { stage?: Stage; kind?: Stage }
+const stage = Astro.props.stage ?? Astro.props.kind ?? 'input';
+---
+<MethodCameraClips stage={stage} client:visible/>

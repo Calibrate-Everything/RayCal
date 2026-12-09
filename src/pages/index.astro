@@ -1,0 +1,70 @@
+---
+import BrandText from '../components/BrandText.astro';
+import '../styles/site.css';
+import SectionNav from '../components/SectionNav.astro';
+import PaperIntro from '../components/PaperIntro.astro';
+import ResultHighlights from '../components/ResultHighlights.astro';
+import HeroFigure from '../components/HeroFigure.astro';
+import ClipRail from '../components/ClipRail.astro';
+import Clip from '../components/Clip.astro';
+
+import Results from '../components/Results.astro';
+import Explorer from '../components/Explorer.astro';
+import ScientificFigures from '../components/ScientificFigures.astro';
+
+import { CLIPS, WILD } from '../lib/clips.js';
+const base=import.meta.env.BASE_URL.replace(/\/?$/,'/');
+const canonical=new URL('/RayCal/', Astro.site);
+const preview=import.meta.env.DEV || base!==canonical.pathname;
+const bib=String.raw`@article{yu2026raycal,
+  title   = {RayCal: Calibrating Generic Ray Models for Any Camera from Video in the Wild},
+  author  = {Yu, Mukai and Fei, Xiang and Wietzke, Anton and Wang, Wenshan and Jeni, L{\'a}szl{\'o} A. and Scherer, Sebastian},
+  journal = {arXiv preprint},
+  year    = {2026}
+}`;
+---
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><link rel="canonical" href={canonical}/>{preview && <meta name="robots" content="noindex,nofollow"/>}<meta name="description" content="Explore RayCal: calibrating a viewing ray for every pixel from video in the wild."/><title>RayCal · Camera calibration from video</title>
+<link rel="stylesheet" href={base+'styles/raycal.css'} />
+<script is:inline>try {document.documentElement.dataset.theme=localStorage.getItem('raycal-color-scheme')||'device'}catch{}</script>
+</head><body id="top">
+<a class="skip" href="#demos">Skip to results</a>
+<div class="reading-progress" aria-hidden="true"><i></i></div>
+<SectionNav/>
+<div class="title-sequence"><HeroFigure base={base}/><PaperIntro base={base}/></div>
+<main><ResultHighlights/>
+<section id="video" class="block" aria-label="Narrated overview"><div class="wrap"><Clip id="raycal-video" title="RayCal narrated overview" sizes="min(96vw, 1440px)"/></div></section>
+<section id="demos" class="block"><div class="wrap"><h2>Calibration Example</h2><p class="lede">Follow the tracks in the input video and the recovered viewing rays on the sphere. Orange tracks are added after retracking in virtual pinhole views.</p>
+<ClipRail label="calibration results" clips={[...CLIPS.distorted,...CLIPS.real]}/></div></section>
+<section id="wild" class="block"><div class="wrap"><h2>Web Videos</h2><p class="lede">No checkerboard, camera metadata, or prescribed motion. Each clip ends with lines undistorted using the recovered rays. Errors are independent two-view reprojection errors.</p><ClipRail label="web videos" clips={WILD}/></div></section>
+<section id="method" class="block"><div class="wrap"><h2>How <BrandText/> Works</h2><ScientificFigures kind="method"/></div></section>
+<Results/>
+<Explorer/>
+<section id="citation" class="block"><div class="wrap"><h2>Cite <BrandText/></h2><button id="copy">Copy BibTeX</button><pre><code id="bib"><BrandText text={bib}/></code></pre></div></section>
+</main><footer class="wrap">© 2026 the authors · Web video sources: NASA and Pexels. <a href={base+'credits/media.txt'}>Media credits</a> · <a href={base+'licenses/README.txt'}>Software notices</a> · <a href="#top">Back to top ↑</a></footer>
+<script>document.querySelector('#copy')?.addEventListener('click',async(e)=>{try{await navigator.clipboard.writeText(document.querySelector('#bib')!.textContent!);(document.querySelector('#copy') as HTMLElement).textContent='Copied'}catch{const s=getSelection(),r=document.createRange();r.selectNodeContents(document.querySelector('#bib')!);s?.removeAllRanges();s?.addRange(r)}})</script>
+<script>
+import {setupHero} from '../lib/hero.js';
+setupHero(document.querySelector('[data-hero]'));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const bar=document.querySelector<HTMLElement>('.reading-progress i')!;
+const progress=()=>{const max=document.documentElement.scrollHeight-innerHeight;bar.style.transform='scaleX('+Math.min(1,Math.max(0,max>0?scrollY/max:0))+')'};
+let pending=false;const schedule=()=>{if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;progress()})}};
+addEventListener('scroll',schedule,{passive:true});new ResizeObserver(schedule).observe(document.body);progress();
+// Original site's reveal, without hiding content for no-JS or affecting layout.
+if(!reduce.matches){
+ const ro=new IntersectionObserver(entries=>{for(const {target,isIntersecting} of entries)if(isIntersecting){
+   ro.unobserve(target);
+   if(!reduce.matches)target.animate([{opacity:0,translate:'0 18px'},{opacity:1,translate:'0 0'}],
+    {duration:680,easing:'cubic-bezier(.2,.7,.2,1)'});
+ }},{rootMargin:'0px 0px -3% 0px'});
+ document.querySelectorAll('main>section>.wrap>h2, main .filmstrip, main #video .clip, main .ray-framework,main .ex-heading, main .ex-panels, main #results>.wrap,main #citation pre').forEach(el=>ro.observe(el));
+}
+const lazySvg=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){for(const img of e.target.querySelectorAll('[data-lazy-href]')) img.setAttribute('href',img.getAttribute('data-lazy-href')!);lazySvg.unobserve(e.target)}}),{rootMargin:'120px'});
+for(const svg of document.querySelectorAll('svg:has([data-lazy-href])'))lazySvg.observe(svg);
+</script></body></html>
+
+<style>
+.credit { color: inherit; text-decoration: none; }
+.credit:hover, .credit:focus-visible { text-decoration: underline; }
+</style>
+

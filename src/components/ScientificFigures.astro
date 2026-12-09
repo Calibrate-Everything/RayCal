@@ -1,0 +1,163 @@
+---
+import BrandText from './BrandText.astro';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import {figureSizes} from "../lib/figure-sizes.js";
+import MethodSupport from './MethodSupport.astro';
+import RayFramework from './RayFramework.astro';
+
+interface Props { kind: 'method' | 'qualitative' | 'retracking' | 'support' | 'legend' }
+const {kind} = Astro.props;
+type Data = typeof import('../../public/fig/scientific.json');
+const {cases, support, retracking: rt}: Data = JSON.parse(readFileSync(resolve('public/fig/scientific.json'),'utf8'));
+const asset = (name:string) => import.meta.env.BASE_URL.replace(/\/$/,'') + '/fig/' + name + '.webp';
+const decimal = (n:number) => n.toFixed(n>=10?1:2);
+const pair = (ns:number[]) => ns.map(n=>decimal(n)+'°').join(' / ');
+const cells = [
+  ['stack','Input frames'],['map','GT rays'],['sphere','GT sphere'],
+  ['base','Baseline error'],['ours','RayCal error'],['support','RayCal support'],
+];
+const panels = [
+  ['frames','Input frames'],['reference_warp','Reference warp'],['warp_original_raster','Warp · original'],['warp_after_retracking','Warp · retracked'],
+  ['frame_a_views_dimmed','Pinhole footprints'],['views','Resampled views'],['err_raw','Error · original'],['err_guided','Error · retracked'],
+];
+const rings = [.25,1,3,10];
+const ticks = [0,1,10,100,1000];
+const shades=['#000000','#0e2080','#1664de','#28b6ec','#c4f0ff'];
+const normalized = (n:number) => Math.log1p(n)/Math.log(1001);
+const logGradient = ticks.map((n,i)=>shades[i]+' '+100*normalized(n)+'%').join(',');
+---
+{kind === 'method' && <RayFramework />}
+{kind === 'legend' &&
+  <figure class="science legend-box" aria-label="Angular error and effective support keys">
+    <div class="key">
+      <svg class="wheel" viewBox="0 0 120 120" role="img" aria-label="Angular error magnitude: rings at 0.25, 1, 3 and 10 degrees; hue indicates tangent direction.">
+        <image data-lazy-href={asset('legend/wheel')} x="1" y="1" width="118" height="118"/>
+        {rings.map((n,i)=> <g>
+          <circle cx="60" cy="60" r={59*n/(1+n)} fill="none" stroke="white" stroke-width=".8"/>
+          <text x="60" y={60+(i%2?1:-1)*59*n/(1+n)} text-anchor="middle" dominant-baseline="middle">{n}°</text>
+        </g>)}
+      </svg>
+      <div><strong>Angular error</strong><p>Hue shows the direction of error. Saturation increases with its magnitude. Wheel after <a href="https://doi.org/10.1109/CVPR42600.2020.00261">Schöps et al.</a></p></div>
+    </div>
+    <div class="key">
+      <div class="support-key" aria-label="Logarithmic support key">
+        <div class="support-bar" style={'background:linear-gradient(to top,'+logGradient+')'}></div>
+        {ticks.map(n=><span class="support-tick" style={'bottom:'+100*normalized(n)+'%'}>{n===1000?'≥1,000':n}</span>)}
+      </div>
+      <div><strong>Effective support</strong><p>Weighted track observations per B-spline control point, on a shared logarithmic scale.</p></div>
+    </div>
+  </figure>
+}
+{kind === 'qualitative' &&
+  <figure class="science qual" aria-label="Calibration accuracy and support for six camera configurations">
+    <div class="qcols qhead" aria-hidden="true"><b>Camera</b>{cells.map(([,label])=><b><BrandText text={label}/></b>)}</div>
+    {cases.map(c=><div class="qcols qrow">
+      <div class="qlabel"><strong>{c.name}</strong><span>{c.family}</span><small>{c.sequence.split('/')[0].replace(/^TA /,'').replace(/([a-z])([A-Z])/g,'$1 $2')}</small></div>
+      {cells.map(([col,label])=> <div class="qcell">
+        <span class="local-head"><BrandText text={label}/></span>
+        <img src={asset('qualitative/'+c.key+'-'+col)} srcset={figureSizes(asset('qualitative/'+c.key+'-'+col))} sizes="(max-width:720px) 48vw, 22vw" alt={c.name+' '+c.family+': '+label} loading="lazy" decoding="async" width="320" height="320"/>
+        {col==='base' && <span class="qvalue">{pair(c.best)}<small>{c.baseline}</small></span>}
+        {col==='ours' && <strong class="qvalue">{pair(c.ours)}</strong>}
+        {col==='support' && <span class="qvalue">{c.support.toFixed(2)}%</span>}
+      </div>)}
+    </div>)}
+    <figcaption>Angular errors are mean / 90th percentile across valid rays. Support is the fraction of valid pixels with at least one effective observation per control point. GT denotes ground truth.</figcaption>
+  </figure>
+}
+{kind === 'retracking' &&
+  <figure class="science retrack" aria-label="Progressive retracking on a rotated panoramic camera">
+    <h3 class="sub-title">Retracking a rotated panorama</h3>
+    <div class="rt-grid">
+      {panels.map(([src,label])=><div class="rt-cell">
+        <strong><BrandText text={label}/></strong>
+        {src==='frames' ? <div class="rt-frames">{['a','b'].map(k=><div class="tagged"><img src={asset('retracking/frame_'+k)} srcset={figureSizes(asset('retracking/frame_'+k))} sizes="(max-width:720px) 48vw, 22vw" alt={'Panoramic frame '+k.toUpperCase()} width="1024" height="512" loading="lazy"/><span>{k.toUpperCase()}</span></div>)}</div>
+        :src==='views' ? <div class="rt-views">{[1,2].flatMap(i=>['A','B'].map(k=><div class="tagged" style={'border-color:'+(i===1?'#00b4ff':'#3ddc84')}><img src={asset('retracking/view'+i+'_frame'+k)} srcset={figureSizes(asset('retracking/view'+i+'_frame'+k))} sizes="(max-width:720px) 48vw, 22vw" alt={'Local pinhole view '+i+', frame '+k} width="256" height="256" loading="lazy"/><span>{i}{k}</span></div>))}</div>
+        :<div class="annotated">
+          <img src={asset('retracking/'+src)} srcset={figureSizes(asset('retracking/'+src))} sizes="(max-width:720px) 48vw, 22vw" alt={label+' on the rotated panorama'} width={rt.width} height={rt.height} loading="lazy"/>
+          <svg viewBox={'0 0 '+rt.width+' '+rt.height} aria-hidden="true">
+            {src==='frame_a_views_dimmed' ? <>
+               {rt.paths.map((d,i)=><path d={d} fill="none" stroke={i===7?'#00b4ff':i===8?'#3ddc84':'#d8d8d8'} stroke-width={[7,8].includes(i)?5:2} stroke-dasharray={[7,8].includes(i)?undefined:'12 6'}/>)}
+               {[7,8].map((i,j)=><g transform={'translate('+rt.centers[i][0]+' '+Math.max(40,Math.min(rt.height-40,rt.centers[i][1]))+')'}><circle r="27" fill={i===7?'#00b4ff':'#3ddc84'} stroke="white" stroke-width="2"/><text class="view-mark" text-anchor="middle" dominant-baseline="middle">{j+1}</text></g>)}
+            </> : rt.rois.map(([y,x,h,w],i)=><g>
+              <rect x={x+2} y={y+2} width={w-4} height={h-4} fill="none" stroke="black" stroke-width="7"/>
+              <rect x={x+2} y={y+2} width={w-4} height={h-4} fill="none" stroke="white" stroke-width="3"/>
+              <text x={x+13} y={y+52} class="roi-mark">{['a','b'][i]}</text>
+            </g>)}
+          </svg>
+        </div>}
+      </div>)}
+    </div>
+    <div class="rt-legend"><span>Angular error</span><span>0°</span><i style={'background:linear-gradient(to right,'+rt.colors.join(',')+')'}></i><span>≥0.5°</span><i class="no-ref"></i><span>No reference</span></div>
+    <figcaption>Twelve pinhole views cover frame A; views 1 and 2 are highlighted. Matching in these views and mapping back to the original pixels reduces median error at the seam (a) from 5.5° to 0.06°, and near the pole (b) from 15° to 0.33°.</figcaption>
+  </figure>
+}
+{kind === 'support' && <MethodSupport/>}
+
+<style>
+  .science { container-type:inline-size; box-sizing:border-box; margin:0; width:100%; min-width:0; color:inherit; text-align:left; font-family:inherit; }
+  .science *, .science *::before, .science *::after {box-sizing:border-box}
+  .science img {display:block; max-width:100%; height:auto}
+  .science svg {display:block; font-family:inherit}
+  .science figcaption {font-size:.87rem; line-height:1.55; margin:.95rem 0 0; opacity:.8}
+  .science small {font-size:.75rem; line-height:1.3}
+  .legend-box {display:flex; align-items:center; flex-wrap:wrap; gap:1.25rem 2.4rem; margin:.8rem 0}
+  .key {display:flex; align-items:center; gap:.85rem; flex:1 1 200px}
+  .key strong {font-size:1rem}.key p {line-height:1.45; margin:.3rem 0 0; font-size:.85rem}
+  .wheel {width:6.4rem; height:6.4rem; flex:none}
+  .wheel text {font-weight:650; font-size:11px; fill:#171a21; stroke:#fff; stroke-width:2px; paint-order:stroke}
+  .support-key {width:4.4rem; height:5.3rem; margin:.6rem .15rem .6rem 0; flex:none; position:relative}
+  .support-bar {height:100%; width:.9rem; border:1px solid #7778; border-radius:var(--corner-mark)}
+  .support-tick {position:absolute; left:.9rem; transform:translateY(50%); font-size:.67rem; line-height:1; white-space:nowrap}
+  .support-tick:before {content:''; display:inline-block; width:.22rem; margin-right:.2rem; border-bottom:1px solid currentColor; vertical-align:middle}
+  .sub-title {font-size:1.12rem; line-height:1.25; margin:1.4rem 0 .85rem}
+  .key a {color:inherit}
+  .qcols {display:grid; grid-template-columns:1.1fr repeat(6,minmax(0,1fr)); gap:clamp(.3rem,1.15cqw,.9rem); align-items:start}
+  .qhead {padding:0 .4rem .6rem; font-size:.76rem; text-align:center; opacity:.75}
+  .qhead b:first-child {text-align:left}
+  .qrow {padding:.95rem .4rem; border-top:1px solid color-mix(in srgb,currentColor 16%,transparent)}
+  .qlabel {display:grid; gap:.2rem; align-self:center; line-height:1.2; overflow-wrap:anywhere}
+  .qlabel strong {font-size:1rem}.qlabel span {font-size:.83rem}.qlabel small {margin-top:.2rem; opacity:.65}
+  .qcell {text-align:center; min-width:0}
+  .qcell img {width:100%; aspect-ratio:1; object-fit:contain}
+  .local-head {display:none}.qvalue {display:block; font-size:clamp(.67rem,1.2cqw,.85rem); line-height:1.3; font-variant-numeric:tabular-nums}
+  .qvalue small {display:block; opacity:.72; font-size:.68rem}
+  .rt-grid {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1.1rem .7rem}
+  .rt-cell {min-width:0}.rt-cell>strong,.ev-panels strong {display:block; font-size:.82rem; line-height:1.2; margin:0 0 .45rem}
+  .rt-cell img {width:100%; height:auto}
+  .annotated {position:relative}.annotated svg {position:absolute; inset:0; width:100%; height:100%}
+  .view-mark {fill:#131b21; font-size:40px; font-weight:750}.roi-mark {font-size:58px; font-weight:750; paint-order:stroke; stroke:#101820; stroke-width:5px; fill:white}
+  .tagged {position:relative}.tagged span {position:absolute; right:2px; bottom:2px; padding:.12em .25em; background:#000c; color:white; font-size:.66rem; line-height:1.1}
+  .rt-frames,.rt-views {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px; aspect-ratio:2; align-content:center}
+  .rt-views {max-width:52%; margin:auto; aspect-ratio:1}.rt-views .tagged {border:2px solid}
+  .rt-legend {display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; font-size:.76rem; margin:1rem 0 .3rem}
+  .rt-legend i {display:inline-block; width:min(7rem,24%); height:.7rem}
+  .rt-legend .no-ref {background:#9e9e9e; width:.7rem; margin-left:.7rem}
+  .ev-panels {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem;text-align:center}
+  .ev-panels img {width:100%}.ev-panels b {display:block; font-size:.9rem; margin-top:.4rem; font-variant-numeric:tabular-nums}
+  .ev-panels small {display:block; opacity:.77; margin:.1rem 0}
+  .plot-box {max-width:44rem; margin:1.1rem auto 0}
+  .plot-key {font-size:.73rem; display:flex; flex-wrap:wrap; gap:.2rem 1rem; align-items:center; justify-content:flex-end}
+  .plot-key span {display:inline-flex; align-items:center; gap:.3rem}
+  .plot-key i {width:1.3em; height:.22em; display:inline-block; background:#1f4e8c}
+  .plot-key span+span i {background:#9db7d9; opacity:.72; height:.85em}
+  .plot {width:100%; height:auto}.plot text {fill:currentColor; font-size:11px}.plot .x-tick {font-size:10px}
+  .plot-grid {stroke:currentColor; stroke-width:.6; opacity:.17}.reference {opacity:.5; stroke-dasharray:3 3}
+  .plot-data {font-size:.82rem; margin-top:.7rem}.plot-data summary {cursor:pointer; width:fit-content}
+  .plot-data div {overflow:auto}.plot-data table {margin:.5rem 0 0; width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums}
+  .plot-data :is(th,td) {text-align:left; border-bottom:1px solid #8885; padding:.3em .5em}
+  @container (max-width:720px) {
+    .qhead {display:none}
+    .qrow {grid-template-columns:repeat(6,minmax(0,1fr)); row-gap:.6rem}
+    .qlabel {display:flex; align-items:baseline; flex-wrap:wrap; gap:.3rem .55rem; grid-column:1/-1}
+    .qlabel small {margin:0}
+    .local-head {font-size:.7rem; line-height:1.15; display:block; margin-bottom:.25rem}
+    .rt-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @container (max-width:510px) {
+    .qrow {grid-template-columns:repeat(3,minmax(0,1fr)); gap:.65rem .4rem}
+    .qvalue {font-size:.72rem}.qcell img {margin:auto; max-width:10rem}
+    .ev-panels {gap:.45rem}.ev-panels strong {font-size:.74rem}.ev-panels small {font-size:.67rem}
+    .ev-panels b {font-size:.77rem}.rt-cell>strong {font-size:.76rem}
+  }
+</style>

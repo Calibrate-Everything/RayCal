@@ -1,0 +1,59 @@
+---
+const base=import.meta.env.BASE_URL.replace(/\/$/,'')+'/viser-demo/';
+---
+<div class="opt-lab" data-opt-lab data-base={base}>
+  <div class="opt-info">
+    <h3>Geometry Update</h3>
+    <p>Hold the camera still and step through the optimization to see the ray map, poses and landmarks change together. Then hold the estimate still and play the camera motion to follow the sensor through the scene.</p>
+    <p>The thin amber path joins the estimated camera centers. Colored samples mark sensor directions, not scene colors; blue dots are reconstructed landmarks. Drag the viewer to orbit.</p>
+    <div class="opt-controls" hidden>
+      <strong>Optimization</strong>
+      <div class="opt-read"><span data-display></span> · <span data-outcome></span></div>
+      <div class="opt-row">
+        <button type="button" data-play="state" aria-label="Play optimization" aria-pressed="false">Play</button>
+        <button type="button" data-back aria-label="Previous saved state">←</button>
+        <input data-seek type="range" aria-label="Saved optimization state" min="0" max="95" step="1" value="0"/>
+        <button type="button" data-next aria-label="Next saved state">→</button>
+      </div>
+      <strong>Camera motion</strong>
+      <div class="opt-read" data-capture-label></div>
+      <div class="opt-row">
+        <button type="button" data-play="capture" aria-label="Play camera motion" aria-pressed="false">Play</button>
+        <input data-capture type="range" aria-label="Capture frame" min="0" max="31" step="1" value="14"/>
+      </div>
+      <label class="opt-toggle"><input type="checkbox" data-observations/> Show current frame’s landmark observations</label>
+      <div class="opt-read">Active landmarks: <b data-count></b><span data-visible></span></div>
+    </div>
+    <details><summary>About this recording</summary>
+      <p>This synthetic 6-DoF run started with an ERP-conditioned ray map and did not reach its convergence criterion. Optimization playback shows 96 saved states across 1,000 trials, not elapsed solver time. The capture clock follows 32 source timestamps; poses between the 12 estimated keyframes follow the research viewer’s display spline. Observation lines connect the current pose only to active tracks measured in that frame.</p>
+    </details>
+  </div>
+  <div class="opt-stage">
+    <div class="opt-posters"><img class="opt-poster" src={base+'optimization-preview.webp'} loading="lazy" alt=""/></div>
+    <div class="opt-cover"><small data-help>Starting the 3D viewer…</small><button type="button" data-load hidden>Retry 3D viewer</button></div>
+    <iframe hidden title="Interactive Viser replay of jointly estimated camera path, ray map and 3D landmarks" allow="fullscreen"></iframe>
+  </div>
+  <noscript>Enable JavaScript to open the offline 3D viewer.</noscript>
+</div>
+<style>
+  .opt-lab{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);align-items:start;gap:clamp(1.4rem,4vw,3.3rem);color:var(--fg);text-align:left}
+  .opt-info h3{font:650 clamp(1.25rem,2vw,1.8rem)/1.15 var(--sans);letter-spacing:-.035em;margin:0}
+  .opt-info p,.opt-info details{font-size:.92rem;color:var(--fg2);line-height:1.5;margin:.6rem 0}
+  .opt-stage{position:relative;aspect-ratio:1;min-width:0;background:transparent;overflow:hidden;border-radius:var(--corner-media);isolation:isolate}
+  .opt-poster,.opt-stage iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
+  .opt-stage iframe{background:transparent;color-scheme:normal}
+  .opt-stage img.opt-poster{filter:none}
+  .opt-cover{position:absolute;bottom:0;left:0;padding:1rem;background:var(--bg);font:500 .82rem var(--sans)}
+  .opt-read{font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
+  .opt-controls{display:grid;gap:.24rem;margin:1rem 0}
+  .opt-row,.opt-toggle{display:flex;align-items:center;gap:.5rem}
+  .opt-row{margin-bottom:.5rem}.opt-row input{flex:1;min-width:0;padding:0;accent-color:var(--accent)}
+  .opt-row button{min-height:2.6rem;background:transparent;font-size:.85rem}
+  .opt-toggle{font-size:.88rem}.opt-toggle input{accent-color:var(--accent)}
+  @media(max-width:720px){.opt-lab{grid-template-columns:1fr;gap:.75rem}}
+  .opt-lab [hidden]{display:none!important}
+</style>
+<script>
+  import {mountOptimization} from '../lib/optimization.js';
+  document.querySelectorAll('[data-opt-lab]').forEach(mountOptimization);
+</script>

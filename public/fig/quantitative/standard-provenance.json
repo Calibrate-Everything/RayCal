@@ -1,0 +1,92 @@
+{
+  "EuRoC · pinhole": {
+    "sequence": "cam0 / MH_05_difficult",
+    "case": "table3-76c62f401acf16b5f2cf",
+    "scorer_input": "euroc-pool60/scorer/table3-76c62f401acf16b5f2cf/rays.npz",
+    "recorded_gt_sha256": "3cdbd676bcca206de37bf4fb0706334a2a11cddb3a368b1cbb2764ee4e7d6ef6",
+    "native_panel": "supp-qualitative-assets/panels/euroc-0/05_gt_sphere.jpg",
+    "panel_sha256": "4739815b442480a648181fe22c2b925197b04cf384b90e53eb7bf5992478918e",
+    "mask_sha256": "ebc7670f0ed66542c17b10ea0e900d28fb199e633d7eb5cc33cdaf6698f10bf1",
+    "asset": "gallery/euroc-0/sphere-150.webp"
+  },
+  "TUM-VI · fisheye": {
+    "sequence": "cam1 / magistrale3",
+    "case": "table3-4bcaeaffde70ab3a2e30",
+    "scorer_input": "tumvi-pool60/scorer/table3-4bcaeaffde70ab3a2e30/rays.npz",
+    "recorded_gt_sha256": "f73ecf161bfbed1acf063b2923e4ab6672255e960a8f84cc22fc0ff038a3ffb2",
+    "native_panel": "supp-qualitative-assets/panels/tumvi-0/05_gt_sphere.jpg",
+    "panel_sha256": "a44da2b061469560a94ccad54fd9cb02179d1d066cf1cc8ee158054b3c501394",
+    "mask_sha256": "39ca2bfed9eb2e40d3b6414c9ab7bb43f9b5db58adb9971a61bc0b533af0193c",
+    "asset": "gallery/tumvi-0/sphere-150.webp"
+  },
+  "KITTI-360 · pinhole": {
+    "sequence": "image_00 / 2013_05_28_drive_0010_sync",
+    "case": "table3-f7c1cbb6063ac3ee7fa4",
+    "scorer_input": "kitti360-pool60/scorer/table3-f7c1cbb6063ac3ee7fa4/rays.npz",
+    "recorded_gt_sha256": "cca8fccf6eae0de152cc59c0131b1614d2a7f239ffe3f812feac56f0e174edb3",
+    "native_panel": "supp-qualitative-assets/panels/kitti-pin-0/05_gt_sphere.jpg",
+    "panel_sha256": "5377eddece9e252c24a1fd6ddf2032c28a376b28be4cf58ccc30cdd2fafdc99c",
+    "mask_sha256": "ebc7670f0ed66542c17b10ea0e900d28fb199e633d7eb5cc33cdaf6698f10bf1",
+    "asset": "gallery/kitti-pin-0/sphere-150.webp"
+  },
+  "TartanAir V2 · pinhole": {
+    "sequence": "Sewerage/Data_hard/P001",
+    "case": "table3-a21b32d279c499d5b520",
+    "scorer_input": "tartanair-pool60/scorer/table3-a21b32d279c499d5b520/rays.npz",
+    "recorded_gt_sha256": "e40f1d56147eef84d379bf88501afe3c98d21ee6794a1901655c63f200dcadcb",
+    "native_panel": "supp-qualitative-assets/panels/ta-pinhole-0/05_gt_sphere.jpg",
+    "panel_sha256": "153b2893f325317343f96f86010730fd26f464d48367abdad769e27b395a96c0",
+    "mask_sha256": "ebc7670f0ed66542c17b10ea0e900d28fb199e633d7eb5cc33cdaf6698f10bf1",
+    "asset": "gallery/ta-pinhole-0/sphere-150.webp"
+  },
+  "TartanAir V2 · fisheye": {
+    "sequence": "Supermarket/Data_easy/P000",
+    "case": "table3-a08b19a3d6231c3a24fd",
+    "scorer_input": "tartanair-pool60/scorer/table3-a08b19a3d6231c3a24fd/rays.npz",
+    "recorded_gt_sha256": "aa21da8aee2fca98f1685354ec37bc5054baa8cf52adb148da563b80538a7245",
+    "native_panel": "supp-qualitative-assets/panels/ta-fisheye-0/05_gt_sphere.jpg",
+    "panel_sha256": "28798171463429a932f3f2836b9e2289fb89f5f328c813edc2ffddf654f2aaf0",
+    "mask_sha256": "0d229244522f54a10f19e8428be12a293b04bc06b64f4f96a2477896ab3e37b0",
+    "asset": "gallery/ta-fisheye-0/sphere-150.webp"
+  },
+  "TartanAir V2 · panorama": {
+    "sequence": "AmusementPark/Data_hard/P000",
+    "case": "table3-0a9f5ff9364d8b328dac",
+    "scorer_input": "tartanair-pool60/scorer/table3-0a9f5ff9364d8b328dac/rays.npz",
+    "recorded_gt_sha256": "0b98fb29d88ab001ed036a62c96ba7a56eb1a0962ead3cb5382dea1eb847ad02",
+    "native_panel": "supp-qualitative-assets/panels/ta-erp-0/05_gt_sphere.jpg",
+    "panel_sha256": "1c1dc4df7a905f27524fa642ab721a2913d2948d8877490e9523f8edd2066c74",
+    "mask_sha256": "a0c41308a5d49b8b93f97daa00fcb7b7e4efca30bb59d48dffa492421ea7eba2",
+    "asset": "gallery/ta-erp-0/sphere-150.webp"
+  },
+  "Replica · pinhole": {
+    "sequence": "hotel_0",
+    "case": "table3-51da835a3448176660c2",
+    "scorer_input": "replica-clean/scorer/table3-51da835a3448176660c2/rays.npz",
+    "recorded_gt_sha256": "e40f1d56147eef84d379bf88501afe3c98d21ee6794a1901655c63f200dcadcb",
+    "native_panel": "supp-qualitative-assets/panels/re-pinhole-0/05_gt_sphere.jpg",
+    "panel_sha256": "153b2893f325317343f96f86010730fd26f464d48367abdad769e27b395a96c0",
+    "mask_sha256": "ebc7670f0ed66542c17b10ea0e900d28fb199e633d7eb5cc33cdaf6698f10bf1",
+    "asset": "gallery/re-pinhole-0/sphere-150.webp"
+  },
+  "Replica · fisheye": {
+    "sequence": "room_0",
+    "case": "table3-a49184ed47d2898728b7",
+    "scorer_input": "replica-clean/scorer/table3-a49184ed47d2898728b7/rays.npz",
+    "recorded_gt_sha256": "aa21da8aee2fca98f1685354ec37bc5054baa8cf52adb148da563b80538a7245",
+    "native_panel": "supp-qualitative-assets/panels/re-fisheye-0/05_gt_sphere.jpg",
+    "panel_sha256": "28798171463429a932f3f2836b9e2289fb89f5f328c813edc2ffddf654f2aaf0",
+    "mask_sha256": "0d229244522f54a10f19e8428be12a293b04bc06b64f4f96a2477896ab3e37b0",
+    "asset": "gallery/re-fisheye-0/sphere-150.webp"
+  },
+  "Replica · panorama": {
+    "sequence": "office_1",
+    "case": "table3-1f089887993ccf836656",
+    "scorer_input": "replica-clean/scorer/table3-1f089887993ccf836656/rays.npz",
+    "recorded_gt_sha256": "0b98fb29d88ab001ed036a62c96ba7a56eb1a0962ead3cb5382dea1eb847ad02",
+    "native_panel": "supp-qualitative-assets/panels/re-erp-0/05_gt_sphere.jpg",
+    "panel_sha256": "1c1dc4df7a905f27524fa642ab721a2913d2948d8877490e9523f8edd2066c74",
+    "mask_sha256": "a0c41308a5d49b8b93f97daa00fcb7b7e4efca30bb59d48dffa492421ea7eba2",
+    "asset": "gallery/re-erp-0/sphere-150.webp"
+  }
+}

@@ -1,0 +1,69 @@
+---
+const rows = [
+  ['selected', 'Selected motion'], ['affected', 'Affected rays'],
+  ['mean', 'Mean motion of other rays'], ['max', 'Largest motion of other rays'],
+  ['radius', 'Support radius'], ['parameters', 'Scalar parameters'],
+];
+---
+<figure class="ray-influence" data-ray-influence aria-label="Interactive ray influence study">
+  <div class="ri-workspace">
+    <div class="ri-inspect">
+      <h3>Ray Map</h3>
+      <p>Drag a sample to change its viewing direction. Switch representations to see which other rays move under the same nudge.</p>
+      <label class="ri-select">Representation<select data-ri="model" disabled></select></label>
+      <p class="ri-assumption" data-ri="assumption"></p>
+      <dl>{rows.map(([key,name])=><div><dt>{name}</dt><dd data-ri={key}>—</dd></div>)}</dl>
+      <button type="button" data-ri="reset" disabled>Reset nudge and sample</button>
+      <p class="ri-help">Keyboard: focus the grid. Arrow keys select a sample; Shift + arrow keys nudge its direction.</p>
+      <span class="sr-only" role="status" data-ri="status"></span>
+      <p class="ri-key"><b>Blue</b> marks the direction you change. <em>Orange</em> marks rays that respond; the arrow points in the direction of motion and its length shows the amount. Gray dots are below the affected threshold. Strokes show local tangent displacement, not pixel motion.</p>
+      <p class="ri-help">Selected sample: <span data-ri="point"></span> on the normalized image plane.</p>
+  <details><summary>How influence is measured</summary>
+    <p>On a 21 × 21 grid, the study finds the smallest weighted parameter change that gives the selected ray its requested tangent displacement. With the selected ray’s Jacobian <i>Jₛ</i>, displacement <i>d</i>, and diagonal coefficient weights <i>W</i>, the update is <code>Δθ = W⁻¹Jₛᵀ(JₛW⁻¹Jₛᵀ + 10⁻¹²I)⁻¹d</code>. Each line is the response <i>JᵢΔθ</i>. We measure angular motion after adding that response in the ray’s tangent frame and normalizing the direction.</p>
+    <p>“Affected” counts samples, including the selected one, moving more than 0.1% of the selected angle. Support radius is their greatest distance from the selected point in the image square [−1, 1]². Mean and largest motion exclude the selected ray.</p>
+    <p>These are central directions on a 160° equidistant reference field. The comparison isolates the basis and its coefficient weights, not calibration accuracy. There are no observations, bending penalties, or bundle adjustment in this solve. The radial model is a seven-column proxy, not Double Sphere.</p>
+  </details>
+    </div>
+    <div class="ri-view">
+      <canvas width="720" height="720" tabindex="0" role="application" aria-label="Ray grid. Arrow keys select a sample. Shift and arrow keys change its tangent displacement.">
+        The neighboring readouts summarize the motion of all 441 samples.
+      </canvas>
+      <svg class="ri-vectors" viewBox="0 0 720 720" aria-hidden="true">
+        <path data-vectors="propagated"/><path data-vectors="selected"/>
+      </svg>
+    </div>
+  </div>
+  <noscript>Enable JavaScript to change the representation and perturb a sample.</noscript>
+</figure>
+<script>
+  import {mountRayInfluence} from '../lib/ray-influence.js';
+  const elements = document.querySelectorAll<HTMLElement>('[data-ray-influence]');
+  if ('IntersectionObserver' in window) {
+    const near = new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) {
+        near.unobserve(entry.target); mountRayInfluence(entry.target);
+      }
+    }, { rootMargin: '250px' });
+    elements.forEach(el => near.observe(el));
+  } else elements.forEach(mountRayInfluence);
+</script>
+<style>
+.ray-influence{margin:0;min-width:0;color:var(--fg);text-align:left}
+.ri-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:clamp(1.4rem,4vw,3.3rem)}
+.ri-view{position:relative;width:100%;min-width:0;align-self:start}
+.ri-vectors{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:2;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.ri-vectors [data-vectors=propagated]{stroke:var(--orange);stroke-width:2.1}
+.ri-vectors [data-vectors=selected]{stroke:var(--accent);stroke-width:3.4}
+:global(.rf-accordion:has([data-detail=ray]:not([hidden]):not([inert]))){overflow:visible}
+canvas{width:100%;aspect-ratio:1;height:auto;display:block;background:var(--bg);touch-action:none;cursor:crosshair}
+.ri-key b{color:var(--accent)}.ri-key em{color:var(--orange);font-weight:700;font-style:normal}
+.ri-inspect{min-width:0}.ri-inspect h3{font:650 clamp(1.25rem,2vw,1.8rem)/1.15 var(--sans);letter-spacing:-.035em;margin:0}
+.ri-inspect p,.ray-influence details p{font-size:.91rem;line-height:1.5;color:var(--fg2);margin:.6rem 0}
+.ri-select{display:grid;gap:.3rem;font-weight:650;font-size:.83rem;margin-top:1rem}
+.ri-select select{width:100%;min-width:0;min-height:44px;font-size:.92rem;background:var(--bg);border-color:var(--line)}
+.ri-inspect .ri-assumption,.ri-inspect .ri-help,figcaption{font-size:.8rem;color:var(--muted);line-height:1.45}
+.ri-inspect dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:.85rem 0;gap:.5rem 1rem}
+dl div{border-top:1px solid var(--line);padding-top:.35rem}dt{color:var(--muted);font-size:.75rem}dd{margin:0;color:var(--fg);font:600 1rem var(--mono)}
+button{min-height:44px;font-size:.82rem}figcaption{margin-top:.65rem}.ray-influence details{margin:.65rem 0 0;font-size:.84rem}.ray-influence details p{max-width:83ch}.ray-influence code{overflow-wrap:anywhere}
+@media(max-width:720px){.ri-workspace{grid-template-columns:1fr;gap:.75rem}.ri-view{max-width:32rem;justify-self:center}}
+</style>

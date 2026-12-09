@@ -1,0 +1,57 @@
+---
+import {support} from '../../public/fig/scientific.json';
+import {figureSizes} from '../lib/figure-sizes.js';
+const asset=(name:string)=>import.meta.env.BASE_URL.replace(/\/$/,'')+'/fig/'+name+'.webp';
+const decimal=(n:number)=>n.toFixed(n>=10?1:2);
+const pair=(ns:number[])=>ns.map(n=>decimal(n)+'°').join(' / ');
+const supportPanels = [
+  ['frame','Input + Tracks',support.frame.toFixed(2)+'% / '+support.window.toFixed(2)+'%','Observed Pixels: Frame / Window'],
+  ['ours','Angular Error',pair(support.ours),'Mean / 90th Percentile'],
+  ['support','Effective Support',support.covered.toFixed(2)+'%','Valid Pixels with Support ≥ 1'],
+];
+const binNames = ['<1','1–3','3–10','10–30','30–100','100–300','300–1k','≥1k'];
+const px=(i:number)=>65+52*i;
+const py=(n:number)=>159-(Math.log(n/.6)/Math.log(12/.6))*145;
+const path=(points:number[][])=>points.map(([x,y])=>x.toFixed(2)+','+y.toFixed(2)).join(' ');
+const points = (field:'rel_q25'|'rel_q75'|'rel_med') => support.bins.map((b,i)=>[px(i),py(b[field])]);
+---
+  <figure class="science evidence" aria-label="Correlation between support and error">
+    <div class="support-layout">
+    <div class="ev-panels">{supportPanels.map(([src,label,value,detail])=><div>
+      <strong>{label}</strong><img src={asset('support/'+src)} srcset={figureSizes(asset('support/'+src))} sizes="(max-width:720px) 48vw, 22vw" alt={label+' for a Great Marsh fisheye sequence'} width="512" height="512" loading="lazy"/><b>{value}</b><small>{detail}</small>
+    </div>)}</div>
+    <div class="plot-box">
+      <div class="plot-key"><span><i></i>Median Across Sequences</span><span><i></i>Interquartile Range</span></div>
+      <svg class="plot" viewBox="0 0 470 211" role="img" aria-label={'Error relative to the sequence median versus observations per control point, aggregated over '+support.n+' calibrated sequences.'}>
+        {[1,2,4,8].map(n=><g><line class:list={['plot-grid',{reference:n===1}]} x1="43" x2="451" y1={py(n)} y2={py(n)}/><text x="36" y={py(n)+4} text-anchor="end">{n}</text></g>)}
+        <polygon points={path([...points('rel_q25'),...points('rel_q75').reverse()])} fill="#9db7d9" opacity=".45"/>
+        <polyline points={path(points('rel_med'))} fill="none" stroke="#1f4e8c" stroke-width="2"/>
+        {points('rel_med').map(([x,y],i)=><g><circle cx={x} cy={y} r="3.6" fill="#1f4e8c"><title>{binNames[i]} observations: {support.bins[i].rel_med.toFixed(2)} times median error</title></circle><text class="x-tick" x={x} y="177" text-anchor="middle">{binNames[i]}</text></g>)}
+        <text x="246" y="201" text-anchor="middle">Effective Support (Observations per Control Point)</text>
+        <text transform="translate(14 88) rotate(-90)" text-anchor="middle">Error / Sequence Median</text>
+      </svg>
+    </div>
+    </div>
+    <figcaption>Orange marks are observations; cyan segments connect retained track samples. Across {support.n.toLocaleString('en-US')} sequences calibrated below 5°, pixels with less support tend to have larger errors. Support measures evidence, not confidence.</figcaption>
+  </figure>
+<style>
+  .ev-panels {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem;text-align:center}
+  .ev-panels img {width:100%}.ev-panels b {display:block; font-size:.9rem; margin-top:.4rem; font-variant-numeric:tabular-nums}
+  .ev-panels small {display:block; opacity:.77; margin:.1rem 0}
+  .plot-box {max-width:44rem; margin:1.1rem auto 0}
+  .plot-key {font-size:.73rem; display:flex; flex-wrap:wrap; gap:.2rem 1rem; align-items:center; justify-content:flex-end}
+  .plot-key span {display:inline-flex; align-items:center; gap:.3rem}
+  .plot-key i {width:1.3em; height:.22em; display:inline-block; background:#1f4e8c}
+  .plot-key span+span i {background:#9db7d9; opacity:.72; height:.85em}
+  .plot {width:100%; height:auto}.plot text {fill:currentColor; font-size:11px}.plot .x-tick {font-size:10px}
+  .plot-grid {stroke:currentColor; stroke-width:.6; opacity:.17}.reference {opacity:.5; stroke-dasharray:3 3}
+
+.support-layout{display:grid;grid-template-columns:minmax(0,1fr);max-width:45rem;margin:auto;align-items:center;justify-items:center;gap:1.25rem}
+.plot-box{width:100%;max-width:35rem;margin:0}
+.ev-panels{width:100%;gap:.55rem}.ev-panels img{display:block;max-height:20svh;object-fit:contain}
+.ev-panels strong{display:block;line-height:1.2;font-size:.83rem;margin-bottom:.4rem}
+.evidence{margin:0;color:var(--fg)}figcaption{font-size:.81rem;color:var(--muted);line-height:1.45;margin-top:.55rem}
+.plot{display:block}.plot circle,.plot polyline{stroke:var(--support-line)}.plot circle,.plot-key i:first-child{fill:var(--support-line)}.plot-key span:first-child i{background:var(--support-line)}
+.evidence{--support-line:light-dark(#1f4e8c,#92c6ff)}
+@media(max-width:767px){.support-layout{grid-template-columns:1fr;gap:.45rem}.plot-box{max-width:24rem}.ev-panels img{max-height:11svh}.ev-panels b,.ev-panels small{font-size:.68rem}.ev-panels strong{font-size:.7rem}}
+</style>

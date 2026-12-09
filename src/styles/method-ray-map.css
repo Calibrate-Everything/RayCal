@@ -1,0 +1,11 @@
+.mrm{margin:0;min-width:0;width:100%;color:var(--fg);font-family:var(--sans,system-ui)}
+.mrm-bank{display:grid;justify-items:start;gap:.38rem;margin:1rem 0 .35rem}
+.mrm-row{display:grid;grid-template-columns:5.1rem minmax(0,1fr);align-items:baseline;gap:.2rem;width:100%}
+.mrm-angles{display:flex;align-items:center;flex-wrap:wrap;gap:.2rem;min-width:0}
+.mrm-row>span{width:5.1rem;font-size:.78rem;font-weight:650}
+.mrm-stage{position:relative;width:min(100%,365px);height:auto;aspect-ratio:1;margin-inline:auto;border-radius:var(--corner-media);overflow:hidden;background:var(--bg2)}
+.mrm-stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.mrm-foot{width:min(100%,365px);margin-inline:auto;padding-block:.5rem;font:600 .85rem/1.4 var(--sans,system-ui);text-align:center}
+.mrm-foot small{display:block;color:var(--muted);font:400 .74rem/1.4 var(--sans,system-ui)}
+.mrm-error{position:absolute;inset:0;display:grid;align-content:center;text-align:center;font-size:.86rem;z-index:1;background:var(--bg2)}
+.method-deck .mrm,.method-deck .mrm-stage{width:100%;height:100%;border-radius:0}

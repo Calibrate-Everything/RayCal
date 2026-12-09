@@ -1,0 +1,122 @@
+{
+  "paper_commit": "09795ee88b578c1f722b92a51843e0c9bd512723",
+  "layout_source": "fig/source/architecture/native-layout.json",
+  "paper_caption_tex": "\\begin{figure*}[t]\n\t\\centering\n\t\\includegraphics[width=\\textwidth]{assets/architecture-clear-isolated.pdf}\n\t\\caption{\\textbf{RayCal.} A pretrained correspondence frontend tracks the input video, and bundle adjustment jointly recovers the ray map, camera poses, and 3D landmarks. In the inner loop, Iterative Track Admission re-tests pending tracks against the updated geometry, and joint optimization refines the geometry with the admitted tracks. In the outer loop, Progressive Retracking resamples the video into pinhole views through the current ray map and feeds new tracks back to the frontend. Iterating both loops jointly improves the tracks and the ray map, supporting highly complex distortion and wide fields of view.}\n\t\\label{fig:pipeline}\n\\end{figure*}",
+  "asset_processing": "Native RGBA optical plate and SVG verbatim; scientific PNG cutouts downsized proportionally to 680 px maximum edge and encoded as WebP quality 91. Illustration assets, not numerical data.",
+  "assets": {
+    "liquid-glass.png": {
+      "source": "fig/source/architecture/web/Clear-Isolated-Plain.png",
+      "source_sha256": "13f14682db1c828f0635c93405cbd3c86957d02c9eaff37effdfa8578a2c76da"
+    },
+    "after.svg": {
+      "source": "fig/source/architecture/web/assets/after.svg",
+      "source_sha256": "71c7f6b893f996b1d797c196c95e470a1ec7c1a0fd48dd3f44c06dcff348a61e"
+    },
+    "before.svg": {
+      "source": "fig/source/architecture/web/assets/before.svg",
+      "source_sha256": "a62f0dca63559f529831c17dddca02ea103b2261c8ec9abdc727e2007aa09a7e"
+    },
+    "c019-plane-0.webp": {
+      "source": "fig/source/architecture/web/assets/c019-plane-0.png",
+      "source_sha256": "5a53d939c33780bf22d09c0d9010ca56ef84e4961f059dfcd2ca22e7c0b16bf6"
+    },
+    "c019-plane-1.webp": {
+      "source": "fig/source/architecture/web/assets/c019-plane-1.png",
+      "source_sha256": "c8ef1b43ee7fe089016744871dbb4ee156fecb86fcfb4c9b55d72c420d359b80"
+    },
+    "c019-plane-2.webp": {
+      "source": "fig/source/architecture/web/assets/c019-plane-2.png",
+      "source_sha256": "4d5d67e9fb5b6c213dabc5c191258c43fe472fdc4db492982d93dddbe8962d59"
+    },
+    "erp-plane-0.webp": {
+      "source": "fig/source/architecture/web/assets/erp-plane-0.png",
+      "source_sha256": "ae5fa6ac6ffa400ec2072cdb9e56e4dd276fda278669d0e4715ea50e696ddd4d"
+    },
+    "erp-plane-1.webp": {
+      "source": "fig/source/architecture/web/assets/erp-plane-1.png",
+      "source_sha256": "bb20ed1e69d7ebba628ad40cbc052c9b47397bfa2462a14d3ebc05bf17dc2e3c"
+    },
+    "erp-plane-2.webp": {
+      "source": "fig/source/architecture/web/assets/erp-plane-2.png",
+      "source_sha256": "9db2c7e6f8e0adcae766a0c3f32d61be2504a7678ab5d18134743f089b2ce2f7"
+    },
+    "fisheye-plane-0.webp": {
+      "source": "fig/source/architecture/web/assets/fisheye-plane-0.png",
+      "source_sha256": "7c1ee53c8530b2316471a6f90306050f10cac37e0bc159c843c531a7d996bda8"
+    },
+    "fisheye-plane-1.webp": {
+      "source": "fig/source/architecture/web/assets/fisheye-plane-1.png",
+      "source_sha256": "0dbcc6368059724ca559395a3321c9d0047cfaf2accec66dc8a8b1dbed1b34af"
+    },
+    "fisheye-plane-2.webp": {
+      "source": "fig/source/architecture/web/assets/fisheye-plane-2.png",
+      "source_sha256": "71b53748065bc0804cc2c6b7f7e7c0672e14cf2d56a1813659b654ce2214234b"
+    },
+    "frontend.svg": {
+      "source": "fig/source/architecture/web/assets/frontend.svg",
+      "source_sha256": "494130412af56b639f35b362843c8d5c0a204488cffcb7fdfdbcd94459179d4b"
+    },
+    "initial-0.webp": {
+      "source": "fig/source/architecture/web/assets/initial-0.png",
+      "source_sha256": "f8e853312a1ede5be2ff7945a0335ce6902b42baedd5be2e2d56f8e972a46085"
+    },
+    "initial-1.webp": {
+      "source": "fig/source/architecture/web/assets/initial-1.png",
+      "source_sha256": "649337247b065910239fec74472fd1e7715bbd31462b6dc212ce6b2dd86655a2"
+    },
+    "initial-2.webp": {
+      "source": "fig/source/architecture/web/assets/initial-2.png",
+      "source_sha256": "56fa49662dfba8af0eea4df87663aa9431631d2e4fcc3a736b20f6ec06acd4c8"
+    },
+    "joint.svg": {
+      "source": "fig/source/architecture/web/assets/joint.svg",
+      "source_sha256": "b5c5eb521306f0efbd81c382893e1012446c559268b357750cda105669bf7e18"
+    },
+    "landmarks.webp": {
+      "source": "fig/source/architecture/web/assets/landmarks.png",
+      "source_sha256": "fba530d2f195348525289ef672c2f6b51e09b71e913d7a09339f5568e78e7b99"
+    },
+    "mask.webp": {
+      "source": "fig/source/architecture/web/assets/mask.png",
+      "source_sha256": "f0139c5249af1583a783d28414f008b81792f4074431227e21dd93f73d7e5364"
+    },
+    "observations.svg": {
+      "source": "fig/source/architecture/web/assets/observations.svg",
+      "source_sha256": "ba5cf7907fce3df30a2b2d15f555091e57821ef349fc81ecb7ce9a87ac40923b"
+    },
+    "output-ray.webp": {
+      "source": "fig/source/architecture/web/assets/output-ray.png",
+      "source_sha256": "af056bbc2b5d8c94135d85eb104064783f087d3be5f516fb47326cd5dc831346"
+    },
+    "pool.svg": {
+      "source": "fig/source/architecture/web/assets/pool.svg",
+      "source_sha256": "59da53fad3254ddc2666ed0a79326d9436fbe8f87d2d8d4ab59948adbdcca27f"
+    },
+    "poses.svg": {
+      "source": "fig/source/architecture/web/assets/poses.svg",
+      "source_sha256": "4fc7a1f523210e23760a006fbbcf2b895b8bfe4efbf66a0937dc14dc9a32b050"
+    },
+    "ray.webp": {
+      "source": "fig/source/architecture/web/assets/ray.png",
+      "source_sha256": "809ff25f049742269b082e06f5b9204c8d3d6e9de0c4e1acdfd40a7df447569f"
+    },
+    "retracking.webp": {
+      "source": "fig/source/architecture/web/assets/retracking.png",
+      "source_sha256": "a1861295519c89cdad1e40c8def3687dbf4d1336331cd2710fc7cb3e0c39881c"
+    },
+    "support.webp": {
+      "source": "fig/source/architecture/web/assets/support.png",
+      "source_sha256": "eedfc1569991c759df7bbfc3952b7569c2444fae05e78df9314857684cce7d56"
+    },
+    "figure-mask.webp": {
+      "source": "assets/architecture-clear-isolated.pdf",
+      "source_sha256": "8962b548b7a0c124b5dd0e7665485b38f69129ba26d231916b24e00c36b5ab5f",
+      "processing": "Lossless 195 \u00d7 195 inset at (2258,744) in the published 2520 \u00d7 1104 art plate. Black mat outside the white valid sensor."
+    },
+    "paper-art.webp": {
+      "source": "assets/architecture-clear-isolated.pdf",
+      "source_sha256": "8962b548b7a0c124b5dd0e7665485b38f69129ba26d231916b24e00c36b5ab5f",
+      "processing": "Embedded label-free artwork + native PDF soft mask, downsampled to 2520 \u00d7 1104, lossless WebP. No color remapping."
+    }
+  }
+}

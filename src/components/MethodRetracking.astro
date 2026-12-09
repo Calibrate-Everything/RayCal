@@ -1,0 +1,124 @@
+---
+import { retracking as evidence } from '../../public/fig/scientific.json';
+import { figureSizes } from '../lib/figure-sizes.js';
+
+// These are the individual publication panels, not reconstructions of a matcher.
+// Coordinates, seams and label positions use the source panorama's 1024×512 grid.
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const arrow = base + '/fig/method-media/flow-arrow.png';
+const picture = (file: string, sizes = '(max-width: 600px) 46vw, 30vw') => {
+  const src = base + '/fig/retracking/' + file + '.webp';
+  return {src, srcset:figureSizes(src), sizes, loading:'lazy' as const, decoding:'async' as const};
+};
+const modes = [['flow','Retracking Steps'], ['warp','Compare Warps'], ['error','Angular Error']];
+const palette = ['#00b4ff','#3ddc84'];
+const warpPanels = [
+  ['reference_warp','Reference warp'], ['warp_original_raster','Original matches'], ['warp_after_retracking','After retracking'],
+];
+const errorPanels = [['err_raw','Original matches'], ['err_guided','After retracking']];
+const group = 'retrack-'+crypto.randomUUID();
+---
+<section class="rt" aria-label="Retracking evidence from a rotated panorama">
+  <div class="rc-switches" role="tablist" aria-label="Explore this example">
+    {modes.map(([mode,label],i)=><button class="rc-switch" type="button" role="tab" id={group+'-'+mode+'-tab'} aria-controls={group+'-'+mode} aria-selected={i===0?'true':'false'} tabindex={i===0?0:-1}>{label}</button>)}
+  </div>
+  <figure class="rt-pane" data-pane="flow" role="tabpanel" tabindex="0" id={group+'-flow'} aria-labelledby={group+'-flow-tab'}>
+    <div class="rt-flow">
+      <div class="rt-tile">
+        <div class="rt-pic"><img {...picture('frame_a_views_dimmed')} width="1024" height="512" alt="Panorama with outlines of all 12 pinhole views; views 1 and 2 are highlighted in blue and green."/>
+          <svg viewBox="0 0 1024 512" aria-hidden="true">
+            {evidence.paths.map((d,i)=><path d={d} fill="none" stroke={palette[i-7]??'#d8d8d8'} stroke-width={palette[i-7]?5:2} stroke-dasharray={palette[i-7]?undefined:'12 6'}/>)}
+            {[7,8].map((i,j)=><g transform={'translate('+evidence.centers[i].join(' ')+')'}><circle r="34" fill={palette[j]} stroke="white" stroke-width="3"/><text text-anchor="middle" dominant-baseline="central" font-size="52" fill="#071624">{j+1}</text></g>)}
+          </svg>
+        </div>
+        <strong>12 views on frame A</strong>
+      </div>
+      <div class="rt-link"><img src={arrow} width="250" height="155" alt="" loading="lazy"/><span>Resample with the ray map</span></div>
+      <div class="rt-tile">
+        <div class="rt-pairs">
+          {[1,2].flatMap(i=>['A','B'].map(frame=><div style={'--edge:'+palette[i-1]}><img {...picture('view'+i+'_frame'+frame,'(max-width:600px) 20vw, 9vw')} width="392" height="392" alt={'Pinhole view '+i+', frame '+frame}/><span>{i}{frame}</span></div>))}
+        </div>
+        <strong>Views in A and B</strong>
+      </div>
+      <div class="rt-link"><img src={arrow} width="250" height="155" alt="" loading="lazy"/><span>Match and map back</span></div>
+      <div class="rt-tile"><div class="rt-pic"><img {...picture('warp_after_retracking')} width="1024" height="512" alt="Warp of frame B onto frame A from retracked matches, shown in the original panorama."/></div><strong>Warp in original pixels</strong></div>
+    </div>
+    <figcaption>Blue and green mark two of the twelve pinhole views. Matches from each view return to the original panorama as observations for the next calibration step.</figcaption>
+  </figure>
+  {['warp','error'].map(mode=><figure class="rt-pane" data-pane={mode} role="tabpanel" tabindex="0" id={group+'-'+mode} aria-labelledby={group+'-'+mode+'-tab'} hidden>
+    <div class:list={['rt-comparison',mode]}>
+      {mode==='warp'&&<><div class="rt-tile"><div class="rt-frames">{['a','b'].map(f=><div><img {...picture('frame_'+f,'(max-width:600px) 22vw, 12vw')} width="1024" height="512" alt={'Input frame '+f.toUpperCase()}/><span>{f.toUpperCase()}</span></div>)}</div><strong>Input frames</strong></div>
+      <div class="rt-link"><img src={arrow} width="250" height="155" alt="" loading="lazy"/><span>Reference flow</span></div></>}
+      {(mode==='warp'?warpPanels:errorPanels).map(([file,label])=><div class="rt-tile">
+        <div class="rt-pic"><img {...picture(file)} width="1024" height="512" alt={label+(mode==='warp'?': frame B warped onto frame A.':': angular correspondence error on the panorama.')+' Box a marks the seam and box b marks the region near the pole.'}/>
+          <svg viewBox="0 0 1024 512" aria-hidden="true">
+            {evidence.rois.map(([y,x,h,w],i)=><g><rect x={x+3} y={y+3} width={w-6} height={h-6} fill="none" stroke="black" stroke-width="7"/><rect x={x+3} y={y+3} width={w-6} height={h-6} fill="none" stroke="white" stroke-width="4"/><text x={x+17} y={y+72} class="rt-roi">{i===0?'a':'b'}</text></g>)}
+          </svg>
+        </div><strong>{label}</strong>
+      </div>)}
+    </div>
+    {mode==='error'&&<div class="rt-key"><span>0°</span><i style={'background:linear-gradient(90deg,'+evidence.colors.join(',')+')'}></i><span>≥0.5°</span><span class="rt-noref">No reference</span></div>}
+    <figcaption>{mode==='warp'?'Compare how well each set of matches warps frame B onto A. The boxes mark the image seam (a) and a region near the pole (b).':'Median angular error at the seam (a) falls from 5.5° to 0.06°; near the pole (b), it falls from 15° to 0.33°.'}</figcaption>
+  </figure>)}
+</section>
+<script>
+  for(const root of document.querySelectorAll('.rt')){
+    const tabs=[...root.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    const panels=root.querySelectorAll<HTMLElement>('[role=tabpanel]');
+    const select=(index:number)=>tabs.forEach((tab,i)=>{
+      tab.tabIndex=index===i?0:-1;tab.setAttribute('aria-selected',String(index===i));panels[i].hidden=index!==i;
+    });
+    tabs.forEach((tab,i)=>{
+      tab.addEventListener('click',()=>select(i));
+      tab.addEventListener('keydown',event=>{
+        const next=({ArrowLeft:(i+tabs.length-1)%tabs.length,ArrowRight:(i+1)%tabs.length,Home:0,End:tabs.length-1} as Record<string,number>)[event.key];
+        if(next===undefined)return;
+        event.preventDefault();select(next);tabs[next].focus({preventScroll:true});
+      });
+    });
+  }
+</script>
+<style>
+.rt{width:100%;min-width:0;font-family:var(--sans,sans-serif);color:var(--fg)}
+.rt .rc-switches{display:flex;flex-wrap:wrap;justify-content:center;gap:.25rem .5rem;margin:1.1rem auto .95rem}
+.rt-pane{margin:.65rem 0 0}
+.rt-flow,.rt-comparison{display:grid;align-items:center;gap:clamp(.4rem,1.4vw,1rem);margin:auto}
+.rt-flow{--panel-height:clamp(4.5rem,9.4vw,8.1rem);max-width:60rem;grid-template-columns:minmax(0,2fr) minmax(0,.75fr) minmax(0,1.18fr) minmax(0,.75fr) minmax(0,2fr)}
+@media(min-width:601px){
+  .rt-flow .rt-tile{grid-template-rows:var(--panel-height) auto;align-items:center;align-self:start}
+  .rt-flow .rt-pic{width:min(100%,calc(var(--panel-height) * 2));justify-self:center}
+  .rt-flow .rt-pairs{width:min(100%,var(--panel-height));justify-self:center}
+  .rt-flow .rt-link{height:var(--panel-height);align-content:center;align-self:start}
+}
+.rt-flow .rt-tile:nth-child(3) strong{white-space:nowrap}
+.rt-comparison.warp{grid-template-columns:1fr .6fr repeat(3,2fr)}
+.rt-comparison.error{max-width:43rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+.rt-tile{display:grid;gap:.3rem;min-width:0;text-align:center;align-self:end}
+.rt-tile strong{font-size:clamp(.72rem,1.1vw,.89rem);line-height:1.2}
+.rt img{display:block;width:100%;height:auto}
+.rt-pic,.rt-pairs>div,.rt-frames>div{position:relative}
+.rt-pic,.rt-pairs,.rt-frames{filter:var(--visual-depth)}
+.rt-pic svg{position:absolute;inset:0;width:100%;height:100%;font-family:var(--sans,sans-serif);font-weight:700}
+.rt-roi{font-size:72px;fill:white;stroke:black;stroke-width:5px;paint-order:stroke fill}
+.rt-link{display:grid;justify-items:center;gap:.18rem;text-align:center;font-size:.72rem;line-height:1.12;font-weight:600;color:var(--muted)}
+.rt-link img{width:min(2.55rem,100%)}
+.rt-pairs{display:grid;grid-template-columns:1fr 1fr;gap:3px}.rt-pairs>div{outline:2px solid var(--edge);outline-offset:-2px}
+.rt-pairs span,.rt-frames span{position:absolute;bottom:2px;right:2px;background:#071624c9;color:#fff;padding:1px .2rem;font:bold .69rem/1.2 var(--sans,sans-serif)}
+.rt-frames{display:grid;gap:3px}
+.rt-key{display:flex;align-items:center;justify-content:center;gap:.35rem;font-size:.76rem;margin-top:.45rem}.rt-key i{height:.66rem;width:5rem}.rt-noref{display:flex;align-items:center;gap:.3rem;margin-left:.5rem}.rt-noref:before{content:'';width:.66rem;height:.66rem;background:#9e9e9e}
+.rt figcaption{max-width:84ch;margin:.55rem auto 0;text-align:center;font-size:.85rem;color:var(--muted);line-height:1.42}
+@media(max-width:600px){
+  .rt .rc-switches{gap:.15rem;margin:.7rem auto;max-width:23rem}
+  .rt-flow{grid-template-columns:minmax(0,1fr);gap:.25rem;max-width:22rem}
+  .rt-flow>.rt-tile,.rt-flow>.rt-link{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:.8rem;align-items:center;justify-items:stretch;text-align:left}
+  .rt-flow .rt-pairs{width:min(100%,7rem);margin:auto}
+  .rt-flow>.rt-link img{width:1.35rem;transform:rotate(90deg);justify-self:center}
+  .rt-comparison.warp{grid-template-columns:1fr .48fr 1fr 1fr;gap:.4rem}
+  .warp .rt-tile:nth-child(3){grid-column:3/5}
+  .warp .rt-tile:nth-child(4){grid-column:1/3}
+  .warp .rt-tile:nth-child(5){grid-column:3/5}
+  .rt-comparison.warp .rt-link{font-size:.65rem}
+  .rt-flow .rt-tile strong,.rt-link,.rt-tile strong{font-size:.78rem}
+  .rt figcaption{font-size:.8rem}
+}
+</style>

@@ -1,0 +1,80 @@
+<figure class="ita" data-ita>
+  <div class="ita-head"><b data-state>Pending</b><span data-fov>40° field of view</span></div>
+  <svg viewBox="0 0 500 278" role="img" aria-label="Top view of two fixed cameras observing the same track. Increasing angular coverage turns diverging rays inward until they meet.">
+    <defs><pattern id="ita-grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="currentColor" opacity=".16"/></pattern></defs>
+    <rect width="500" height="222" fill="url(#ita-grid)"/>
+    {[170,330].map((x,i)=><g data-camera>
+      <path data-wedge fill="var(--accent)" fill-opacity=".13" stroke="var(--accent)" stroke-opacity=".45"/>
+      <line data-axis x1={x} y1="215" stroke="currentColor" stroke-opacity=".55" stroke-dasharray="4 4"/>
+      <line data-ray x1={x} y1="215" stroke-width="3.5" stroke-linecap="round"/>
+      <g transform={'translate('+x+' 215) rotate('+(i===0?-24:24)+')'}>
+        <path d="M-7 3 L-12 -9 L12 -9 L7 3Z" fill="var(--panel)" stroke="currentColor" stroke-width="2"/>
+        <circle r="4.5" fill="currentColor"/>
+      </g>
+      <text x={x} y="241" text-anchor="middle">Camera {i===0?'A':'B'}</text>
+      <rect x={x-45} y="252" width="90" height="12" rx="4" fill="var(--panel)" stroke="var(--line)"/>
+      <circle cx={x+(i===0?1:-1)*.75*45} cy="258" r="4" fill="var(--accent)"/>
+    </g>)}
+    <g data-hit visibility="hidden">
+      <circle r="7" fill="var(--panel)" stroke="var(--good)" stroke-width="3"/>
+      <text x="11" y="5">Landmark</text>
+    </g>
+  </svg>
+  <div class="ita-control"><button type="button" data-play aria-label="Animate field of view">Play</button><input type="range" min="40" max="140" step="1" value="40" aria-label="Illustrative horizontal field of view"/><span>140°</span></div>
+  <figcaption><span class="ita-readout"><strong data-result>Negative depth: the lines meet behind both cameras.</strong><span aria-hidden="true">Positive depth: the rays meet in front of both cameras.</span><span aria-hidden="true">Infinite depth: parallel rays give no finite landmark.</span></span> Dots on the sensor strips are the fixed pixel observations. Shaded fans show the current field of view; solid lines are the rays assigned to those pixels.</figcaption>
+</figure>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-ita]').forEach(el=>{
+    const q=<T extends Element>(s:string)=>el.querySelector<T>(s)!;
+    const input=q<HTMLInputElement>('input'),play=q<HTMLButtonElement>('[data-play]'),hit=q<SVGGElement>('[data-hit]');
+    const cameras=Array.from(el.querySelectorAll('[data-camera]'));
+    const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+    let raf=0,started=false,visible=false;
+    const radians=(a:number)=>Math.PI*a/180;
+    function paint(fov:number){
+      fov=Math.round(fov);input.value=String(fov);input.setAttribute('aria-valuetext',Math.round(fov)+' degrees');
+      // Equidistant horizontal slice: bearing = normalized pixel × half FoV.
+      // Camera yaw is fixed at −24°/+24°, pixel positions at +0.75/−0.75.
+      const angle=-24+.75*fov/2;
+      const range=angle===0?Infinity:80/Math.sin(radians(angle));
+      const y=Number.isFinite(range)?215-range*Math.cos(radians(angle)):-Infinity;
+      cameras.forEach((g,i)=>{
+        const x=i===0?170:330,sign=i===0?1:-1,yaw=sign*-24;
+        const pt=(a:number,r:number)=>[x+r*Math.sin(radians(a)),215-r*Math.cos(radians(a))];
+        const end=(selector:string,a:number,r:number)=>{
+          const [xx,yy]=pt(a,r),line=g.querySelector(selector)!;
+          line.setAttribute('x2',String(xx));line.setAttribute('y2',String(yy));return line;
+        };
+        const l=pt(yaw-fov/2,76),r=pt(yaw+fov/2,76);
+        g.querySelector('[data-wedge]')!.setAttribute('d',`M ${x} 215 L ${l} A 76 76 0 0 1 ${r} Z`);
+        end('[data-axis]',yaw,88);
+        end('[data-ray]',sign*angle,Math.min(range>0?range:Infinity,209/Math.cos(radians(angle)))).setAttribute('stroke',angle===0?'var(--muted)':angle>0?'var(--good)':'var(--bad,#bb473c)');
+      });
+      hit.setAttribute('visibility',range>0&&y>=6?'visible':'hidden');if(range>0&&y>=6)hit.setAttribute('transform','translate(250 '+y+')');
+      q('[data-state]').textContent=angle>0?'Feasible':'Pending';
+      q('[data-fov]').textContent=Math.round(fov)+'° field of view';
+      q('[data-result]').textContent=angle<0?'Negative depth: the lines meet behind both cameras.':angle===0?'Infinite depth: parallel rays give no finite landmark.':'Positive depth: the rays meet in front of both cameras.';
+    }
+    function stop(){cancelAnimationFrame(raf);raf=0;play.textContent=+input.value>=140?'Replay':'Play';play.setAttribute('aria-label','Animate field of view');}
+    function run(){
+      if(raf){stop();return;}
+      let from=+input.value;if(from>=140)from=40;
+      const t0=performance.now();play.textContent='Pause';play.setAttribute('aria-label','Pause animation');
+      function tick(now:number){const advance=Math.max(0,now-t0-450)*.031;
+        const fov=Math.min(140,from<64&&from+advance>=64?Math.max(64,from+advance-17):from+advance);paint(fov);
+        if(fov<140)raf=requestAnimationFrame(tick);else stop();}
+      raf=requestAnimationFrame(tick);
+    }
+    paint(40);play.onclick=()=>{started=true;run()};input.oninput=()=>{started=true;stop();paint(+input.value)};
+    new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible&&!started&&!reduced.matches&&!document.hidden){started=true;run();}else if(!visible)stop();},{threshold:.25}).observe(el);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+  });
+</script>
+<style>
+.ita{margin:0 auto;width:100%;max-width:36rem}.ita-head,.ita-control{display:flex;align-items:center;justify-content:space-between;gap:.7rem;font-size:.8rem;font-variant-numeric:tabular-nums}
+.ita-head{border-bottom:1px solid var(--line);padding-bottom:.3rem}.ita-head b{font-size:1rem}.ita-head span,.ita-control span{color:var(--muted)}
+.ita svg{display:block;width:100%;height:auto;margin-inline:auto;overflow:hidden}.ita svg text{fill:var(--fg);font:600 14px var(--sans)}
+.ita-control input{flex:1;min-width:0;padding:0;accent-color:var(--accent)}
+.ita-control button{min-width:4.6rem;font-size:.84rem;font-weight:650}
+.ita figcaption{font-size:.84rem;line-height:1.45;color:var(--muted);margin:.65rem 0}.ita-readout{display:grid}.ita-readout>*{grid-area:1/1}.ita-readout>[aria-hidden]{visibility:hidden;font-weight:700}.ita figcaption strong{color:var(--fg)}
+</style>

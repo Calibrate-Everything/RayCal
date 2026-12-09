@@ -1,0 +1,53 @@
+/* Use real text for the wordmark; a solid foreground remains the default
+   for readers or renderers without gradient clipping. */
+:root, .opening, #rf-brand {
+  --ink-a: color-mix(in srgb, #d45786 67%, var(--ink-paper,var(--fg)));
+  --ink-b: color-mix(in srgb, #905fde 67%, var(--ink-paper,var(--fg)));
+  --ink-c: color-mix(in srgb, #377dd0 67%, var(--ink-paper,var(--fg)));
+  --ink-d: color-mix(in srgb, #1b9688 67%, var(--ink-paper,var(--fg)));
+}
+.opening {--ink-paper: white}
+/* The entire paper diagram is inverted together on dark paper; supply its
+   label in the same pre-inversion space as the other diagram lettering. */
+#rf-brand {--ink-paper:#0d1117}
+.opening-brand .raycal-word {text-shadow:none;filter:drop-shadow(0 1px 2px #071311)}
+@supports (background-clip:text) and (color:color-mix(in srgb,red,blue)) {
+  .raycal-word, [data-spectrum] {
+    background-image:linear-gradient(110deg,var(--ink-a),var(--ink-b) 12.5%,var(--ink-c) 25%,var(--ink-d) 37.5%,var(--ink-a) 50%,var(--ink-b) 62.5%,var(--ink-c) 75%,var(--ink-d) 87.5%,var(--ink-a));
+    background-size:200% 100%;
+    background-clip:text;
+    -webkit-background-clip:text;
+    color:transparent;
+    -webkit-text-fill-color:transparent;
+  }
+  /* Keep the original title/highlight's continuous page-space field. Inline
+     inscriptions use a local tile so the full spectrum fits even tiny text. */
+  [data-spectrum] {
+    background-image:repeating-linear-gradient(135deg,var(--ink-a) 0%,var(--ink-b) 12.5%,var(--ink-c) 25%,var(--ink-d) 37.5%,var(--ink-a) 50%);
+    background-size:900px 900px;
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    .raycal-word:not([data-spectrum]) {animation:raycal-ink-travel 12s linear infinite}
+    .sr-only .raycal-word {animation:none}
+  }
+}
+@keyframes raycal-ink-travel {to{background-position:200% 0}}
+/* Native SVG text remains selectable and keeps its exact original geometry. */
+#method .rf-map text.raycal-label {fill:url(#rf-brand)}
+.raycal-stop {stop-color:var(--ink-a)}
+.raycal-stop:nth-child(2) {stop-color:var(--ink-b);animation-delay:-3s}
+.raycal-stop:nth-child(3) {stop-color:var(--ink-c);animation-delay:-6s}
+.raycal-stop:nth-child(4) {stop-color:var(--ink-d);animation-delay:-9s}
+@media(prefers-reduced-motion:no-preference) {
+  .raycal-stop {animation-name:raycal-ink-cycle;animation-duration:12s;animation-iteration-count:infinite;animation-timing-function:linear}
+}
+@keyframes raycal-ink-cycle {
+  0%,100% {stop-color:var(--ink-a)} 25% {stop-color:var(--ink-b)}
+  50% {stop-color:var(--ink-c)} 75% {stop-color:var(--ink-d)}
+}
+.raycal-word::selection, [data-spectrum]::selection {background:Highlight;color:HighlightText;-webkit-text-fill-color:HighlightText}
+@media(forced-colors:active), print {
+  .raycal-word,[data-spectrum] {background:none;color:inherit;-webkit-text-fill-color:currentColor;animation:none}
+  #method .rf-map text.raycal-label {fill:currentColor}
+  .raycal-stop {animation:none}
+}

@@ -1,0 +1,6 @@
+---
+import {brandParts} from '../lib/brand.js';
+interface Props {text?:string; title?:boolean}
+const {text='RayCal', title=false}=Astro.props;
+---
+{brandParts(text).map(part=>part==='RayCal'?<span class:list={['raycal-word', {'title-word':title}]} data-spectrum={title ? true : undefined}>{part}</span>:part)}

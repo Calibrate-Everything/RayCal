@@ -1,0 +1,63 @@
+{
+  "campaign": "s6-table2-motion/production",
+  "scores_sha256": "2f0f5c16877fc59283464fda0c7a195fab7a7863dd9678c3ca83463fd524b96f",
+  "plan_sha256": "084a1cf44b34653792e6d289f5b9352b6ccefcd7a11c99a368f2a3cc30829abc",
+  "poses": {
+    "single_axis_rotation": {
+      "run": "pinhole-7-single_axis_rotation-filtered",
+      "scene": "data/pinhole/truth/seed7/pinhole/single_axis_rotation/balanced/scene.npz",
+      "sha256": "886c75ff4f4290d7fcb87163cde44383052b3f57b30443a4ea705b2e306abc86",
+      "frames": 32,
+      "position_half_range": 1,
+      "aim_half_range_deg": 45
+    },
+    "multi_axis_rotation": {
+      "run": "pinhole-7-multi_axis_rotation-filtered",
+      "scene": "data/pinhole/truth/seed7/pinhole/multi_axis_rotation/balanced/scene.npz",
+      "sha256": "d6c5d1c3ae493ccc91b24d3c8a951c2e0e6b1e850f89d64d245586484727c48e",
+      "frames": 32,
+      "position_half_range": 1,
+      "aim_half_range_deg": 45
+    },
+    "translation_only": {
+      "run": "pinhole-7-translation_only-filtered",
+      "scene": "data/pinhole/truth/seed7/pinhole/translation_only/balanced/scene.npz",
+      "sha256": "17b46631eb2c28b7ee390dd830d80c12220ad893230b2b7a6e7e16faea7fa1a1",
+      "frames": 32,
+      "position_half_range": 1,
+      "aim_half_range_deg": 45
+    },
+    "low_parallax": {
+      "run": "pinhole-7-low_parallax-filtered",
+      "scene": "data/pinhole/truth/seed7/pinhole/low_parallax/balanced/scene.npz",
+      "sha256": "ea9ffab783d73d08f52438d91326da9e69292045f99b1e4799430feea2eb6e11",
+      "frames": 32,
+      "position_half_range": 1,
+      "aim_half_range_deg": 45
+    },
+    "rich": {
+      "run": "pinhole-7-rich-filtered",
+      "scene": "data/pinhole/truth/seed7/pinhole/rich/balanced/scene.npz",
+      "sha256": "65b69db012fcfbbad5c8acd385d18d29acc8e05d5107eaa0f5de75f015761981",
+      "frames": 32,
+      "position_half_range": 1,
+      "aim_half_range_deg": 45
+    },
+    "near_static": {
+      "run": "pinhole-7-near_static-filtered",
+      "scene": "data/pinhole/truth/seed7/pinhole/near_static/balanced/scene.npz",
+      "sha256": "42c7c7ed5e3cf2dd6bd12896986e2ae9a1b57dbfe6623e68156eec0816fcebf8",
+      "frames": 32,
+      "position_half_range": 1,
+      "aim_half_range_deg": 45
+    },
+    "tartanair_v2": {
+      "run": "pinhole-7-tartanair_v2-filtered",
+      "scene": "data/pinhole/truth/seed7/pinhole/tartanair_v2/balanced/scene.npz",
+      "sha256": "7a95120b3f9d164dbb35dee2ff7c814202a9d75685b78292e233d84367d6ce58",
+      "frames": 32,
+      "position_half_range": 10,
+      "aim_half_range_deg": 45
+    }
+  }
+}

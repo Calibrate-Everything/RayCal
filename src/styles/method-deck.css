@@ -1,0 +1,33 @@
+.method-clips,.method-output{min-width:0;width:100%;color:var(--fg);text-align:center}
+.method-deck{--step-x:13px;--step-y:-10px;--limit:clamp(180px,31svh,320px);--progress:0;
+ position:relative;isolation:isolate;box-sizing:content-box;width:min(calc(100% - 42px),calc(var(--limit)*var(--ratio)));max-width:480px;margin:24px auto 0;font:500 .85rem/1.3 var(--sans,system-ui)}
+.method-deck.deck-output{--limit:clamp(228px,34svh,365px)}
+.md-stack{position:relative;aspect-ratio:var(--ratio);width:100%}
+.md-sheet{position:absolute;inset:0;z-index:calc(4 - var(--depth));background:var(--bg2,#ddd);border-radius:var(--corner-media);overflow:hidden;box-shadow:3px 4px 12px #0002;
+ transform:translate(calc(var(--depth)*var(--step-x)),calc(var(--depth)*var(--step-y))) scale(calc(1 - var(--depth)*.03));transition:transform .45s cubic-bezier(.25,.46,.45,.94),opacity .4s,filter .4s}
+.md-sheet[data-front=true]{transform:none}
+.md-sheet[data-front=false]{opacity:.5;filter:blur(1px);pointer-events:none}
+.md-face,.md-face>video,.md-face>img{width:100%;height:100%;display:block;object-fit:contain}
+.md-face>video,.md-face>img{background:#101317}
+.md-sheet.md-out{transform:translate(120px,-60px) rotate(-15deg);opacity:0;transition:transform .25s cubic-bezier(.4,0,.2,1),opacity .2s;pointer-events:none}
+.md-sheet.md-fly{transform:translate(-120px,-60px) rotate(15deg);opacity:0;transition:none;pointer-events:none}
+.md-footer{position:relative;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.2rem .6rem;margin-top:.82rem;padding:0;background:none;border:0;box-shadow:none}
+.md-label{flex:0 0 100%;order:-1;display:grid;gap:.08rem}
+.md-label strong{font-weight:650;font-size:.9rem}.md-label small,.md-note{color:var(--muted);font-size:.73rem}
+.md-nav{display:flex;align-items:center;justify-content:center;gap:0}
+.md-nav button{display:grid;place-items:center;border:0;color:var(--fg);background:transparent;font:500 1.36rem/1 var(--sans,system-ui);cursor:pointer;height:32px;min-width:25px;padding:0;border-radius:var(--corner-control)}
+.md-nav button:hover{background:var(--bg2)}
+.md-nav .md-toggle svg{width:14px;height:14px;fill:currentColor}.md-nav .md-dot{min-width:20px}
+.md-dot i{display:block;width:6px;height:6px;border-radius:var(--corner-pill);background:var(--muted);overflow:hidden;transition:width .24s}
+.md-dot[aria-current=true] i{width:22px;background:color-mix(in srgb,var(--accent) 25%,var(--bg))}
+.md-dot[aria-current=true] i:after{content:'';display:block;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(var(--progress));transition:transform .18s linear}
+.md-note{display:block;margin:.45rem auto 0}
+@media(prefers-reduced-motion:reduce){.md-sheet,.md-dot i,.md-dot[aria-current=true] i:after{transition:none}}
+/* Back sheets keep the proportions of their own sensor instead of inheriting
+   the front camera's canvas and gaining black letterbox bars. */
+.md-sheet[data-front=false]{inset:0 0 auto auto;width:min(100%,calc(100% * var(--sheet-ratio) / var(--ratio)));height:auto;aspect-ratio:var(--sheet-ratio)}
+
+.md-view-controls:empty{display:none}
+.md-view-controls>.sphere-tools{display:flex;align-items:center}
+.md-view-controls>.sphere-tools button{display:grid;place-items:center;width:28px;height:32px;border:0;border-radius:var(--corner-control);background:transparent;color:var(--fg);font:600 16px/1 system-ui;cursor:pointer;opacity:1}
+.md-view-controls>.sphere-tools button:hover{background:var(--bg2)}

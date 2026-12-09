@@ -1,0 +1,156 @@
+{
+  "table3-3edeef69b4ebb5184f59": {
+    "src": "explorer/videos/dist-c019-1.mp4",
+    "case": "table3-3edeef69b4ebb5184f59",
+    "provenance": "RayCal-video-package-v2.zip · clips/dist-c019-1.mp4 · scripts/clips.tsv / render3.py",
+    "sourceSha256": "5c496c0e2fe36f142dbb69759a827696fc8417886b950e68fe21e11bb39d8cb0",
+    "kind": "cropped-input",
+    "sourceRegion": [
+      0.024,
+      0.024,
+      0.976,
+      0.65
+    ],
+    "notes": "Cropped input excerpt, not the entire sensor field. Frames 7–59 of the supplement opening at presentation speed; title, borders and results are excluded.",
+    "frames": 53,
+    "fps": 30
+  },
+  "table3-dc54f86e25e70d56e91b": {
+    "src": "explorer/videos/dist-c023-1.mp4",
+    "case": "table3-dc54f86e25e70d56e91b",
+    "provenance": "RayCal-video-package-v2.zip · clips/dist-c023-1.mp4 · scripts/clips.tsv / render3.py",
+    "sourceSha256": "f6f610317a9dc84cdaf434cf0fc63f2d8dd4c67d55d881aba4af381eef0fa20a",
+    "kind": "cropped-input",
+    "sourceRegion": [
+      0.024,
+      0.024,
+      0.976,
+      0.65
+    ],
+    "notes": "Cropped input excerpt, not the entire sensor field. Frames 7–59 of the supplement opening at presentation speed; title, borders and results are excluded.",
+    "frames": 53,
+    "fps": 30
+  },
+  "table3-139d90183b23ef13484a": {
+    "src": "explorer/videos/dist-c016-0.mp4",
+    "case": "table3-139d90183b23ef13484a",
+    "provenance": "RayCal-video-package-v2.zip · clips/dist-c016-0.mp4 · scripts/clips.tsv / render3.py",
+    "sourceSha256": "92c7590e450b18af049db5ba6ab3f7537cc25b2c80fad797a66917c0df836c71",
+    "kind": "cropped-input",
+    "sourceRegion": [
+      0.024,
+      0.024,
+      0.976,
+      0.65
+    ],
+    "notes": "Cropped input excerpt, not the entire sensor field. Frames 7–59 of the supplement opening at presentation speed; title, borders and results are excluded.",
+    "frames": 53,
+    "fps": 30
+  },
+  "table3-33a500d71eae1e141649": {
+    "src": "explorer/videos/dist-c013-0.mp4",
+    "case": "table3-33a500d71eae1e141649",
+    "provenance": "RayCal-video-package-v2.zip · clips/dist-c013-0.mp4 · scripts/clips.tsv / render3.py",
+    "sourceSha256": "40c4129fc13e7833ea28f336a91d150fd8f099cae7ac602e2827b5cb0677f758",
+    "kind": "cropped-input",
+    "sourceRegion": [
+      0.024,
+      0.024,
+      0.976,
+      0.65
+    ],
+    "notes": "Cropped input excerpt, not the entire sensor field. Frames 7–59 of the supplement opening at presentation speed; title, borders and results are excluded.",
+    "frames": 53,
+    "fps": 30
+  },
+  "table3-8e64ef5e117010a44a3b": {
+    "src": "explorer/videos/dist-c009-0.mp4",
+    "case": "table3-8e64ef5e117010a44a3b",
+    "provenance": "RayCal-video-package-v2.zip · clips/dist-c009-0.mp4 · scripts/clips.tsv / render3.py",
+    "sourceSha256": "7aefbd8df6479b35c9699bfe86a543ea8256b7db9dbc28bd9fc039b4ae1a5ab6",
+    "kind": "cropped-input",
+    "sourceRegion": [
+      0.024,
+      0.024,
+      0.976,
+      0.65
+    ],
+    "notes": "Cropped input excerpt, not the entire sensor field. Frames 7–59 of the supplement opening at presentation speed; title, borders and results are excluded.",
+    "frames": 53,
+    "fps": 30
+  },
+  "table3-a08b19a3d6231c3a24fd": {
+    "src": "explorer/videos/ta-fisheye-0.mp4",
+    "case": "table3-a08b19a3d6231c3a24fd",
+    "provenance": "s4-nominal-paired/production/inputs/Supermarket/fisheye/video.mp4 · verified.json",
+    "sourceSha256": "605892a5bb8a258be4aa2cea3d875d5631dda10ad20dcba6fc78aa92db7d7d72",
+    "notes": "First 120 complete input frames at the native 10 Hz.",
+    "kind": "full-frame",
+    "frames": 120,
+    "fps": 10
+  },
+  "table3-a49184ed47d2898728b7": {
+    "src": "explorer/videos/re-fisheye-0.mp4",
+    "case": "table3-a49184ed47d2898728b7",
+    "provenance": "RayCal-video-package-v2.zip · clips/re-fisheye-0.mp4 · scripts/clips.tsv / render3.py",
+    "sourceSha256": "21afb973457614e92ca56f7123db716b08a5875b8180e500021e8ec9ae049293",
+    "kind": "cropped-input",
+    "sourceRegion": [
+      0.024,
+      0.024,
+      0.976,
+      0.65
+    ],
+    "notes": "Cropped input excerpt, not the entire sensor field. Frames 7–59 of the supplement opening at presentation speed; title, borders and results are excluded.",
+    "frames": 53,
+    "fps": 30
+  },
+  "table3-76c62f401acf16b5f2cf": {
+    "src": "explorer/videos/euroc-0.mp4",
+    "case": "table3-76c62f401acf16b5f2cf",
+    "provenance": "RayCal-video-package-v2.zip · clips/euroc-0.mp4 · scripts/clips.tsv / render3.py",
+    "sourceSha256": "bedf7ff234eab38313dcdf0052bc8fdc1f6935bfc5b27602c2e1667c64af8862",
+    "kind": "cropped-input",
+    "sourceRegion": [
+      0.024,
+      0.024,
+      0.976,
+      0.65
+    ],
+    "notes": "Cropped input excerpt, not the entire sensor field. Frames 7–59 of the supplement opening at presentation speed; title, borders and results are excluded.",
+    "frames": 53,
+    "fps": 30
+  },
+  "table3-4bcaeaffde70ab3a2e30": {
+    "src": "explorer/videos/tumvi-0.mp4",
+    "case": "table3-4bcaeaffde70ab3a2e30",
+    "provenance": "RayCal-video-package-v2.zip · clips/tumvi-0.mp4 · scripts/clips.tsv / render3.py",
+    "sourceSha256": "4da489d103059d733fe12b6bda54a3836f3eda8c64b80623a786562717758ffc",
+    "kind": "cropped-input",
+    "sourceRegion": [
+      0.024,
+      0.024,
+      0.976,
+      0.65
+    ],
+    "notes": "Cropped input excerpt, not the entire sensor field. Frames 7–59 of the supplement opening at presentation speed; title, borders and results are excluded.",
+    "frames": 53,
+    "fps": 30
+  },
+  "table3-f7c1cbb6063ac3ee7fa4": {
+    "src": "explorer/videos/kitti-pin-0.mp4",
+    "case": "table3-f7c1cbb6063ac3ee7fa4",
+    "provenance": "RayCal-video-package-v2.zip · clips/kitti-pin-0.mp4 · scripts/clips.tsv / render3.py",
+    "sourceSha256": "a6219be2baa1b55543fd1d799c99e3599785e0e556ff5909878a208545c4829b",
+    "kind": "cropped-input",
+    "sourceRegion": [
+      0.024,
+      0.024,
+      0.976,
+      0.73
+    ],
+    "notes": "Cropped input excerpt, not the entire sensor field. Frames 7–59 of the supplement opening at presentation speed; title, borders and results are excluded.",
+    "frames": 53,
+    "fps": 30
+  }
+}

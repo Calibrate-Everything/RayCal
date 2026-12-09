@@ -1,0 +1,51 @@
+---
+import BrandText from './BrandText.astro';
+import Theme from './Theme.astro';
+const destinations=[
+ ['video','Overview'],['demos','Calibration Example'],['wild','Web Videos'],['method','Method'],
+ ['results','Quantitative Results'],['explorer','Qualitative Results'],['citation','Cite']
+];
+---
+<nav class="nav section-nav" aria-label="Page sections"><div class="wrap">
+<a class="wordmark" href="#top" aria-label="RayCal, back to top"><BrandText/></a>
+<button type="button" class="menu" aria-expanded="false" aria-controls="section-links"><span>Explore</span> <span aria-hidden="true">⌄</span></button>
+<div id="section-links">{destinations.map(([id,title])=><a href={'#'+id}>{title}</a>)}</div><Theme/>
+</div></nav>
+<script>
+const nav=document.querySelector('.section-nav')!, button=nav.querySelector<HTMLButtonElement>('.menu')!;
+const links=Array.from(nav.querySelectorAll<HTMLAnchorElement>('#section-links a'));
+const sections=links.map(a=>document.getElementById(a.hash.slice(1)));
+function menu(v:boolean){button.setAttribute('aria-expanded',String(v));}
+button.onclick=()=>menu(button.getAttribute('aria-expanded')!=='true');
+nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu(false)));
+document.addEventListener('pointerdown',e=>{if(!nav.contains(e.target as Node))menu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&button.getAttribute('aria-expanded')==='true'){menu(false);button.focus()}});
+let scheduled=false;
+function highlight(){scheduled=false;const center=(innerHeight+nav.getBoundingClientRect().height)/2;
+ sections.forEach((s,i)=>{const r=s?.getBoundingClientRect();if(r&&r.top<=center&&r.bottom>=center)links[i].setAttribute('aria-current','location');else links[i].removeAttribute('aria-current')})}
+function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(highlight)}}
+addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);highlight();
+</script>
+<style>
+.section-nav{background:var(--bg);z-index:25}
+#section-links{display:flex;align-items:center;gap:clamp(.65rem,1.6vw,1.4rem);margin-left:auto}
+#section-links a{white-space:nowrap;font-weight:520;font-size:.85rem;color:var(--muted);padding:.45rem 0}
+#section-links a:hover,#section-links a[aria-current]{color:var(--fg);text-decoration:underline;text-underline-offset:.45em}
+.menu{display:none}
+@media(max-width:920px){.menu{display:block;margin-left:auto;font-size:.85rem;border:0;background:transparent}
+#section-links{display:none;position:absolute;top:100%;inset-inline:0;padding:.7rem 4% 1rem;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:var(--shadow);grid-template-columns:repeat(2,minmax(0,1fr))}
+.menu[aria-expanded=true]+#section-links{display:grid}
+#section-links a{padding:.6rem 0}}
+/* Keep a solid surface unless the browser can actually composite the backdrop. */
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .section-nav{
+    background:color-mix(in srgb,var(--bg) 48%,transparent);
+    -webkit-backdrop-filter:blur(8px) saturate(115%);backdrop-filter:blur(8px) saturate(115%);
+    border-color:color-mix(in srgb,var(--fg) 10%,transparent);
+  }
+  #section-links a{color:var(--fg)}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){
+  .section-nav{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+}
+</style>

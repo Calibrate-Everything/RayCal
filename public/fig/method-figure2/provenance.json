@@ -1,0 +1,358 @@
+{
+  "figure": "fig/pipeline.tex \u2192 assets/architecture-clear-isolated.pdf",
+  "panels": "fig/source/architecture/web/index.html + figure.js",
+  "sourceBuilderSHA256": "0dc63d14bafefd13fd49c858b1e4521a5bf593ca838b6820c84dcb801783bc00",
+  "sourceProvenanceSHA256": "5863c144f52b2d9aac84d70f6b6070a6a81043b187345cd7f58294b31b3d786c",
+  "flow": {
+    "algorithm": "Shi\u2013Tomasi corners + pyramidal Lucas\u2013Kanade on successive decoded input frames",
+    "implementation": "OpenCV 4.14.0",
+    "roundTripMaxPx": 1,
+    "coordinates": "Top-left, integer-centered pixel coordinates at exported clip resolution",
+    "note": "New optical-flow visualization, not the archived RoMa frontend or an optimizer result.",
+    "display": "All live measured IDs; white hollow current-position ring; pale-blue trail through up to 16 consecutive observations (1.5 s), fading with sample age"
+  },
+  "cameras": {
+    "fisheye": {
+      "dataset": "KITTI-360 / 2013_05_28_drive_0000_sync / image_02/data_rgb",
+      "camera": "Official KITTI-360 MEI fisheye image_02",
+      "fps": 10,
+      "sourceIndices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "originalSize": [
+        1400,
+        1400
+      ],
+      "clipSize": [
+        700,
+        700
+      ],
+      "sourceFramePngSHA256": [
+        "5b6ac9bf13d68d490336d2ef2df2eb35b6c3b7a9ec5c9e5f0e7bc5cc4f2d32fa",
+        "2d428367bc9b8c6a9f714e4a8e80c84ff3ea536aa47462c0535c2002e7638b06",
+        "d70803ba97ac04fef5fda0d792085b217ffe408a0f7731b405b22d5645eeb8ff",
+        "18697dce3ed809fe00493262eb56c8890cacc8cf4be192663f732bc73620b7b8",
+        "5131eb06bac265b366ac5ea8ad384089a622f2d7fa9f7a9e053c44464b600157",
+        "79e348c1f3b502df1688fb12221996c62bb828270a3a6614502deef420629398",
+        "51badeb3803fa139a8ac29d744e54fb61113fb2927b3e626bfe9809a10e62355",
+        "4a208314d95dd8f0e49654849ee79c3bd174b1029b5925e14864311191f3bbd8",
+        "83d62ea20a9d82aacf20edefaccd33d775cd5ca31085140237e4345778235f6d",
+        "6481b27ca462d764d9e1642e73c00c9e0c3e875c1c12ded689dc5f53e6f4cd23",
+        "b76e3f6def694ec5004b86f6033e78ce6212351fb286f2b83bfdf74f087c3d01",
+        "37e73bcd312c982e76612dda5a76a174673bcd7f919bf54a7907a5c6304e8a47",
+        "2dd511599802575dc672f8b37b2c04cf452d46dd3e8b2c82c5d0b4140ea2dbaa",
+        "65ae2a5309bbb03de104cb1ed55c0734482acd4147e9cadfb2a2a49b880813c0",
+        "1607eaf49ea6cde3f7266bf1d91212cb7c66f6babe1fa8db5fd5fc162a4fc9c3",
+        "41aa10ae1bee68f585915c8f355216383943da121ad951bbd06a20fc163fc7aa",
+        "f2e297c9982483f677ddf8d55b487f5b0b375c7bbf0342c3f49136725bb796ed",
+        "60ad360b319c99253d4a91fba188940af4ca22911cda6b154097d9efb2ebe45b",
+        "2f94a12713194d7640f6e88548772a862b605457e1eaafec9d638daca2973d05",
+        "d5b603c5bd6bbfafba4b75969208b831e8806246f0e6de8cdc96d6ea3fe60821",
+        "5f710ac930da26d7a705aa52cfa00c00dbc06671b18afae151ecff561ccb067e",
+        "534f3aabca7aa9287450b438eb11cb4202f87a4ff78bfc6f48cad7d85977e513",
+        "41702a0dab66ccba59dfab61d7efc3174589ecebd09c4e6edfa2f9f7f2289a7f",
+        "d9dbcf5fa715c17b9cafc389f64d937f4e20e206a2a37ccf5bc6dab4372cda20",
+        "4079970b8243676082d3a3478ac1dbe089203d11eb1c564a791457c8047ff8f6",
+        "cbca4fa8b88bf369b4ed2ee00becd299d9030e0349bec822dff34208a412deac",
+        "4f04623cbd89910280e530f21c8c74d4eaec39bab5e8dd0f477dd600d4010a84",
+        "c7c8e98f63f8a4ab4f5ecd2bb435ce479b115ee1dbe3fc7a24215d7a84da9bc9",
+        "573f1d10eaaae663777291627a749568800138e229ece574462f58d19d810304",
+        "a830771d763469e08aa07e21906743b86a8cb852414faa02176ad03bb9933e62"
+      ],
+      "sourceVideoSHA256": "6a3775483deedef48335e852306e777d0d26737a28a614d526f32f584d393a6d",
+      "paperMatches": [
+        {
+          "frame": 1,
+          "sourceSHA256": "2d428367bc9b8c6a9f714e4a8e80c84ff3ea536aa47462c0535c2002e7638b06",
+          "paperPlaneSHA256": "7c1ee53c8530b2316471a6f90306050f10cac37e0bc159c843c531a7d996bda8",
+          "exactRGBAAfterPaperProjection": true,
+          "videoMeanAbsoluteDifference": 3.1348
+        },
+        {
+          "frame": 9,
+          "sourceSHA256": "6481b27ca462d764d9e1642e73c00c9e0c3e875c1c12ded689dc5f53e6f4cd23",
+          "paperPlaneSHA256": "0dbcc6368059724ca559395a3321c9d0047cfaf2accec66dc8a8b1dbed1b34af",
+          "exactRGBAAfterPaperProjection": true,
+          "videoMeanAbsoluteDifference": 3.2708
+        },
+        {
+          "frame": 22,
+          "sourceSHA256": "41702a0dab66ccba59dfab61d7efc3174589ecebd09c4e6edfa2f9f7f2289a7f",
+          "paperPlaneSHA256": "71b53748065bc0804cc2c6b7f7e7c0672e14cf2d56a1813659b654ce2214234b",
+          "exactRGBAAfterPaperProjection": true,
+          "videoMeanAbsoluteDifference": 3.2589
+        }
+      ],
+      "tracking": {
+        "tracks": 126,
+        "observations": 2930,
+        "minPerFrame": 90,
+        "maxPerFrame": 100
+      },
+      "exports": {
+        "fisheye-input.mp4": "f89631602e58a5d3b4c23b747c1f9368f2f26d579049d30b5daec6b751a6a2e0",
+        "fisheye-input.webp": "26da69b59da1717ac48639f7d5e4307a8941e862a0510eb1892e167b5a6eab81",
+        "fisheye-observations.npz": "3d7a2aef0a23806184ee63d1a21bce72f111f8349f6e2c1974649eca21b5438a",
+        "fisheye-tracks.mp4": "aeebe1e08f40b7219816435c79e96c1de20c671c8f012803e837ee59f706ce01",
+        "fisheye-tracks.webp": "9e50e9a4bcf4c14889cb1f4399c559ad85b3a10fc4062fcc2f4f9324cab73f97"
+      }
+    },
+    "erp": {
+      "dataset": "TartanAir V2 AbandonedFactory/Data_hard/P000",
+      "camera": "360\u00b0 \u00d7 180\u00b0 virtual ERP, six synchronized faces",
+      "fps": 10,
+      "sourceIndices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "originalSize": [
+        1024,
+        512
+      ],
+      "clipSize": [
+        1024,
+        512
+      ],
+      "sourceFramePngSHA256": [
+        "68ed2b4ef758414737d5ab2104bd7ee031552d759480a6abdda07ead8755de23",
+        "9a8fd84fe396de3a6676da76e8bfb8e3f46748be818221782d9529ee10edfbba",
+        "1749668df5355b555aae70b12b438573f540788bdc0f94001e35fee77ccaa210",
+        "0fc7ff3eb0972ec6088e70fa650248fa0906b065f32fcf3d615198ec86c2a530",
+        "8c0683be517351a065d7c08ab16296a1376b4f77143a813c0af4e0aabea87cb1",
+        "174f7ec3b4333fd3283bd9b96626a218dc78a9833934bc65d2d1482f67ce2bc5",
+        "e01b3fafa13b3897e816c448de62ebf0c030c4ca1e357186434fbec488e99c66",
+        "f4c649cfc91d14ea3ea4bcab29775c6f80b735236ed658febf08030bd9afbbfb",
+        "315651a7483fb9165e02051a57d9ae36ed43a26d562eb75f3dbbc8414f64e700",
+        "f2e18dd85d721be360685f935407f4eb88c8ca405ccc3bb7e8febc9fdacf0d27",
+        "71d63d87f179b06dd008f1b5fb19c475564c7f996fb85bc82a06f9d6d366eadd",
+        "c8b1b3f405b97023b6aed6d225427577de393a201b427ad66d28f9054dcff50b",
+        "ec141dfeba9b82ec248d6bdf68418507a3f69ca7d6b5a55b06a3c0a4faea3655",
+        "9e2e6fc6c3e17bec81f2967f62d9ecef05f2fad35ac6ebcbe4624b5e603355a2",
+        "473d3165cfc088c99381633f140805d4c1af54f757ffeb1ca6d07fdea37fb7f6",
+        "4302dfdc88d96c206785b1432a38df0b82f4e261ac57e33fa974b933399b9dc9",
+        "84312b820886e0ab142b5dd3851fb3324536abd1fb26ab11b760e96a6bcb5184",
+        "ee093df89ed1cf29cb32b9151daf673fc9e4f2a54193682ca7e6813d45612bcb",
+        "4b95acad469b0fb245d178f659393f7ed6e46c3fb6d89f17d0e9dcdceb922785",
+        "2f2ac0aaf4ac104d99d7662f00b5ffbb2d91f9544c9edf323884ca4c3e665606",
+        "f6e36b126d1ac0cd9cdc1d8361671f36cfdd3a8ee50176d2dfee222e14f5a2c6",
+        "448e4668b17b786ad9a763cc750b55c2ab90aa743824a6b22022f33483ae3e5d",
+        "e930327271b7b02f731fa866a032c12b98fc56ca0067dc31be198473caf569e7",
+        "942e62123924b1cee12702d79f242aedbc938bc1afccab7ba9b82c5709a50655",
+        "05f5a3432314c8e8216f74da2adf76c741200c150a12717d40f8ad697ae51de9",
+        "cd665605338bf869f7289c510d7ad9556e4b7acdf10874fb3fbdfe25a9767b76",
+        "f691c1de0d7869e1eb4d8b5d17d3347524e7d5e99a5f182f7bd46d74b7bbea26",
+        "9f1ea5d7918bd6e742aff989f15f14c72b1c1d48f3bd6c243f98d85059878912",
+        "7850c49d6f0a9d8545d2be7781d2d9f89da5254acff60e64560db859d1e98387",
+        "b16770f410d35cc7f0d055b7837d14fc2a573e152396895178c182de5ce0b222"
+      ],
+      "sourceVideoSHA256": "a6ffe910a49c6adba9d89232c7ac6df35cb68c9a2ef299c82e579477f40ac913",
+      "paperMatches": [
+        {
+          "frame": 1,
+          "sourceSHA256": "9a8fd84fe396de3a6676da76e8bfb8e3f46748be818221782d9529ee10edfbba",
+          "paperPlaneSHA256": "ae5fa6ac6ffa400ec2072cdb9e56e4dd276fda278669d0e4715ea50e696ddd4d",
+          "exactRGBAAfterPaperProjection": true,
+          "videoMeanAbsoluteDifference": 2.3145
+        },
+        {
+          "frame": 9,
+          "sourceSHA256": "f2e18dd85d721be360685f935407f4eb88c8ca405ccc3bb7e8febc9fdacf0d27",
+          "paperPlaneSHA256": "bb20ed1e69d7ebba628ad40cbc052c9b47397bfa2462a14d3ebc05bf17dc2e3c",
+          "exactRGBAAfterPaperProjection": true,
+          "videoMeanAbsoluteDifference": 2.3024
+        },
+        {
+          "frame": 22,
+          "sourceSHA256": "e930327271b7b02f731fa866a032c12b98fc56ca0067dc31be198473caf569e7",
+          "paperPlaneSHA256": "9db2c7e6f8e0adcae766a0c3f32d61be2504a7678ab5d18134743f089b2ce2f7",
+          "exactRGBAAfterPaperProjection": true,
+          "videoMeanAbsoluteDifference": 2.1648
+        }
+      ],
+      "tracking": {
+        "tracks": 418,
+        "observations": 2007,
+        "minPerFrame": 18,
+        "maxPerFrame": 100
+      },
+      "exports": {
+        "erp-input.mp4": "2a326a2bdea97adc41fe0b03a4be572c11161a0623937a33af010a51b7153268",
+        "erp-input.webp": "46fedff5ee900ac22c0bd96c39ce156926ee6f264ebe7a0b16762a44ed8eb8ae",
+        "erp-observations.npz": "d4d387b6850dcf6f3ae54eceb15ed72054d04efdf30cfeb768e8af2dc7146395",
+        "erp-tracks.mp4": "26848f5687032dae6ec6cfc8b75170de05ec2ee9d3eb4a8bf4c134d5e92bf8f2",
+        "erp-tracks.webp": "ccbe24c151a4fe604797a0fdd2367679423375634483fdb048a46d14fc767621"
+      }
+    },
+    "c019": {
+      "dataset": "TartanAir V2 AbandonedFactory/Data_hard/P000",
+      "camera": "ShearFisheyeCamera(identifier='c019', label='shear_fisheye_a0p40_bm0p30', a=0.4, b=-0.3, height=320, width=320)",
+      "fps": 10,
+      "sourceIndices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "originalSize": [
+        320,
+        320
+      ],
+      "clipSize": [
+        320,
+        320
+      ],
+      "sourceFramePngSHA256": [
+        "6bc6a5e9ff0bf832a7c078c3775e436e8cc4bcceb2b1c7f26df541679afde630",
+        "ef0a35cf0f6cd003f3355150b4ce5c57ee3550a20a3b90b0fd18ca04dc87cab7",
+        "a5f2d26a34f05a64d705f8a26ad1592b0f09f01198c5ea06d3063a8ff19e260f",
+        "8a589be4f7ff6edf1970ee05a0b0029f33e433b095e44a07e43402008776ab06",
+        "c1a07f2251477b8caedcc22259bcd2cab55235f3047afe1e41a6e0c14a31040c",
+        "5b00e454e4ed510651bd46423c99c7ac2fc4deb7a08344c6c86222a0fc7bb984",
+        "8a0033911e307a5a0b97483e366a8cb725acd43a888d4c2971cf546bedca64a8",
+        "90f28f287429ed54572731a2fd5f6576b6bf0741a076e618dd231ad68b03f46b",
+        "25062e16378ed984b61374cf3f1977a6fb496a9be8b3915865237224a8ee165c",
+        "8732a1f2460d42627d5950c25178b49d49ed51e766a09d0f22eb7d5d358157c7",
+        "fa4f30858891070e1b7e8dd1d196432ac7d1710b76b053ca8f5aff9ab5fb3e9a",
+        "a0d974618a11ee12eaf1a54027886b3048a1f9d555a287adcbe2e74fe9390098",
+        "3d73893c3a868fcb8591841022d7630f41f7feeca6041fa9c4c011c56d52148d",
+        "2502b5520806271bef784233095089d704ebeb7677ed72ec12d776489e2042c6",
+        "76cd3fd3c9fbbf50c3eb73f47f9f7ae285379b82e494a67e67c6ca1e03123899",
+        "e6bc0c829b99d0c39180a33edc9cfad153f0e6d3ec8252c0333c8a7cc9c956c3",
+        "495ede9099f5a4be1398a879d765cd59fe8f09a58bd30712958f5323e432e70b",
+        "016a37eda8a6ff5656f8eb7ba078ae3ed2da80fe4d52211345d905fb63bcc966",
+        "fd42e27160329c2a7da82e87891cf5caa1531f0baa6949fcaeaa6d675de8cdad",
+        "b5893e4b1de3143f5e62343ec2cf2702743fc2b5b73b58d987b26e3b03512fcf",
+        "a8dba092bfeae6971b9f6f01c1ae5817c40acdd87d8b8e6d5f8f8cece3aed1ec",
+        "555c6d0543e773d17dac19121b1b6190952bcae75563e25e41062554b3fed664",
+        "1795a139dd2c47b782223f7fd303c1d7ca93ed1a2fb7b246109dc7e4944961fc",
+        "cd2cb41c713b6c777233e8da022b1e3ba83ba91f3dc7561967592b43b7b30c26",
+        "17624738111b4d109870ab36a6b2ce1a254e7645a3514468753d32f097971b2e",
+        "b4f48622aadaba24a9cdbb5998f5a34f35101a04fc9656b1c2cdf9394c966738",
+        "e0848d3b0c541fd5c0c9791ea4123eb17b4d3ac63a7cdd3c9d0844b0a5af965d",
+        "18aa21b53e7486158b31f9a781ca73cc38204fb848b21fd35623f6ff589f6064",
+        "6464c62f220efe2bb1511fa8f3231c05ad3088c13853c6cd7854a5c9212799b3",
+        "c706df9a1c7338d0db2a8f15e08099d9b07aa5ac7adbe8f0efc1395942b2cdf6"
+      ],
+      "sourceVideoSHA256": "b6d35a838095b048e629de7af498d2af89662ec9c57146740ffc0d962d5b6c09",
+      "paperMatches": [
+        {
+          "frame": 1,
+          "sourceSHA256": "ef0a35cf0f6cd003f3355150b4ce5c57ee3550a20a3b90b0fd18ca04dc87cab7",
+          "paperPlaneSHA256": "5a53d939c33780bf22d09c0d9010ca56ef84e4961f059dfcd2ca22e7c0b16bf6",
+          "exactRGBAAfterPaperProjection": true,
+          "videoMeanAbsoluteDifference": 2.06
+        },
+        {
+          "frame": 9,
+          "sourceSHA256": "8732a1f2460d42627d5950c25178b49d49ed51e766a09d0f22eb7d5d358157c7",
+          "paperPlaneSHA256": "c8ef1b43ee7fe089016744871dbb4ee156fecb86fcfb4c9b55d72c420d359b80",
+          "exactRGBAAfterPaperProjection": true,
+          "videoMeanAbsoluteDifference": 1.6771
+        },
+        {
+          "frame": 22,
+          "sourceSHA256": "1795a139dd2c47b782223f7fd303c1d7ca93ed1a2fb7b246109dc7e4944961fc",
+          "paperPlaneSHA256": "4d5d67e9fb5b6c213dabc5c191258c43fe472fdc4db492982d93dddbe8962d59",
+          "exactRGBAAfterPaperProjection": true,
+          "videoMeanAbsoluteDifference": 1.9216
+        }
+      ],
+      "tracking": {
+        "tracks": 450,
+        "observations": 1784,
+        "minPerFrame": 13,
+        "maxPerFrame": 100
+      },
+      "exports": {
+        "c019-input.mp4": "f4e15047058913b87a56642bcf23c4f9475b6056d43ab16f72244f5b4b5e5825",
+        "c019-input.webp": "782109dea0411b0fc0f6bedb6724b2b7dd84a1dd8276f3330663b16313afab47",
+        "c019-observations.npz": "dddd1e03521bd51467ab30ae954d81bab42c0ec4a4cbd85af17d339534db29b5",
+        "c019-tracks.mp4": "37c178cd9501ca9a5b0b4d910cb15a6002c196e6ce7552ec4649a80b60049f47",
+        "c019-tracks.webp": "28d22ca3c94dc28f378a381e05fefaedfe2b2dc85580ac768e9259834cfb3b74"
+      }
+    }
+  }
+}

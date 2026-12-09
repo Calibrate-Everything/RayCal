@@ -1,0 +1,285 @@
+---
+import BrandText from './BrandText.astro';
+// Interaction adapted from Tom-Notch/USF website@fcf9c7a,
+// src/components/InteractiveFramework.tsx (BSD-3-Clause; public/licenses/USF.txt).
+import MethodMedia from './MethodMedia.astro';
+import MethodRayMap from './MethodRayMap.jsx';
+import {methodOutputs} from '../lib/method-cameras.js';
+import MethodRetracking from './MethodRetracking.astro';
+import MethodOutput from './MethodOutput.jsx';
+import MethodSupport from './MethodSupport.astro';
+import MethodAdmission from './MethodAdmission.astro';
+import MethodObjective from './MethodObjective.astro';
+import RayInfluence from './RayInfluence.astro';
+import InlineOptimization from './InlineOptimization.astro';
+import { readFileSync } from 'node:fs';
+type Panel={id:string;box:number[]};
+const layout=JSON.parse(readFileSync('public/fig/method/layout.json','utf8')) as {panels:Panel[];arrows:{id:string;d:string;matrix:number[]}[]};
+const base=import.meta.env.BASE_URL.replace(/\/$/,'')+'/fig/method/';
+const img=(name:string)=>base+name+(name.includes('.')?'':'.webp');
+const labels=JSON.parse(readFileSync('public/fig/method/paper-labels.json','utf8')) as {text:string;x:number;y:number;size:number;width:number;italic:boolean}[];
+// Explanations distilled from sec/3_method.tex, not crops of the overview.
+const stages=[
+ {id:'input',title:'Input Video',body:'RayCal starts with ordinary video from a single camera. Browse the clips: the same viewing direction can land at very different pixels under different lenses. RayCal estimates that mapping from motion.'},
+ {id:'frontend',title:'Correspondence Frontend',body:'Follow a colored track across frames: its pixels are observations of the same scene point. RayCal uses RoMa v2 tracks and their covariances in sensor coordinates. These clips illustrate the track geometry using optical flow on the input frames.'},
+ {id:'initial',title:'Initial Ray Maps',body:'A narrow starting map can miss a wide lens, and vice versa. RayCal tests ten bounded maps (seven equidistant, three rectilinear) or three cylindrical maps for a wrapping sensor. A 2:1 image can prompt a test of both topologies.'},
+ {id:'admission',title:'Iterative Track Admission',body:'A correct track can fail triangulation when the initial field of view is too narrow. RayCal keeps the track pending and fits it again as the geometry changes. In this two-camera example the poses and pixel coordinates stay fixed: only the viewing rays change.'},
+ {id:'joint',title:'Joint Optimization',body:'What should move when a landmark projects to the wrong pixel? The solver can change the landmark, the camera pose or the shape of the ray map. It fits all three together using Levenberg–Marquardt, eliminating landmarks from each linear step.'},
+ {id:'ray',title:'Ray Map',body:'Choose a ray representation and perturb one pixel’s viewing direction. Compare which other pixels move with it, and how far the change reaches across the sensor.'},
+ {id:'state',title:'Geometry Update',body:'Follow a calibration solve in 3D. Compare the camera trajectory, landmarks and ray map as the solver updates its estimate of the scene and the sensor.'},
+ {id:'retracking',title:'Progressive Retracking',body:'The current ray map turns hard-to-match image regions into local pinhole views. Matching there and bringing the new observations back to the original pixels improves the next solve.'},
+ {id:'output',title:'Output Ray Map',body:'The output ray map assigns a viewing direction to each valid pixel. Orbit the textured ray surface to see which directions the sensor covers; the viewer identifies the geometry used for each clip.'},
+ {id:'support',title:'Ray Map Support',body:'Each admitted observation distributes its weight among nearby spline controls. A pixel can inherit evidence through those controls even when no track hits it directly.'},
+ {id:'mask',title:'Valid Sensor Mask',body:'The mask distinguishes pixels on the valid sensor from the surrounding image. A valid pixel can have little or no track support; that does not put it outside the camera.'},
+];
+// Rectangles in the figure's native coordinate system. Compound stages encompass
+// both the solver block and its observations, not an unrelated replacement image.
+const regions=Object.fromEntries(layout.panels.map(p=>[p.id,p.box]));
+regions.state=[1258,610,497,230];
+regions.frontend=[365,112,590,400];
+regions.output=[1850,30,225,323]; regions.support=[1850,353,225,245]; regions.mask=[1850,598,225,282];
+const box=(id:string)=>regions[id];
+const labelStage=(cx:number,cy:number,text:string)=>['Updated','Geometry'].includes(text)?'state':text==='Optimize'?'joint':stages.find(s=>{const [x,y,w,h]=box(s.id);return cx>=x&&cx<=x+w&&cy>=y&&cy<=y+h})?.id;
+---
+<div class="ray-framework" data-ray-framework>
+  <div class="rf-tools">
+    <div><p class="rf-guide">Select a stage in the diagram to explore.</p></div>
+  </div>
+  <div data-overview>
+    <svg viewBox="0 0 2100 920" class="rf-map" role="group" aria-label="RayCal framework: select a stage for its explanation">
+      <g mask="url(#rf-spotlight)">
+      <image class="rf-art" data-rf-src={img('paper-art.webp')} width="2100" height="920" aria-hidden="true"/>
+      <image class="rf-mask-inset" data-rf-src={img('figure-mask')} x={2258/1.2} y={744/1.2} width={195/1.2} height={195/1.2} aria-hidden="true"/>
+      {stages.map(s=>{const [x,y,width,height]=box(s.id);return <rect class="rf-target" data-stage={s.id} x={x} y={y} width={width} height={height} rx="24" tabindex="0" role="button" aria-expanded="false" aria-controls={'rf-detail-'+s.id} aria-label={'Inspect '+s.title}/>})}
+      {labels.map(t=><text class={t.text==='RayCal'?'raycal-label':undefined} data-label-stage={labelStage(t.x,t.y,t.text)} x={t.x} y={t.y} font-size={t.size} font-style={t.italic?'italic':'normal'} textLength={t.width} lengthAdjust="spacingAndGlyphs">{t.text}</text>)}
+      </g>
+      <defs>
+        <linearGradient id="rf-brand"><stop class="raycal-stop" offset="0"/><stop class="raycal-stop" offset=".34"/><stop class="raycal-stop" offset=".67"/><stop class="raycal-stop" offset="1"/></linearGradient>
+        <filter id="rf-soft-edge" x="-24%" y="-24%" width="148%" height="148%"><feGaussianBlur stdDeviation="8"/></filter>
+        <mask id="rf-spotlight" maskUnits="userSpaceOnUse" x="0" y="0" width="2100" height="920">
+          <rect class="rf-level" width="2100" height="920" fill="white"/>
+          {stages.map(s=>{const [x,y,width,height]=box(s.id);return <rect fill="white" data-hole={s.id} x={x-8} y={y-8} width={width+16} height={height+16} rx="24" filter="url(#rf-soft-edge)"/>})}
+        </mask>
+      </defs>
+      <circle class="rf-pulse" cx="1232" cy="240" r="15" aria-hidden="true"/>
+    </svg>
+  </div>
+  <div class="rf-caption"><div><p><strong><BrandText/> framework.</strong> In the inner loop, Iterative Track Admission (ITA) retests pending tracks as bundle adjustment refines the ray map, camera poses and landmarks. In the outer loop, Progressive Retracking (PR) uses the updated map to find new correspondences.</p></div></div>
+  <div class="rf-accordion">
+  {stages.map(s=><div class="rf-close" id={'rf-detail-'+s.id} data-detail={s.id} hidden>
+    {!['ray','state'].includes(s.id) && <div class="rf-story"><h3>{s.title}</h3><p><BrandText text={s.body}/></p>
+      {s.id==='initial'&&<p class="rf-note-body">Each candidate gets 30 iterations with its own admitted tracks. <BrandText/> ranks the fits by their pixel-noise data term, without candidate-specific priors. If the runner-up scores at most three times the best, both get up to 90 iterations total. The map with the lowest score starts the full optimization.</p>}
+      {s.id==='joint'&&<p class="rf-note-body"><i>θ</i> controls the ray map; <i>z</i> contains the poses and landmarks. The inverse ray map π projects a direction <i>d</i> to a pixel. The covariance factor <i>L</i> sets the scale of the residual, ρ limits outlier influence, and ℛ regularizes the fit.</p>}
+      {s.id==='initial'&&<div class="mrm" data-method-seed-controls></div>}
+      {s.id==='admission'&&<p class="rf-result">On non-radial shear, retesting reduced mean angular error from <strong>0.55° to 0.24°</strong> on shared successful sequences. The failure rate fell from 22% to 15%.</p>}
+    </div>}
+    <div class="rf-evidence">
+      {(s.id==='input'||s.id==='frontend') && <MethodMedia stage={s.id}/>}
+      {s.id==='retracking' && <MethodRetracking/>}
+      {s.id==='initial' && <MethodRayMap mode="initial" client:idle/>}
+      {s.id==='output' && <MethodOutput cameras={methodOutputs} client:visible/>}
+      {s.id==='admission' && <MethodAdmission/>}
+      {s.id==='joint' && <MethodObjective/>}
+      {s.id==='ray' && <RayInfluence/>}
+      {s.id==='state' && <InlineOptimization/>}
+      {s.id==='support' && <MethodSupport/>}
+      {s.id==='mask' && <figure class="rf-mask"><img src={img('figure-mask')} width="195" height="195" class="rf-binary" alt="A circular valid sensor area inscribed in a square image." loading="lazy"/><figcaption><span class="mask-light">Black: outside the sensor · White: valid sensor area</span><span class="mask-dark">White: outside the sensor · Black: valid sensor area</span></figcaption></figure>}
+    </div>
+  </div>)}
+  </div>
+  <span class="rf-sr" aria-live="polite" data-announce></span>
+</div>
+<script>
+  import {neighbor} from '../lib/framework-neighbor.js';
+  document.querySelectorAll<HTMLElement>('[data-ray-framework]').forEach(root=>{
+
+    const overview=root.querySelector<HTMLElement>('[data-overview]')!;
+    const diagram=root.querySelector<SVGSVGElement>('.rf-map')!;
+    const targets=Array.from(diagram.querySelectorAll<SVGRectElement>('[data-stage]'));
+    const load=new IntersectionObserver(entries=>{if(!entries.some(e=>e.isIntersecting))return;
+      diagram.querySelectorAll<SVGImageElement>('[data-rf-src]').forEach(el=>el.setAttribute('href',el.dataset.rfSrc!));load.disconnect();
+    },{rootMargin:'180px'});load.observe(overview);
+    const mobile=matchMedia('(max-width: 767px)');
+    let active='', hovered='';
+    const key='raycal-framework-hint-v2';
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    const seen=(k:string)=>{try{return sessionStorage.getItem(k)==='1'}catch{return false}};
+    const mark=(k:string)=>{try{sessionStorage.setItem(k,'1')}catch{}};
+    if(seen(key))root.dataset.explored='';
+    function spotlight(){
+      const primary=active||hovered;
+      root.style.setProperty('--level',primary?(active?'.25':'.5'):'1');
+      diagram.querySelectorAll<SVGRectElement>('[data-hole]').forEach(el=>{
+        el.style.fillOpacity=el.dataset.hole===primary?'1':el.dataset.hole===hovered?'.72':'0';
+      });
+    }
+    function zoom(){
+      const target=targets.find(el=>el.dataset.stage===active);
+      if(!mobile.matches||!target||peeking){diagram.style.transform='none';overview.style.paddingBlock='0%';return;}
+      const b=target.getBBox(), W=2100,H=920;
+      // USF mobileZoom: center and scale the original drawing, adding block
+      // space for tall regions. Desktop always shows the complete drawing.
+      const scale=Math.max(1,Math.min(.9*W/b.width,3,(innerHeight*.24)*W/overview.clientWidth/(b.height+36)));
+      const cx=(b.x+b.width/2)/W,cy=(b.y+b.height/2)/H;
+      const dx=50-100*cx,dy=50-100*cy;
+      const clamp=(v:number,max:number)=>Math.max(-max,Math.min(max,v));
+      const maxShift=50*(1-1/scale);
+      diagram.style.transform='scale('+scale+') translate('+clamp(dx,maxShift)+'%, '+clamp(dy,maxShift)+'%)';
+      overview.style.paddingBlock=Math.max(0,(scale*(b.height+36)-H)/2/W*100)+'%';
+    }
+    const deck=root.querySelector<HTMLElement>('.rf-accordion')!;
+    const panels=Array.from(deck.querySelectorAll<HTMLElement>('[data-detail]'));
+    const motion=new Map<HTMLElement,Animation>();
+    let slide:Animation|null=null, peeking=false, peekTimer=0;
+    function fit(){
+      const next=panels.find(el=>el.dataset.detail===active);
+      const to=next?Math.min(next.offsetHeight,peeking?108:Infinity):0;
+      const from=deck.getBoundingClientRect().height;
+      slide?.cancel(); slide=null;
+      deck.style.height=to+'px';
+      if(!reduced.matches&&Math.abs(from-to)>.5){
+        const anim=deck.animate([{height:from+'px'},{height:to+'px'}],{duration:460,easing:'cubic-bezier(.25,.8,.25,1)'});
+        slide=anim;anim.onfinish=()=>{if(slide===anim){slide=null;root.removeAttribute('data-moving')}};
+      }else root.removeAttribute('data-moving');
+    }
+    const size=new ResizeObserver(entries=>{
+      if(entries.some(e=>(e.target as HTMLElement).dataset.detail===active&&
+        !peeking&&Math.abs((e.target as HTMLElement).offsetHeight-parseFloat(deck.style.height||'0'))>1))fit();
+    });
+    panels.forEach(el=>size.observe(el));
+    function show(id:string,automatic=false){
+      clearTimeout(peekTimer);
+      peeking=automatic&&!!id;
+      root.toggleAttribute('data-peek',peeking);
+      if(!automatic){root.dataset.explored='';mark(key)}
+      active=id; root.querySelector('.rf-caption')!.setAttribute('aria-hidden',String(!!id&&!peeking)); root.toggleAttribute('data-active',!!id);root.dataset.moving='';
+      panels.forEach(el=>{
+        const incoming=el.dataset.detail===id;
+        if(el.hidden&&!incoming)return;
+        const from=el.hidden?0:Number(getComputedStyle(el).opacity);
+        motion.get(el)?.cancel();motion.delete(el);
+        el.hidden=false;el.inert=!incoming||peeking;el.setAttribute('aria-hidden',String(el.inert));
+        el.style.opacity=incoming?'1':'0';
+        if(reduced.matches){el.hidden=!incoming;return;}
+        const fade=el.animate([{opacity:from},{opacity:incoming?1:0}],{
+          duration:incoming?320:240,easing:'ease-in-out'
+        });motion.set(el,fade);
+        fade.onfinish=()=>{if(motion.get(el)===fade){el.hidden=!incoming;motion.delete(el)}};
+      });
+      fit();
+      targets.forEach(el=>el.setAttribute('aria-expanded',String(el.dataset.stage===id&&!peeking)));
+      zoom();spotlight();
+      if(!automatic)root.querySelector('[data-announce]')!.textContent=targets.find(t=>t.dataset.stage===id)?.getAttribute('aria-label')?.replace(/^Inspect /,'')??'Full framework';
+    }
+    // Same one-time affordance as USF: tease a real panel as the overview ends.
+    // A pointer or keyboard selection always supersedes the demo.
+    const peek=new IntersectionObserver(([e])=>{
+      if(!e.isIntersecting)return;
+      peek.disconnect();
+      if(seen(key)||seen(key+'-peek')||reduced.matches)return;
+      mark(key+'-peek');
+      peekTimer=window.setTimeout(()=>{
+        if(active||seen(key)||document.hidden||e.target.getBoundingClientRect().bottom<0)return;
+        show('ray',true); peekTimer=window.setTimeout(()=>show('',true),920);
+      },500);
+    },{rootMargin:'0px 0px -48px',threshold:.7});
+    peek.observe(root.querySelector('.rf-caption')!);
+    mobile.addEventListener('change',zoom);
+    function step(dx:number,dy:number){
+      const next=neighbor(targets.map(el=>({id:el.dataset.stage!,box:el.getBBox()})),active,dx,dy);
+      if(next)show(next);
+    }
+    let suppressClick=false;
+    root.addEventListener('pointerdown',()=>root.dataset.modality='pointer');
+    document.addEventListener('keydown',()=>root.dataset.modality='keyboard',{capture:true});
+    targets.forEach(el=>{
+      const id=el.dataset.stage!;
+      el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hovered=id;spotlight();}});
+      el.addEventListener('pointerleave',()=>{hovered='';spotlight();});
+      el.addEventListener('focus',()=>{hovered=id;spotlight();});
+      el.addEventListener('blur',()=>{hovered='';spotlight();});
+      el.addEventListener('click',()=>{if(!suppressClick)show(active===id&&!peeking?'':id);});
+      el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(active===id&&!peeking?'':id);}});
+    });
+    diagram.querySelectorAll<SVGTextElement>('[data-label-stage]').forEach(el=>{
+      const id=el.dataset.labelStage!;
+      el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hovered=id;spotlight();}});
+      el.addEventListener('pointerleave',()=>{hovered='';spotlight();});
+      el.addEventListener('click',()=>{if(!suppressClick&&!window.getSelection()?.toString())show(active===id&&!peeking?'':id);});
+    });
+    function close(){const trigger=targets.find(el=>el.dataset.stage===active);show('');trigger?.focus({preventScroll:true});hovered='';spotlight();}
+    root.addEventListener('keydown',e=>{if(e.key==='Escape'&&active)close();});
+    let start:Touch|null=null;
+    overview.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null;},{passive:true});
+    overview.addEventListener('touchcancel',()=>{start=null},{passive:true});
+    overview.addEventListener('touchend',e=>{
+      if(!active||!start||!mobile.matches)return;
+      const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;
+      start=null;if(Math.hypot(dx,dy)<36)return;
+      suppressClick=true;setTimeout(()=>suppressClick=false,400);step(-dx,-dy);
+    },{passive:true});
+  });
+</script>
+<style>
+@font-face{font-family:RayMethodNoto;src:url("./method-assets/noto-sans-latin.woff2") format("woff2");font-style:normal;font-weight:100 900;font-display:swap}
+.ray-framework{--curve:cubic-bezier(.25,.46,.45,.94);color:var(--fg);min-width:0;isolation:isolate}
+.ray-framework [hidden]{display:none!important}
+.rf-tools{text-align:center;margin:.6rem auto}
+.rf-guide,.rf-caption p{font-size:.9rem;color:var(--muted);margin:0}
+.ray-framework :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[data-overview]{position:relative;overflow:hidden;touch-action:pan-y pinch-zoom;transition:padding .5s var(--curve)}
+.rf-map{display:block;width:100%;height:auto;transform-origin:center;transition:transform .5s var(--curve)}
+.rf-map text{font-family:RayMethodNoto,var(--sans,sans-serif);text-anchor:middle;font-weight:650;fill:#172a3c;letter-spacing:0;user-select:text;-webkit-user-select:text;cursor:text}.rf-note{font-size:24px}
+.rf-level{opacity:var(--level,1);transition:opacity .35s ease}[data-hole]{fill-opacity:0;transition:fill-opacity .35s}.rf-target{fill:transparent;stroke:none;cursor:pointer;-webkit-tap-highlight-color:transparent}.rf-target:focus-visible{stroke:var(--accent);stroke-width:4;outline:none}
+.rf-pulse{fill:var(--accent);pointer-events:none;transform-box:fill-box;transform-origin:center;animation:rf-pulse 3s ease-out infinite}[data-explored] .rf-pulse{display:none}
+@keyframes rf-pulse{0%{transform:scale(.7);opacity:.5}50%,100%{transform:scale(3);opacity:0}}
+.rf-caption{text-align:center;margin:.6rem auto}.rf-caption p{line-height:1.55}
+.rf-story{max-width:none;margin:0}.rf-eyebrow{font-size:.72rem;letter-spacing:.08em;font-weight:700;text-transform:uppercase;color:var(--accent)}.rf-story h3{font:inherit;font-size:clamp(1.3rem,2.1vw,1.75rem);line-height:1.2;font-weight:680;margin:.4rem 0}.rf-story p{font-size:1rem;line-height:1.65;margin:0}
+.rf-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+@media(prefers-reduced-motion:reduce){.ray-framework *{transition:none!important;animation:none!important}.rf-pulse{opacity:.45}}
+.ray-framework[data-modality=pointer] .rf-target:focus{stroke:none;outline:none}
+.rf-map{margin-inline:auto}
+/* Keep the section boundary fixed and let its heading settle upward in place.
+   Scroll anchoring a focused SVG target would otherwise drag the document
+   during the transition (particularly after native #method navigation). */
+:global(body:has(#method:target)),:global(body:has(.ray-framework:is([data-moving],[data-active]))){overflow-anchor:none}
+:global(main>#method){min-block-size:0;align-content:start;padding-block-start:clamp(1.8rem,4vw,3.5rem);transition:padding-block-start .46s var(--curve,ease)}
+:global(main>#method:has(.ray-framework[data-active]:not([data-peek]))){padding-block-start:clamp(.8rem,1.4vw,1.2rem)}
+/* The whole overview already receives the theme filter, including its inset. */
+.rf-mask-inset{pointer-events:none}
+.rf-mask img.rf-binary{filter:var(--visual-tone) var(--visual-depth)}
+.mask-dark{display:none}
+:global(:root[data-theme=dark]) .mask-dark{display:inline}
+:global(:root[data-theme=dark]) .mask-light{display:none}
+@media(prefers-color-scheme:dark){
+  :global(:root:not([data-theme=light])) .mask-dark{display:inline}
+  :global(:root:not([data-theme=light])) .mask-light{display:none}
+}
+.rf-tools{display:grid;grid-template-rows:1fr;transition:grid-template-rows .46s,opacity .4s,margin .46s}
+.rf-tools>div{min-height:0;overflow:hidden}
+[data-explored] .rf-tools{grid-template-rows:0fr;opacity:0;margin:0}
+.rf-accordion{position:relative;height:0;overflow:clip}
+[data-peek] .rf-accordion{mask-image:linear-gradient(#000 60%,transparent)}
+.rf-accordion .rf-close{position:absolute;inset:0 0 auto;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:start;gap:clamp(1.25rem,3vw,2.6rem);padding:1.2rem .35rem .8rem;margin:0 auto;max-width:60rem}
+.rf-close:is([data-detail=admission],[data-detail=joint]){grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);max-width:55rem}
+.rf-close:is([data-detail=initial],[data-detail=output],[data-detail=mask]){max-width:50rem;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
+.rf-accordion .rf-close:is([data-detail=support],[data-detail=retracking],[data-detail=ray],[data-detail=state]){display:block;max-width:64rem}
+.rf-close:is([data-detail=support],[data-detail=retracking]) .rf-story{max-width:78ch;margin:0 auto 1rem;text-align:center}
+/* The interactive labs supply their own two-column workspace and stage heading. */
+.rf-close:is([data-detail=state],[data-detail=ray]):has(.rf-evidence :global(h3))>.rf-story{display:none}
+.rf-story h3{margin:0 0 .45rem}
+.rf-story p{font-size:clamp(.94rem,1.45vw,1.05rem);line-height:1.55}
+.rf-story .rf-result{margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--line);font-size:.92rem;color:var(--muted)}.rf-result strong{color:var(--fg)}
+.rf-evidence{min-width:0}
+.rf-mask{text-align:center}.rf-mask img{width:min(100%,195px);height:auto;display:block;margin:0 auto}.rf-mask figcaption{font-size:.86rem;color:var(--muted);margin:.5rem 0}
+.rf-caption{max-width:85ch;display:grid;grid-template-rows:1fr;transition:grid-template-rows .42s ease,opacity .32s ease,margin .42s ease}
+.rf-caption>div{min-height:0;overflow:hidden}
+[data-active]:not([data-peek]) .rf-caption{grid-template-rows:0fr;opacity:0;margin-block:0}
+.rf-story .rf-note-body{margin-top:.7rem}
+@media(max-width:767px){[data-active]:not([data-peek]) [data-overview]{touch-action:pinch-zoom}}
+.rf-story [data-method-seed-controls]{margin-top:.9rem}
+
+@media(max-width:767px){.rf-accordion .rf-close{grid-template-columns:minmax(0,1fr);gap:.8rem;padding-block-start:1rem}.rf-story h3{font-size:1.3rem}.rf-guide{font-size:.83rem}}
+@media(prefers-reduced-motion:reduce){:global(main>#method){transition:none}}
+</style>

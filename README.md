@@ -1,18 +1,18 @@
 # RayCal project page
 
-Static page with no build step: `index.html`, `assets/css/style.css`, `assets/js/explorer.js`.
-Open `index.html` through any static server, e.g. `python3 -m http.server` in this folder.
+[ray-cal.github.io](https://ray-cal.github.io/) redirects to the canonical [GitHub Pages site](https://calibrate-everything.github.io/RayCal/). This is the Astro source of the project page, including the self-hosted interactive visualizations.
 
-## Contents
-- `assets/figures/`: figures rendered from the submitted paper (re-encoded JPEG, no metadata).
-- `assets/results/`: results explorer data, one JPEG sprite per sequence group (`<group>.jpg`, and
-  `<group>-dir.jpg` for the error-direction style) and `meta.json` with every row's offset and scores.
+## Develop and publish
 
-## Updating the results
-`tools/build_results.py OUT_DIR [WORKERS]` renders `assets/results/` from the benchmark data and the reported runs.
-It reads the local data root from the environment variable `RAYCAL_ROOT`.
+Use Node 24, run `npm ci`, then `npm run dev`. For a production preview use `npm run build && npm run preview` and open the printed localhost address with the `/RayCal/` path. The generated files under `public/` are build inputs. The original `assets/` directory is not copied into the published site.
 
-## Deployment
-GitHub Pages from this repository: Settings -> Pages -> Deploy from a branch -> `main`, `/ (root)`.
-The page keeps `noindex` until the arXiv version is public; remove that line in `index.html` at release.
-Links marked "coming soon" (arXiv, code) are placeholders to fill in at release.
+Pushes to the **`website` branch of `Calibrate-Everything/RayCal`** automatically check and build the site. GitHub Actions uploads the generated `dist/` and deploys it to GitHub Pages only after the required checks pass. Never commit `dist/` or serve the repository root as the Astro site. The public site needs neither a local server nor a live Python process.
+
+## Build media / verify
+
+- Original posters, videos and result sprites: `python3 tools/media.py`; validate with `python3 tools/media_check.py`. See [media contracts](tools/media.md).
+- Scientific figures are [generated from paper sources](tools/scientific-figures.md), not paper-page exports. After regeneration run `python3 tools/figure-sizes.py`. Diagrams use theme colors or USF-style CSS invert/hue rotation on line art. Ray-direction hues, numerical heatmaps and photographs preserve their meaning across themes.
+- Results Explorer: the existing `tools/build_results.py` uses RAYCAL_ROOT to update the underlying results. After updating those, rebuild responsive media.
+- Source maps and recordings used by the sphere viewer have checksums and pixel conventions in public/sphere/provenance.json and public/sphere/replay/manifest.json. Replay and video projection are separate experiments. This site never sends user videos or runs optimization.
+- `node tools/check-page.mjs` tests theme persistence, cold-load media, cards and explorer. Set SITE_URL and optionally SHOTS for screenshots. `node tools/check_scientific_figures.mjs URL` checks rendered science figures.
+- USF reference: [website branch](https://github.com/Tom-Notch/USF/tree/website), commit fcf9c7a. See public/licenses/USF.txt.

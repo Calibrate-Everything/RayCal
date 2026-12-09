@@ -1,0 +1,31 @@
+---
+const root = import.meta.env.BASE_URL.replace(/\/?$/, '/') + 'sphere/replay/';
+---
+<details class="replay" data-ray-replay data-root={root}>
+  <summary>Watch a recorded optimization</summary>
+  <div class="body">
+    <p>Follow one viewing ray per sensor pixel as the optimizer updates a camera map. These are saved states from two controlled, synthetic 32-pose experiments, not the video examples above.</p>
+    <label>Recording <select data-case disabled><option value="pinhole">Pinhole · 120 states</option><option value="fisheye">Fisheye · 62 states</option></select></label>
+    <video controls playsinline muted preload="none" aria-label="Optimization replay, one saved state per frame"></video>
+    <div class="steps" hidden>
+      <button type="button" data-prev aria-label="Previous saved state">← Previous</button>
+      <output data-position></output>
+      <button type="button" data-next aria-label="Next saved state">Next →</button>
+    </div>
+    <p data-measure></p>
+    <p class="note">One frame represents one recorded event; playback runs at four events per second, not solver wall time. Ground truth is shown in the final camera’s coordinate frame. Mean angular error is scored after a global rotation for each state.</p>
+    <p class="note">Download: <a href={root+'pinhole.mp4'}>pinhole MP4</a> · <a href={root+'fisheye.mp4'}>fisheye MP4</a> · <a href={root+'manifest.json'}>state hashes and measurements</a></p>
+  </div>
+</details>
+<script>import '../lib/ray-sphere-replay.js';</script>
+<style>
+.replay{margin-top:1.25rem;border:1px solid var(--line,currentColor);border-radius:var(--corner-panel);padding:.8rem 1rem}
+summary{font-weight:650;cursor:pointer}
+.body{max-width:76rem;margin:auto}
+p{margin:.85rem 0}
+select,button{font:inherit;color:inherit;background:var(--bg,Canvas);border:1px solid var(--line,currentColor);border-radius:var(--corner-control);padding:.45rem .7rem}
+button:not(:disabled){cursor:pointer} button:disabled{opacity:.5}
+video{display:block;width:100%;aspect-ratio:16/9;margin:.8rem 0;background:#17191d;border-radius:var(--corner-media)}
+.steps:not([hidden]){display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+output,[data-measure]{font-variant-numeric:tabular-nums} .note{font-size:.9rem}
+</style>

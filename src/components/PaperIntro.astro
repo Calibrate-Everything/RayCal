@@ -1,0 +1,27 @@
+---
+import BrandText from './BrandText.astro';
+const {base} = Astro.props;
+const authorGroups = [[
+  ['Mukai Yu','1,*','https://tomnotch.com/'],
+  ['Xiang (Shawn) Fei','1,*,†','https://edgarfx.github.io/'],
+  ['Anton Wietzke','2','https://www.linkedin.com/in/anton-wietzke-82ab98185'],
+], [
+  ['Wenshan Wang','1','http://www.wangwenshan.com/'],
+  ['László A. Jeni','1','https://www.laszlojeni.com/'],
+  ['Sebastian Scherer','1','https://theairlab.org/team/sebastian/'],
+]];
+const orgs=[
+  ['cmu-seal.webp','Carnegie Mellon University','https://www.cmu.edu/'],
+  ['ri.svg','Robotics Institute','https://www.ri.cmu.edu/'],
+  ['airlab.svg','AirLab','https://theairlab.org/'],
+  ['cube.png','Computational Behavior (CUBE) Lab','https://www.ri.cmu.edu/robotics-groups/computational-behavior-cube-lab/'],
+  ['starlife.png','Starlife Technologies, Inc.','https://starlife.ai/'],
+];
+---
+<header class="paper-intro" id="paper"><div class="wrap cover">
+<div class="cover-copy"><h1><BrandText title/></h1><h2>Calibrating Generic Ray Models for Any Camera from Video in the Wild</h2></div>
+<div class="paper-credits"><div class="authors" aria-label="Authors">{authorGroups.map(group=><p class="author-row">{group.map(([name,mark,url])=><span><a href={url}>{name}</a><sup>{mark}</sup></span>)}</p>)}</div>
+<p class="affils"><sup>1</sup> <a href={orgs[1][2]}>Robotics Institute</a>, <a href={orgs[0][2]}>Carnegie Mellon University</a> · <sup>2</sup> <a href={orgs[4][2]}>Starlife Technologies, Inc.</a><br/>* Equal contribution · † Project lead and corresponding author</p>
+<div class="org-marks">{orgs.map(([file,name,url])=><a href={url} title={name}><img src={base+'organizations/'+file} alt={name}/></a>)}</div>
+<div class="actions"><span>Paper <small>Coming soon</small></span><span>Code <small>Coming soon</small></span><a href="#citation">BibTeX</a></div>
+</div></div></header>

@@ -1,0 +1,39 @@
+RayCal research project - media credits
+
+The RayCal manuscript figures, calibration results and demonstration layouts are
+presented by the project authors. Source recordings, environments and marks
+belong to their respective creators. The notices for software and fonts do
+not license the images or videos.
+
+Dataset imagery is adapted for this non-commercial research demonstration:
+frames may be resized, reprojected, compressed, or overlaid with tracks and
+estimated calibration results. Consult the original sources for reuse:
+
+TartanAir / TartanAir V2 - Wenshan Wang and the AirLab dataset team
+  https://theairlab.org/tartanair-dataset/
+  https://tartanair.org/
+  https://creativecommons.org/licenses/by/4.0/
+
+KITTI-360 - Yiyi Liao, Jun Xie and Andreas Geiger
+  https://www.cvlibs.net/datasets/kitti-360/
+  KITTI-360 imagery and its visual adaptations: CC BY-NC-SA 3.0.
+  https://creativecommons.org/licenses/by-nc-sa/3.0/
+
+EuRoC MAV - Michael Burri and the EuRoC dataset team, ETH Zurich
+  https://projects.asl.ethz.ch/datasets/doku.php?id=kmavvisualinertialdatasets
+
+TUM VI - David Schubert and the TUM VI benchmark team
+  https://cvg.cit.tum.de/data/datasets/visual-inertial-dataset
+
+Replica - Julian Straub and the Replica dataset team, Facebook Reality Labs
+  https://github.com/facebookresearch/Replica-Dataset
+  https://github.com/facebookresearch/Replica-Dataset/blob/main/LICENSE
+  Replica visualizations are for non-commercial research and education.
+
+Web video examples: NASA and Pexels. The clips shown here have been adapted
+for calibration visualization; they are not offered under a software license.
+  https://www.nasa.gov/nasa-brand-center/images-and-media/
+  https://www.pexels.com/license/
+
+Affiliation marks identify participating institutions; see ../organizations/SOURCES.txt.
+Software and font notices: ../licenses/README.txt
