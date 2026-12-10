@@ -34,6 +34,7 @@ try {
     ['src/lib/publication.js','src/lib/publication.js'],
     ['tools/fixtures/paper-intro/project.js','src/lib/project.js'],
     ['src/styles/site.css','src/styles/site.css'],
+    ['src/styles/image-theme.css','src/styles/image-theme.css'],
     ['src/styles/hero.css','src/styles/hero.css'],
     ['tools/fixtures/paper-intro/index.astro','src/pages/index.astro'],
     ['astro.config.mjs','astro.config.mjs'],
