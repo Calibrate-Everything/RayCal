@@ -64,10 +64,10 @@ const schemaText = JSON.stringify(graph).replace(/</g,'\\u003c');
 </OrderedSections>
 </main>
 <footer class="site-footer"><div class="wrap footer-inner">
-  <p>© 2026 the authors · Web video sources: NASA and Pexels.</p>
+  <p><span>© 2026 the authors</span><span class="footer-divider"> · </span><span>Web video sources: NASA and Pexels.</span></p>
   <nav aria-label="Project resources">
-    <a href={base+'credits/media.txt'}>Media credits</a><a href={base+'licenses/README.txt'}>Software notices</a>
-    <a href={base+'results.json'}>Results data</a><a href={base+'llms.txt'}>Research guide</a><a href={base+'citation.bib'}>BibTeX</a>
+    <span class="footer-group"><a href={base+'credits/media.txt'}>Media credits</a><a href={base+'licenses/README.txt'}>Software notices</a></span>
+    <span class="footer-group"><a href={base+'results.json'}>Results data</a><a href={base+'llms.txt'}>Research guide</a><a href={base+'citation.bib'}>BibTeX</a></span>
   </nav>
 </div></footer>
 <BackToTop/>
