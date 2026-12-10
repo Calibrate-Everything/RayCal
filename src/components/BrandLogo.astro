@@ -19,6 +19,12 @@ const suffix = placement === 'opening' ? '-on-film.svg' : '.svg';
   .brand-logo-framework img {filter:none}
   .brand-logo-nav {--logo-width:clamp(3.4rem,4.1vw,3.95rem)}
   .brand-logo-opening {--logo-width:clamp(6rem,min(15vw,22svh),11rem);margin-inline:auto}
+  @media (max-width:760px), (max-width:1024px) and (pointer:coarse) {
+    .brand-logo-opening {--logo-width:clamp(7rem,min(41vw,32svh),13rem)}
+  }
+  @media (min-width:900px) and (hover:hover) and (pointer:fine) {
+    .brand-logo-opening {--logo-width:clamp(11rem,min(20vw,34svh),19rem)}
+  }
   .brand-logo-opening img {color-scheme:dark;filter:drop-shadow(0 1px 3px #071311)}
   .brand-logo-title {--logo-width:clamp(7rem,17.5vw,15.5rem);flex:none}
   @container paper (max-width:760px){.brand-logo-title {--logo-width:clamp(6rem,26vw,8.5rem);margin-inline:auto}}

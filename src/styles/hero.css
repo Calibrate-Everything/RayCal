@@ -124,3 +124,9 @@
   .opening-deck {font-size:clamp(.84rem,4.4vw,1.5rem)}
   .opening:not([data-scrub]) .opening-claims {grid-template-columns:1fr}
 }
+
+/* Enlarge desktop lettering without zooming the camera image or the mobile layout. */
+@media (min-width:900px) and (hover:hover) and (pointer:fine) {
+  .opening[data-scrub] .opening-claims {font-size:clamp(3.25rem,min(5.6vw,11svh),6rem)}
+  .opening:not([data-scrub]) .opening-claims {font-size:clamp(1.625rem,3.15vw,3rem)}
+}
