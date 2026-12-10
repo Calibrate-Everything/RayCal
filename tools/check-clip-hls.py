@@ -9,7 +9,7 @@ import sys
 
 from_build = runpy.run_path(str(Path(__file__).with_name("build-clip-hls.py")))
 clip_ids = from_build["clip_ids"]()
-ladder = lambda clip: [width for width, _, _ in from_build["LADDERS"].get(clip, from_build["LADDER"])]
+ladder = lambda clip: [width for width, _, _ in from_build["LADDERS"].get(clip, from_build["HIGH"])]
 rates = from_build["measured_rates"]
 codec = from_build["h264_codec"]
 

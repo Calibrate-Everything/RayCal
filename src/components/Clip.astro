@@ -7,7 +7,7 @@ const posters=entry('jpg').variants, sources=entry('mp4').variants;
 const src=base+posters[0].src, srcset=posters.map(v=>base+v.src+' '+v.width+'w').join(', ');
 const dimensions={width:entry('jpg').width,height:entry('jpg').height};
 ---
-<div class="clip" data-quality={quality?"top":undefined} data-hls={base + `/media/hls/${id}/master.m3u8`} data-sources={JSON.stringify(sources.map(v=>({w:v.width,url:base+v.src})))}>
+<div class="clip" data-quality="top" data-hls={base + `/media/hls/${id}/master.m3u8`} data-sources={JSON.stringify(sources.map(v=>({w:v.width,url:base+v.src})))}>
 <button class="clip-play" type="button" aria-label={'Play '+title}>
 <img loading={deferPoster?undefined:'lazy'} decoding="async" {...dimensions} src={deferPoster?undefined:src} srcset={deferPoster?undefined:srcset} data-src={deferPoster?src:undefined} data-srcset={deferPoster?srcset:undefined} sizes={sizes} alt={title}/>
 {deferPoster&&<noscript><style is:inline>.clip img[data-src]{display:none}</style><img loading="lazy" {...dimensions} src={src} srcset={srcset} sizes={sizes} alt={title}/></noscript>}<span aria-hidden="true">▶</span></button>

@@ -45,8 +45,9 @@ export function installClips() {
     if (menu) menu.hidden = true;
   }
 
-  // The overview (data-quality="top") starts at its highest tier and, under hls.js, offers a
-  // manual choice next to automatic switching. Native HLS and the MP4 fallback keep the menu hidden.
+  // Every film (data-quality="top") starts at its highest tier. The overview also has a quality menu
+  // that, under hls.js, offers a manual choice next to automatic switching. Native HLS and the MP4
+  // fallback keep the menu hidden.
   function qualityMenu(el: HTMLElement) {
     const next = el.nextElementSibling;
     return next instanceof HTMLElement && next.matches('.clip-quality') ? next : null;
@@ -127,7 +128,7 @@ export function installClips() {
       if (!HlsClient.isSupported()) { fallback(el, session); return }
       const top = el.dataset.quality === 'top';
       const hls = new HlsClient({
-        // The overview starts at its highest tier rather than one matched to the player's size.
+        // Films start at their highest tier rather than one matched to the player's size.
         capLevelToPlayerSize: !saveData() && !top,
         ...(top && !saveData() ? {abrEwmaDefaultEstimate: 8_000_000} : {}),
         backBufferLength: 20,
