@@ -7,7 +7,7 @@ export const paper = {
   year:2026,
   authors:[
     ['Mukai','Yu','https://tomnotch.com/',ri,'1,*'],
-    ['Xiang','Fei','https://edgarfx.github.io/',ri,'1,*,†','Xiang (Shawn) Fei'],
+    ['Xiang','Fei','https://edgarfx.github.io/',ri,'1,*,†'],
     ['Anton','Wietzke','https://www.linkedin.com/in/anton-wietzke-82ab98185',starlife,'2'],
     ['Wenshan','Wang','http://www.wangwenshan.com/',ri,'1'],
     ['László A.','Jeni','https://www.laszlojeni.com/',ri,'1'],
