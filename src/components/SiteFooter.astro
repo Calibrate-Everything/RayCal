@@ -1,0 +1,25 @@
+---
+interface Props {
+  id?: string; copyright: string; compactCopyright?: string;
+  source?: {label:string; compact?:string; href:string};
+  links?: {label:string; href:string}[];
+}
+const {id='site-footer', copyright, compactCopyright=copyright, source, links=[]}=Astro.props;
+---
+<footer class="site-footer" {id}><div class="wrap footer-inner">
+  <p><span class="footer-long">{copyright}</span><span class="footer-short">{compactCopyright}</span>{source && <> · <a href={source.href}><span class="footer-long">{source.label}</span><span class="footer-short">{source.compact ?? source.label}</span></a></>}</p>
+  {links.length>0 && <nav aria-label="Project resources">{links.map(({label,href})=><a {href}>{label}</a>)}</nav>}
+</div></footer>
+<style>
+.site-footer {padding-block:12px calc(10px + env(safe-area-inset-bottom))}
+.footer-inner {container:footer / inline-size;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-inline-end:max(0px,calc(72px + env(safe-area-inset-right) - (100vw - 100%)/2))}
+.site-footer p {margin:0;white-space:nowrap}
+.site-footer p a {color:inherit;text-decoration:none}
+.site-footer p a:is(:hover,:focus-visible){text-decoration:underline}
+.footer-short {display:none}
+.site-footer nav {display:inline-flex;align-items:center;gap:clamp(.55rem,1.2vw,1rem);white-space:nowrap}
+.site-footer nav {margin-inline-start:auto}
+.site-footer nav a {display:inline-flex;align-items:center;min-height:36px}
+@container footer (max-width:56rem){.site-footer nav{display:none}}
+@container footer (max-width:26rem){.footer-short{display:inline}.footer-long{display:none}}
+</style>

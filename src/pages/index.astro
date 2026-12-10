@@ -8,6 +8,7 @@ import SectionNav from '../components/SectionNav.astro';
 import SiteShellHead from '../components/SiteShellHead.astro';
 import Theme from '../components/Theme.astro';
 import ReadingProgress from '../components/ReadingProgress.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 import BackToTop from '../components/BackToTop.astro';
 import SectionArrival from '../components/SectionArrival.astro';
 import {arrivals, theme} from '../project/shell';
@@ -63,13 +64,10 @@ const schemaText = JSON.stringify(graph).replace(/</g,'\\u003c');
 <section slot="citation" id="citation" class="block"><div class="wrap"><h2>Cite <BrandText/></h2><button id="copy">Copy BibTeX</button><pre><code id="bib" data-export={bib}><BrandText text={bibDisplay}/></code></pre></div></section>
 </OrderedSections>
 </main>
-<footer class="site-footer" id="site-footer"><div class="wrap footer-inner">
-  <p>© 2026<span class="footer-long"> the authors</span> · <a href={base+'credits/media.txt'}><span class="footer-long">Web video sources: NASA and Pexels</span><span class="footer-short">Video: NASA &amp; Pexels</span></a></p>
-  <nav aria-label="Project resources">
-    <span class="footer-group"><a href={base+'credits/media.txt'}>Media credits</a><a href={base+'licenses/README.txt'}>Software notices</a></span>
-    <span class="footer-group"><a href={base+'results.json'}>Results data</a><a href={base+'llms.txt'}>Research guide</a><a href={base+'citation.bib'}>BibTeX</a></span>
-  </nav>
-</div></footer>
+<SiteFooter copyright="© 2026 the authors" compactCopyright="© 2026"
+  source={{label:'Web video sources: NASA and Pexels',compact:'Video: NASA & Pexels',href:base+'credits/media.txt'}}
+  links={[['Media credits','credits/media.txt'],['Software notices','licenses/README.txt'],['Results data','results.json'],['Research guide','llms.txt'],['BibTeX','citation.bib']].map(([label,path])=>({label,href:base+path}))}/>
+
 <BackToTop stopAt="site-footer"/>
 <SectionArrival selectors={arrivals}/>
 <ImageLightbox/>
