@@ -51,7 +51,7 @@ try{
   const logos=page.locator('.brand-logo img');
   assert.equal(await logos.count(),4);
   const waitVariant = suffix => page.waitForFunction(s=>[...document.querySelectorAll('.brand-logo img')]
-    .every(im=>im.complete&&im.naturalWidth>0&&im.currentSrc.endsWith(s)),suffix);
+    .every(im=>im.complete&&im.naturalWidth>0&&im.currentSrc.endsWith(im.closest(".brand-logo-opening") ? s.replace(".svg","-on-film.svg") : s)),suffix);
   await waitVariant('/raycal-pen.svg');
   for(const [system,theme,expected] of [['light','device','light'],['dark','device','dark'],['dark','light','light'],['light','dark','dark']]){
     await page.emulateMedia({colorScheme:system});

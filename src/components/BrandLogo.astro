@@ -2,10 +2,11 @@
 interface Props { placement: 'nav' | 'opening' | 'title' | 'framework' }
 const {placement} = Astro.props;
 const asset = import.meta.env.BASE_URL.replace(/\/?$/, '/') + 'brand/raycal-pen';
+const suffix = placement === 'opening' ? '-on-film.svg' : '.svg';
 ---
 <picture class={'brand-logo brand-logo-' + placement}>
-  <source media="(prefers-reduced-motion: reduce)" srcset={asset + '.svg'}/>
-  <img src={asset + '-flow.svg'} width="413" height="322" alt={placement === 'nav' ? '' : 'RayCal'}/>
+  <source media="(prefers-reduced-motion: reduce)" srcset={asset + suffix}/>
+  <img src={asset + '-flow' + suffix} width="413" height="322" alt={placement === 'nav' ? '' : 'RayCal'}/>
 </picture>
 <style>
   .brand-logo {display:block;width:var(--logo-width);max-width:100%}
