@@ -7,7 +7,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-8e64ef5e117010a44a3b-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-c633bcb5866a79bcdc90": {
   "src": "explorer/videos/table3-c633bcb5866a79bcdc90.mp4",
@@ -18,7 +24,13 @@
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
   "fps": 25,
-  "webm": "explorer/videos/table3-c633bcb5866a79bcdc90.webm"
+  "webm": "explorer/videos/table3-c633bcb5866a79bcdc90.webm",
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-c633bcb5866a79bcdc90-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-9ff4628644e60e62d48f": {
   "src": "explorer/videos/table3-9ff4628644e60e62d48f.mp4",
@@ -28,7 +40,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-9ff4628644e60e62d48f-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-06bd6f904f8cbaeb686b": {
   "src": "explorer/videos/table3-06bd6f904f8cbaeb686b.mp4",
@@ -38,7 +56,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-06bd6f904f8cbaeb686b-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-1a167305d24caff638e5": {
   "src": "explorer/videos/table3-1a167305d24caff638e5.mp4",
@@ -48,7 +72,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped, scaled from 1024x512 to 768x384.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-1a167305d24caff638e5-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-df0f49b870fc7708986c": {
   "src": "explorer/videos/table3-df0f49b870fc7708986c.mp4",
@@ -58,7 +88,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-df0f49b870fc7708986c-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-76c62f401acf16b5f2cf": {
   "src": "explorer/videos/table3-76c62f401acf16b5f2cf.mp4",
@@ -68,7 +104,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 8th of the 1200 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-76c62f401acf16b5f2cf-rt.mp4",
+   "frames": 1200,
+   "fps": 20.0,
+   "seconds": 60.0
+  }
  },
  "table3-b56d9a2a762a4773cdda": {
   "src": "explorer/videos/table3-b56d9a2a762a4773cdda.mp4",
@@ -78,7 +120,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 8th of the 1200 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-b56d9a2a762a4773cdda-rt.mp4",
+   "frames": 1200,
+   "fps": 20.0,
+   "seconds": 60.0
+  }
  },
  "table3-4bcaeaffde70ab3a2e30": {
   "src": "explorer/videos/table3-4bcaeaffde70ab3a2e30.mp4",
@@ -88,7 +136,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 8th of the 1200 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-4bcaeaffde70ab3a2e30-rt.mp4",
+   "frames": 1200,
+   "fps": 20.0,
+   "seconds": 60.0
+  }
  },
  "table3-717f5e3ffdccd55adfe7": {
   "src": "explorer/videos/table3-717f5e3ffdccd55adfe7.mp4",
@@ -98,7 +152,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 8th of the 1200 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-717f5e3ffdccd55adfe7-rt.mp4",
+   "frames": 1200,
+   "fps": 20.0,
+   "seconds": 60.0
+  }
  },
  "table3-f7c1cbb6063ac3ee7fa4": {
   "src": "explorer/videos/table3-f7c1cbb6063ac3ee7fa4.mp4",
@@ -108,7 +168,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped, scaled from 1392x512 to 768x282.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-f7c1cbb6063ac3ee7fa4-rt.mp4",
+   "frames": 600,
+   "fps": 9.6,
+   "seconds": 62.5
+  }
  },
  "table3-46c7352af124dce2c8e5": {
   "src": "explorer/videos/table3-46c7352af124dce2c8e5.mp4",
@@ -118,7 +184,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped, scaled from 1392x512 to 768x282.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-46c7352af124dce2c8e5-rt.mp4",
+   "frames": 600,
+   "fps": 9.57,
+   "seconds": 62.7
+  }
  },
  "table3-a21b32d279c499d5b520": {
   "src": "explorer/videos/table3-a21b32d279c499d5b520.mp4",
@@ -128,7 +200,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-a21b32d279c499d5b520-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-1052c456addd44592ec4": {
   "src": "explorer/videos/table3-1052c456addd44592ec4.mp4",
@@ -138,7 +216,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 583 input frames, 146 frames at 25 fps, uncropped.",
   "frames": 146,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-1052c456addd44592ec4-rt.mp4",
+   "frames": 583,
+   "fps": 10.0,
+   "seconds": 58.3
+  }
  },
  "table3-51da835a3448176660c2": {
   "src": "explorer/videos/table3-51da835a3448176660c2.mp4",
@@ -148,7 +232,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-51da835a3448176660c2-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-652d3b601335354336a8": {
   "src": "explorer/videos/table3-652d3b601335354336a8.mp4",
@@ -158,7 +248,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-652d3b601335354336a8-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-a08b19a3d6231c3a24fd": {
   "src": "explorer/videos/table3-a08b19a3d6231c3a24fd.mp4",
@@ -168,7 +264,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-a08b19a3d6231c3a24fd-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-12322ce93dde090318ca": {
   "src": "explorer/videos/table3-12322ce93dde090318ca.mp4",
@@ -178,7 +280,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-12322ce93dde090318ca-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-a49184ed47d2898728b7": {
   "src": "explorer/videos/table3-a49184ed47d2898728b7.mp4",
@@ -188,7 +296,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-a49184ed47d2898728b7-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-7603ce88cf2c6b009a0d": {
   "src": "explorer/videos/table3-7603ce88cf2c6b009a0d.mp4",
@@ -198,7 +312,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-7603ce88cf2c6b009a0d-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-0a9f5ff9364d8b328dac": {
   "src": "explorer/videos/table3-0a9f5ff9364d8b328dac.mp4",
@@ -208,7 +328,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped, scaled from 1024x512 to 768x384.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-0a9f5ff9364d8b328dac-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-97c5078a3da840c8e4df": {
   "src": "explorer/videos/table3-97c5078a3da840c8e4df.mp4",
@@ -218,7 +344,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped, scaled from 1024x512 to 768x384.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-97c5078a3da840c8e4df-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-1f089887993ccf836656": {
   "src": "explorer/videos/table3-1f089887993ccf836656.mp4",
@@ -228,7 +360,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped, scaled from 1024x512 to 768x384.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-1f089887993ccf836656-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-8bc80f95cf3743dfef80": {
   "src": "explorer/videos/table3-8bc80f95cf3743dfef80.mp4",
@@ -238,7 +376,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped, scaled from 1024x512 to 768x384.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-8bc80f95cf3743dfef80-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-52a20818761415bf4af9": {
   "src": "explorer/videos/table3-52a20818761415bf4af9.mp4",
@@ -248,7 +392,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-52a20818761415bf4af9-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-24808ce54017d1b30853": {
   "src": "explorer/videos/table3-24808ce54017d1b30853.mp4",
@@ -258,7 +408,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-24808ce54017d1b30853-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-169b7cadfa5f2f1cb460": {
   "src": "explorer/videos/table3-169b7cadfa5f2f1cb460.mp4",
@@ -269,7 +425,13 @@
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
   "fps": 25,
-  "webm": "explorer/videos/table3-169b7cadfa5f2f1cb460.webm"
+  "webm": "explorer/videos/table3-169b7cadfa5f2f1cb460.webm",
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-169b7cadfa5f2f1cb460-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-23fa9fd863b85ab4973f": {
   "src": "explorer/videos/table3-23fa9fd863b85ab4973f.mp4",
@@ -279,7 +441,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-23fa9fd863b85ab4973f-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-0571c86f3c35b2070243": {
   "src": "explorer/videos/table3-0571c86f3c35b2070243.mp4",
@@ -289,7 +457,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-0571c86f3c35b2070243-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-e063f2cfdbc805844c9d": {
   "src": "explorer/videos/table3-e063f2cfdbc805844c9d.mp4",
@@ -299,7 +473,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-e063f2cfdbc805844c9d-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-d12f5059c6a49d0bfdc4": {
   "src": "explorer/videos/table3-d12f5059c6a49d0bfdc4.mp4",
@@ -309,7 +489,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-d12f5059c6a49d0bfdc4-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-774f0512cbace935a43f": {
   "src": "explorer/videos/table3-774f0512cbace935a43f.mp4",
@@ -319,7 +505,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-774f0512cbace935a43f-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-c7b27f8da72c2b376730": {
   "src": "explorer/videos/table3-c7b27f8da72c2b376730.mp4",
@@ -329,7 +521,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-c7b27f8da72c2b376730-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-a91bcad4ec63baf16376": {
   "src": "explorer/videos/table3-a91bcad4ec63baf16376.mp4",
@@ -339,7 +537,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-a91bcad4ec63baf16376-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-1fdf7d3e079e39eee0e5": {
   "src": "explorer/videos/table3-1fdf7d3e079e39eee0e5.mp4",
@@ -349,7 +553,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-1fdf7d3e079e39eee0e5-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-20dc82988c6a4af89396": {
   "src": "explorer/videos/table3-20dc82988c6a4af89396.mp4",
@@ -359,7 +569,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-20dc82988c6a4af89396-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-3e8193e5fb3eb67246b6": {
   "src": "explorer/videos/table3-3e8193e5fb3eb67246b6.mp4",
@@ -369,7 +585,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-3e8193e5fb3eb67246b6-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-d969ff9e0cc169db92b1": {
   "src": "explorer/videos/table3-d969ff9e0cc169db92b1.mp4",
@@ -379,7 +601,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-d969ff9e0cc169db92b1-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-1f461512a7e6b40cc1cd": {
   "src": "explorer/videos/table3-1f461512a7e6b40cc1cd.mp4",
@@ -389,7 +617,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-1f461512a7e6b40cc1cd-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-6d5ed34a2f01c7da533a": {
   "src": "explorer/videos/table3-6d5ed34a2f01c7da533a.mp4",
@@ -399,7 +633,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-6d5ed34a2f01c7da533a-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-588e9aedc2a7775fb082": {
   "src": "explorer/videos/table3-588e9aedc2a7775fb082.mp4",
@@ -409,7 +649,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-588e9aedc2a7775fb082-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-33a500d71eae1e141649": {
   "src": "explorer/videos/table3-33a500d71eae1e141649.mp4",
@@ -419,7 +665,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-33a500d71eae1e141649-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-8d138b2258765e7f14f8": {
   "src": "explorer/videos/table3-8d138b2258765e7f14f8.mp4",
@@ -429,7 +681,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-8d138b2258765e7f14f8-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-7539f3b5a5b0b7ab4b78": {
   "src": "explorer/videos/table3-7539f3b5a5b0b7ab4b78.mp4",
@@ -439,7 +697,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-7539f3b5a5b0b7ab4b78-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-fee2c645a49e75bbcb67": {
   "src": "explorer/videos/table3-fee2c645a49e75bbcb67.mp4",
@@ -449,7 +713,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-fee2c645a49e75bbcb67-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-ca6e54cc0797f3b6b297": {
   "src": "explorer/videos/table3-ca6e54cc0797f3b6b297.mp4",
@@ -459,7 +729,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-ca6e54cc0797f3b6b297-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-54a691d9d3eafbd0a9f4": {
   "src": "explorer/videos/table3-54a691d9d3eafbd0a9f4.mp4",
@@ -469,7 +745,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-54a691d9d3eafbd0a9f4-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-139d90183b23ef13484a": {
   "src": "explorer/videos/table3-139d90183b23ef13484a.mp4",
@@ -479,7 +761,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-139d90183b23ef13484a-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-57a064a370e3825aaf3d": {
   "src": "explorer/videos/table3-57a064a370e3825aaf3d.mp4",
@@ -489,7 +777,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-57a064a370e3825aaf3d-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-3bbbd8410d164a8e0058": {
   "src": "explorer/videos/table3-3bbbd8410d164a8e0058.mp4",
@@ -499,7 +793,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-3bbbd8410d164a8e0058-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-3edeef69b4ebb5184f59": {
   "src": "explorer/videos/table3-3edeef69b4ebb5184f59.mp4",
@@ -509,7 +809,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 583 input frames, 146 frames at 25 fps, uncropped.",
   "frames": 146,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-3edeef69b4ebb5184f59-rt.mp4",
+   "frames": 583,
+   "fps": 10.0,
+   "seconds": 58.3
+  }
  },
  "table3-273859dc5adc08337d6a": {
   "src": "explorer/videos/table3-273859dc5adc08337d6a.mp4",
@@ -519,7 +825,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped, scaled from 1024x512 to 768x384.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-273859dc5adc08337d6a-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-f8439df255fa83bfc1f6": {
   "src": "explorer/videos/table3-f8439df255fa83bfc1f6.mp4",
@@ -529,7 +841,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped, scaled from 1024x512 to 768x384.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-f8439df255fa83bfc1f6-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-f07925355790b733b145": {
   "src": "explorer/videos/table3-f07925355790b733b145.mp4",
@@ -539,7 +857,13 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-f07925355790b733b145-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  },
  "table3-dc54f86e25e70d56e91b": {
   "src": "explorer/videos/table3-dc54f86e25e70d56e91b.mp4",
@@ -549,6 +873,12 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "realtime": {
+   "src": "https://huggingface.co/datasets/Ray-Cal/RayCal-media/resolve/main/videos/table3-dc54f86e25e70d56e91b-rt.mp4",
+   "frames": 600,
+   "fps": 10.0,
+   "seconds": 60.0
+  }
  }
 }

@@ -59,8 +59,12 @@ export async function setupExplorer(root) {
   for(const f of featured)if(!matched.has(f.case))matched.set(f.case,f);
 
   function readArchive(){
-    return archivePromise??=Promise.all([json('media/results/meta.json'),json('explorer/measurements.json'),root.dataset.domains==='yes'?json('explorer/domains/index.json'):{},root.dataset.archiveMedia==='yes'?json('explorer/archive-media.json'):{}]).then(([gs,masks,manifest,media])=>{
+    return archivePromise??=Promise.all([json('media/results/meta.json'),json('explorer/measurements.json'),root.dataset.domains==='yes'?json('explorer/domains/index.json'):{},root.dataset.archiveMedia==='yes'?json('explorer/archive-media.json'):{},json('explorer/videos/archive.json').catch(()=>null)]).then(([gs,masks,manifest,media,films])=>{
       extras=media;
+      // Full-benchmark input clips live with the real-time clips on a separate media host; the
+      // local frame stack stays the poster and the fallback if that host is unreachable.
+      if(films)for(const [c,[fps,n,quick]] of Object.entries(films.cases))videos[c]??={case:c,kind:'full-frame',remote:true,
+        src:films.base+c+'.mp4',realtime:{src:films.base+c+'-rt.mp4',fps,frames:n,seconds:Math.round(10*n/fps)/10},frames:quick,fps:films.fps};
       domains=manifest.groups??{};
       return archive=gs.flatMap(g=>g.rows.map((r,i)=>{
         const m=masks[r.case]??[],f=matched.get(r.case);
@@ -91,6 +95,26 @@ export async function setupExplorer(root) {
     since=null;cancelAnimationFrame(frame);
   }
   let playBlocked=false, heldPointer=null;
+  // Input clips play the quick look by default; "Real time" swaps in every frame at the sequence's own rate.
+  // A real-time clip that fails to load (e.g. the media host is unreachable) turns the option off for the visit.
+  const speed=field('speed');
+  // Media-host order for remote clips: huggingface.co is unreachable from mainland China, where the
+  // hf-mirror.com mirror of the same public repository serves instead (elsewhere it redirects back).
+  const mirrorFirst=/^Asia\/(Shanghai|Chongqing|Chungking|Harbin|Urumqi|Kashgar)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone||'');
+  const sources=p=>{
+    if(!/^https?:/.test(p))return [base+p];
+    const mirror=p.replace(/^https:\/\/huggingface\.co\//,'https://hf-mirror.com/');
+    return mirror===p?[p]:mirrorFirst?[mirror,p]:[p,mirror];
+  };
+  let realtime=false, realtimeBroken=false;
+  function showSpeed(clip){
+    const rt=clip?.realtime, on=!!rt&&!realtimeBroken;
+    speed.hidden=!on;if(!on)return;
+    speed.setAttribute('aria-pressed',String(realtime));
+    const quick=clip.frames/clip.fps, factor=Math.max(1,Math.round(rt.seconds/quick));
+    speed.textContent=realtime?'Real time · '+(+rt.fps.toFixed(1))+' Hz':'Quick look · '+factor+'×';
+    speed.title=realtime?'Playing every frame at the recorded rate ('+rt.seconds+' s). Switch to the quick look.':'Playing '+factor+'× faster than recorded. Switch to real time ('+rt.seconds+' s, every frame).';
+  }
   function paintClock(){
     if(film&&!playBlocked){progress(film.duration>0 && Number.isFinite(film.duration)?film.currentTime/film.duration:0);}
     else progress((elapsed+(since===null?0:performance.now()-since))/8000);
@@ -148,7 +172,7 @@ export async function setupExplorer(root) {
     empty.hidden=!!r;empty.textContent='No matching sequences. Try another set or search term.';
     field('panels').hidden=!r;
     field('name').textContent=r?.title??'';field('seq').textContent=r?.sequence??'';
-    playBlocked=false;ready=false;freezeClock();elapsed=0;progress(0);film=null;release();stopped=false;schedule();
+    playBlocked=false;ready=false;freezeClock();elapsed=0;progress(0);film=null;release();stopped=false;schedule();speed.hidden=true;
     if(!r){root.querySelectorAll('.ex-visual,.ex-layer').forEach(v=>v.replaceChildren());return;}
     const epoch=generation, pending=[];
     function visualReady(node){
@@ -190,8 +214,27 @@ export async function setupExplorer(root) {
         else{link.removeAttribute('href');link.removeAttribute('aria-label');}
       } else if(k==='stack'&&clip?.case===r.case){
         const video=make('video');film=video;
-        let useWebm=!!clip.webm && !!video.canPlayType('video/webm; codecs="vp9"');
-        video.src=base+(useWebm?clip.webm:clip.src);video.controls=false;video.playsInline=true;video.muted=video.defaultMuted=true;video.loop=true;video.preload='auto';video.setAttribute('aria-label','Input clip for '+r.sequence);
+        let useRt=realtime&&!!clip.realtime&&!realtimeBroken;
+        let useWebm=!useRt&&!!clip.webm && !!video.canPlayType('video/webm; codecs="vp9"');
+        if(visual instanceof HTMLImageElement)video.poster=visual.src;
+        // Remote clips try each media host in turn (see sources); a host that has not delivered a
+        // frame after 8 s counts as failed. resumeAt keeps the position across a speed switch.
+        let hosts=[], slow=0, resumeAt=null;
+        const attempt=()=>{
+          clearTimeout(slow);const src=hosts.shift();video.src=src;
+          if(resumeAt!==null)video.addEventListener('loadedmetadata',()=>{if(film===video&&video.duration>0)video.currentTime=resumeAt*video.duration;},{once:true});
+          if(/^https?:/.test(src)&&!src.startsWith(location.origin))slow=setTimeout(()=>{if(film===video&&video.readyState<2)video.dispatchEvent(new Event('error'));},8000);
+        };
+        const load=path=>{hosts=sources(path);attempt();};
+        load(useRt?clip.realtime.src:useWebm?clip.webm:clip.src);showSpeed(clip);
+        video.addEventListener('loadeddata',()=>clearTimeout(slow));
+        speed.onclick=()=>{
+          if(film!==video||!clip.realtime||realtimeBroken)return;
+          resumeAt=video.duration>0?video.currentTime/video.duration:0;
+          realtime=!realtime;useRt=realtime;useWebm=false;showSpeed(clip);
+          load(useRt?clip.realtime.src:clip.src);if(ready)syncFilm();
+        };
+        video.controls=false;video.playsInline=true;video.muted=video.defaultMuted=true;video.loop=true;video.preload='auto';video.setAttribute('aria-label','Input clip for '+r.sequence);
         video.addEventListener('ended',()=>{if(film===video)schedule();});
         video.addEventListener('pause',()=>{if(film===video&&!video.ended&&inView&&!document.hidden&&!sleeping&&!viewingImage)stopped=true;});
         video.addEventListener('play',()=>{if(film===video){stopped=false;if(playBlocked){playBlocked=false;elapsed=0;schedule();}}});
@@ -200,7 +243,10 @@ export async function setupExplorer(root) {
         video.addEventListener('loadeddata',finish,{once:true});
         video.addEventListener('error',()=>{
           if(film!==video)return;
-          if(useWebm){useWebm=false;video.src=base+clip.src;video.load();if(ready)syncFilm();return;}
+          if(hosts.length){attempt();if(ready)syncFilm();return;}
+          if(useRt){useRt=false;realtime=false;realtimeBroken=true;showSpeed(clip);load(clip.src);if(ready)syncFilm();return;}
+          if(useWebm){useWebm=false;load(clip.src);if(ready)syncFilm();return;}
+          clearTimeout(slow);speed.hidden=true;
           const wasReady=ready;
           ready=false;film=null;schedule();v.replaceChildren(visual);
           waitVisual(visual,v).then(()=>{finish();if(wasReady&&epoch===generation){ready=true;schedule();}});
