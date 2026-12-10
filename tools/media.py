@@ -5,6 +5,7 @@ import concurrent.futures as futures
 import json
 import os
 import shutil
+import shutil
 import subprocess as sp
 from collections import Counter
 from pathlib import Path
@@ -13,16 +14,24 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "public/media"
 
 
+FFMPEG = shutil.which("ffmpeg") or "ffmpeg"
+FFPROBE = shutil.which("ffprobe") or "ffprobe"
+
+
 def run(*args):
     return sp.check_output([str(x) for x in args], text=True).strip()
 
 
 def size(path):
     if path.suffix == ".mp4":
-        dims = run("ffprobe", "-v", "error", "-select_streams", "v:0",
+        dims = run(FFPROBE, "-v", "error", "-select_streams", "v:0",
                    "-show_entries", "stream=width,height", "-of", "csv=p=0:s=x", path)
-    else:
+    elif shutil.which("magick"):
         dims = run("magick", "identify", "-ping", "-format", "%wx%h", path)
+    else:  # hosts without ImageMagick
+        from PIL import Image
+        with Image.open(path) as im:
+            return im.size
     return tuple(map(int, dims.split("x")))
 
 
@@ -40,12 +49,20 @@ def build(source, stem, force):
             try:
                 if movie:
                     # H.264 + AAC works natively on iOS, Android and desktop. Never upscale.
-                    run("ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y",
+                    run(FFMPEG, "-nostdin", "-hide_banner", "-loglevel", "error", "-y",
                         "-threads", "3", "-i", source, "-map", "0:v:0", "-map", "0:a?",
                         "-vf", f"scale={w}:-2:flags=lanczos", "-filter_threads", "2",
                         "-c:v", "libx264", "-threads", "4", "-preset", "fast", "-crf", "26",
                         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k",
                         "-map_metadata", "-1", "-movflags", "+faststart", tmp)
+                elif not shutil.which("magick"):  # Pillow fallback: same sizes and qualities
+                    from PIL import Image
+                    with Image.open(source) as im:
+                        im = im.convert("RGB")
+                        if im.width > w:
+                            im = im.resize((w, round(im.height * w / im.width)), Image.Resampling.LANCZOS)
+                        im.save(tmp, "WEBP", method=4,
+                                quality=88 if group in ("figures", "results") else 77)
                 else:
                     run("magick", "-limit", "thread", "1", source, "-resize", f"{w}x>",
                         "-strip", "-define", "webp:method=4", "-quality",

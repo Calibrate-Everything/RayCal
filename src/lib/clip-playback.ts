@@ -41,6 +41,26 @@ export function installClips() {
     delete v.dataset.preview;
     v.hidden = true;
     button(el).hidden = false;
+    const menu = qualityMenu(el);
+    if (menu) menu.hidden = true;
+  }
+
+  // The overview (data-quality="top") starts at its highest tier and, under hls.js, offers a
+  // manual choice next to automatic switching. Native HLS and the MP4 fallback keep the menu hidden.
+  function qualityMenu(el: HTMLElement) {
+    const next = el.nextElementSibling;
+    return next instanceof HTMLElement && next.matches('.clip-quality') ? next : null;
+  }
+
+  function offerQualities(el: HTMLElement, hls: Hls, levels: {height: number}[]) {
+    const menu = qualityMenu(el);
+    const select = menu?.querySelector('select');
+    if (!menu || !select) return;
+    const order = levels.map((level, i) => ({i, height: level.height})).sort((a, b) => b.height - a.height);
+    select.replaceChildren(new Option('Auto', 'auto'), ...order.map(({i, height}) => new Option(height + 'p', String(i))));
+    select.value = 'auto';
+    select.onchange = () => { hls.currentLevel = select.value === 'auto' ? -1 : Number(select.value) };
+    menu.hidden = false;
   }
 
   function play(el: HTMLElement, session: Playback) {
@@ -66,7 +86,8 @@ export function installClips() {
     session.engine = undefined;
     const variants = JSON.parse(el.dataset.sources!) as {w: number; url: string}[];
     const slow = /^(slow-2g|2g|3g)$/.test(network()?.effectiveType || '');
-    const width = saveData() || slow || innerWidth <= 760 ? 0 : el.clientWidth * Math.min(devicePixelRatio, 2);
+    const top = el.dataset.quality === 'top';
+    const width = saveData() || slow || (innerWidth <= 760 && !top) ? 0 : top ? Infinity : el.clientWidth * Math.min(devicePixelRatio, 2);
     v.src = (variants.find(x => x.w >= width) || variants.at(-1)!).url;
     if (time > 0) v.currentTime = time;
     if (resume) play(el, session);
@@ -104,8 +125,11 @@ export function installClips() {
       const {default: HlsClient} = await import('hls.js');
       if (sessions.get(el) !== session) return;
       if (!HlsClient.isSupported()) { fallback(el, session); return }
+      const top = el.dataset.quality === 'top';
       const hls = new HlsClient({
-        capLevelToPlayerSize: !saveData(),
+        // The overview starts at its highest tier rather than one matched to the player's size.
+        capLevelToPlayerSize: !saveData() && !top,
+        ...(top && !saveData() ? {abrEwmaDefaultEstimate: 8_000_000} : {}),
         backBufferLength: 20,
         // Avoid prefetching an entire short demo, and let bandwidth changes
         // affect the next few downloads instead of a deeply buffered stream.
@@ -125,6 +149,13 @@ export function installClips() {
           fallback(el, session);
         }
       });
+      if (top) {
+        hls.on(HlsClient.Events.MANIFEST_PARSED, (_event, data) => {
+          if (sessions.get(el) !== session || session.engine !== hls) return;
+          if (!saveData()) hls.startLevel = data.levels.length - 1;
+          offerQualities(el, hls, data.levels);
+        });
+      }
       hls.attachMedia(v);
       hls.loadSource(source);
       if (saveData()) hls.autoLevelCapping = 0;

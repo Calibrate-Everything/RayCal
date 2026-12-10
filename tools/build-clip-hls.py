@@ -15,6 +15,9 @@ SEGMENT_SECONDS = 2
 FPS = 30
 # width, CRF, VBV maximum kb/s. A lower tier is useful well below broadband speed.
 LADDER = ((416, 27, 280), (768, 26, 650), (1280, 26, 1700))
+# The narrated overview is the page's main film: it keeps the lower tiers for slow links but adds its
+# native 1080p and spends more on 720p, so text and thin rays stay sharp. The player starts it at the top.
+LADDERS = {"raycal-video": ((416, 27, 280), (768, 25, 900), (1280, 22, 3000), (1920, 21, 6500))}
 
 
 def clip_ids():
@@ -91,7 +94,7 @@ def build(clip, staging):
         audio_peak, audio_avg = measured_rates(target)
         lines += ['#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="narration",NAME="English",LANGUAGE="en",'
                   'DEFAULT=YES,AUTOSELECT=YES,CHANNELS="1",URI="audio/index.m3u8"']
-    for width, crf, limit in LADDER:
+    for width, crf, limit in LADDERS.get(clip, LADDER):
         target = package(master, parent, str(width), [
             "-map", "0:v:0", "-an", "-filter_threads", "2",
             "-vf", f"fps={FPS},scale={width}:-2:flags=lanczos,setsar=1",
