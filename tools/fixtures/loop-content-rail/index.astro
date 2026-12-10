@@ -1,0 +1,19 @@
+---
+import LoopContentRailExample from '../components/LoopContentRailExample.astro';
+---
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Coastal trail</title></head>
+  <body>
+    <main>
+      <h1>Coastal trail</h1>
+      <LoopContentRailExample/>
+      <LoopContentRailExample cyclic={false}/>
+      <LoopContentRailExample single/>
+      <section aria-label="Trail notes"><h2 id="harbor-notes">Harbor notes</h2><h2 id="wetland-notes">Wetland notes</h2><h2 id="dunes-notes">Dunes notes</h2></section>
+    </main>
+  </body>
+</html>
+<style>
+  main { max-width:70rem; margin-inline:auto; font-family:system-ui,sans-serif }
+</style>

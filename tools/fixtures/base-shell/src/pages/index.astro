@@ -1,0 +1,70 @@
+---
+import SiteShellHead from '../../../../../src/components/SiteShellHead.astro';
+import SectionNav from '../../../../../src/components/SectionNav.astro';
+import Theme from '../../../../../src/components/Theme.astro';
+import ReadingProgress from '../../../../../src/components/ReadingProgress.astro';
+import BackToTop from '../../../../../src/components/BackToTop.astro';
+import SectionArrival from '../../../../../src/components/SectionArrival.astro';
+
+const theme = { storageKey: 'field-notes-theme', defaultTheme: 'device', changeEvent: 'field-notes-palette' } as const;
+const sections = [['map', 'Map'], ['journal', 'Journal'], ['references', 'References']] as const;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>Field Notes</title>
+    <SiteShellHead theme={theme}/>
+  </head>
+  <body id="welcome">
+    <a class="skip" href="#map">Skip to map</a>
+    <ReadingProgress/>
+    <SectionNav destinations={sections} topId="welcome" linksId="field-links" navLabel="Field notes sections"
+                menuLabel="Browse" homeLabel="Field Notes, back to top">
+      <span>Field Notes</span>
+      <Theme slot="controls" config={theme} id="field-theme"/>
+    </SectionNav>
+    <header><h1 data-arrival>Sketches of a Wetland</h1></header>
+    <main>
+      <section id="map">
+        <h2 data-arrival>Map</h2>
+        <p data-arrival-lead>Three routes along the floodplain.</p>
+      </section>
+      <section id="journal">
+        <h2 data-arrival>Journal</h2>
+        <p data-arrival-lead>What we recorded after the first rain.</p>
+      </section>
+      <section id="references">
+        <h2 data-arrival>References</h2>
+        <p data-arrival-lead>Sources for identifying local plants.</p>
+      </section>
+    </main>
+    <BackToTop topId="welcome"/>
+    <SectionArrival/>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --bg: #f3f9f4; --bg2: #deeddf; --fg: #173222;
+    --muted: #546758; --line: #c0d2c3; --accent: #267248;
+    --ui-fill: var(--bg2); --ui-hover: #c8e0ce;
+    --shadow: 0 4px 16px #0002; color-scheme: light;
+  }
+  :root[data-theme=dark] {
+    --bg: #13251a; --bg2: #22392a; --fg: #edf7ef;
+    --muted: #b0c6b6; --line: #4f6755; --accent: #8ee7aa;
+    --ui-hover: #365141; color-scheme: dark;
+  }
+  @media (prefers-color-scheme:dark) {
+    :root[data-theme=device] {
+      --bg: #13251a; --bg2: #22392a; --fg: #edf7ef;
+      --muted: #b0c6b6; --line: #4f6755; --accent: #8ee7aa;
+      --ui-hover: #365141; color-scheme: dark;
+    }
+  }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 1rem/1.5 system-ui; }
+  header, section { box-sizing: border-box; min-height: 100vh; padding: 3rem 6vw; }
+  section { border-top: 1px solid var(--line); }
+</style>

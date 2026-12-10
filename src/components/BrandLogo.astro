@@ -4,7 +4,7 @@ const {placement} = Astro.props;
 const asset = import.meta.env.BASE_URL.replace(/\/?$/, '/') + 'brand/raycal-pen';
 const suffix = placement === 'opening' ? '-on-film.svg' : '.svg';
 ---
-<picture class={'brand-logo brand-logo-' + placement}>
+<picture data-image-tone="preserve" class={'brand-logo brand-logo-' + placement}>
   <source media="(prefers-reduced-motion: reduce)" srcset={asset + suffix}/>
   <img src={asset + '-flow' + suffix} width="413" height="322" alt={placement === 'nav' ? '' : 'RayCal'}/>
 </picture>
@@ -16,7 +16,6 @@ const suffix = placement === 'opening' ? '-on-film.svg' : '.svg';
     :global(:root:not([data-theme=light])) .brand-logo img {color-scheme:dark}
   }
   .brand-logo-framework {--logo-width:100%;pointer-events:none}
-  .brand-logo-framework img {filter:none}
   .brand-logo-nav {--logo-width:clamp(3.4rem,4.1vw,3.95rem)}
   .brand-logo-opening {--logo-width:clamp(6rem,min(15vw,22svh),11rem);margin-inline:auto}
   @media (max-width:760px), (max-width:1024px) and (pointer:coarse) {

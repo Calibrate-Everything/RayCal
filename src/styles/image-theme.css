@@ -1,0 +1,34 @@
+/*
+ * Site-wide image treatment: HTML images inherit the active theme by default.
+ * CSS resolves this for new images and for changes to device or manual theme.
+ * Inline SVG, canvas and video are not image surfaces unless explicitly marked.
+ */
+:root {
+  --image-tone: ; /* No compositing layer for unfiltered light-theme images. */
+  --visual-depth: drop-shadow(0 2px 3px rgb(12 17 28 / .13));
+  --visual-depth-dark: drop-shadow(0 1px 1px rgb(231 238 255 / .17)) drop-shadow(0 2px 5px rgb(222 232 255 / .085));
+}
+:root[data-theme="dark"] {
+  --image-tone: invert(1) hue-rotate(180deg);
+  --visual-depth: var(--visual-depth-dark);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --image-tone: invert(1) hue-rotate(180deg);
+    --visual-depth: var(--visual-depth-dark);
+  }
+}
+
+/* Keep the soft edge on paper figures, not site chrome. */
+:where(main, [data-image-depth="soft"]) { --image-depth: var(--visual-depth) }
+:where([data-image-depth="none"]) { --image-depth: initial }
+
+/* Preserve the source without filtering; put this on the image or a subtree. */
+:where([data-image-tone="preserve"]) { --image-filter: none }
+
+:where(img, [data-image-surface]) {
+  filter: var(--image-filter, var(--image-tone) var(--image-depth,));
+}
+@media print {
+  :where(img, [data-image-surface]) { filter: none !important }
+}

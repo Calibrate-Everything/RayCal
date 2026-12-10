@@ -1,0 +1,19 @@
+---
+import type { ResponsiveStill } from '../lib/media-manifest';
+
+interface Props {
+  media: ResponsiveStill;
+  alt: string;
+  sizes: string;
+  loading?: 'eager' | 'lazy';
+  class?: string;
+}
+
+const {media, alt, sizes, loading = 'lazy', class: className} = Astro.props;
+---
+<img class={className} src={media.src} srcset={media.srcset} sizes={sizes}
+  width={media.width} height={media.height} data-lightbox-src={media.full}
+  alt={alt} loading={loading} decoding="async"/>
+<style>
+  img { max-width:100%; height:auto }
+</style>

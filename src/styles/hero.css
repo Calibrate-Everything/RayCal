@@ -80,8 +80,6 @@
 @media(max-width:420px){.paper-intro .actions {gap:.3rem}.paper-intro .actions span,.paper-intro .actions a {padding:.3em .65em;font-size:.76rem}}
 
 /* Retain the source alpha channel and make dark lettering legible on dark paper. */
-:root[data-theme="dark"] .org-marks img {filter:invert(1) hue-rotate(180deg)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .org-marks img{filter:invert(1) hue-rotate(180deg)}}
 @media(max-width:420px) {
  .paper-intro .authors {font-size:clamp(.72rem,3.65vw,.89rem)}
  .paper-intro .author-row {column-gap:.43em}
@@ -94,7 +92,7 @@
 
 
 .org-marks {display:flex;flex-wrap:wrap}
-.org-marks a:first-child img {width:auto;height:clamp(1.8rem,3vw,2.6rem);filter:none!important}
+.org-marks a:first-child img {width:auto;height:clamp(1.8rem,3vw,2.6rem)}
 .org-marks a:nth-child(2) img {height:clamp(1.8rem,3vw,2.6rem)}
 
 @container paper (max-width:760px) {

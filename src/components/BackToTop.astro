@@ -1,0 +1,43 @@
+---
+interface Props { topId?: string; label?: string; stopAt?: string }
+const { topId = 'top', label = 'Back to top', stopAt } = Astro.props;
+---
+<a class="back-to-top" data-back-to-top data-stop-at={stopAt} href={'#'+topId} aria-label={label} title={label} hidden>
+  <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg>
+</a>
+<script>
+const controls = document.querySelectorAll<HTMLAnchorElement>('[data-back-to-top]');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const bounds = Array.from(controls, control => [control, document.getElementById(control.dataset.stopAt || '')] as const);
+function reflectScroll() {
+  const hidden = scrollY < Math.min(240, innerHeight * .4);
+  for (const [control, boundary] of bounds) {
+    control.hidden = hidden;
+    if (boundary && !hidden) {
+      const inset = Math.max(0, document.documentElement.clientHeight - boundary.getBoundingClientRect().top);
+      control.style.setProperty('--footer-inset', inset + 'px');
+    }
+  }
+}
+for (const control of controls) control.addEventListener('click', e => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  const navHome = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-section-home]'))
+    .find(anchor => anchor.hash === control.hash);
+  navHome?.focus({ preventScroll: true });
+  if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+  scrollTo({ top: 0, behavior: reduce.matches ? 'instant' : 'smooth' });
+});
+addEventListener('scroll', reflectScroll, { passive: true });
+addEventListener('resize', reflectScroll);
+const observer = new ResizeObserver(reflectScroll);
+observer.observe(document.body);
+for (const [, boundary] of bounds) if (boundary) observer.observe(boundary);
+addEventListener('pageshow', reflectScroll);
+reflectScroll();
+</script>
+<style>
+.back-to-top:not([hidden]){display:grid;place-items:center;position:fixed;z-index:20;right:calc(16px + env(safe-area-inset-right));bottom:max(calc(16px + env(safe-area-inset-bottom)),calc(var(--footer-inset,0px) + 8px));width:48px;height:48px;border-radius:var(--corner-circle,50%);color:var(--fg,CanvasText);background:var(--ui-fill,ButtonFace);border:0;box-shadow:var(--shadow)}
+.back-to-top:not([hidden]):hover{background:var(--ui-hover,ButtonFace)}
+.back-to-top[hidden]{display:none}
+</style>

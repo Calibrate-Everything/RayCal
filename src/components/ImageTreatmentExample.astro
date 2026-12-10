@@ -1,0 +1,22 @@
+---
+// Artificial swatches only; this example has no project media dependencies.
+const sample = (size: number) => 'data:image/svg+xml,' + encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size / 2}" viewBox="0 0 240 120"><path fill="#f5efe2" d="M0 0h240v120H0z"/><path fill="#de8a29" d="M0 0h80v120H0z"/><path fill="#395e84" d="M80 0h80v120H80z"/><circle cx="120" cy="60" r="22" fill="#111923"/></svg>`
+);
+---
+<div class="image-treatment-example">
+  <figure>
+    <img src={sample(240)} data-lightbox-src={sample(960)} width="240" height="120" alt="Three color swatches under the default image policy"/>
+    <figcaption>Default: adapts in dark mode</figcaption>
+  </figure>
+  <figure data-image-tone="preserve">
+    <img src={sample(240)} data-lightbox-src={sample(960)} width="240" height="120" alt="The same color swatches with source colors preserved"/>
+    <figcaption>Preserve: keeps the source colors</figcaption>
+  </figure>
+</div>
+<style>
+  .image-treatment-example { display: flex; flex-wrap: wrap; gap: 1rem; }
+  figure { margin: 0; }
+  img { display: block; max-width: 100%; height: auto; }
+  figcaption { margin-top: .35rem; }
+</style>

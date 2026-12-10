@@ -1,84 +1,13 @@
-<dialog id="image-lightbox" aria-labelledby="image-lightbox-title" aria-describedby="image-lightbox-help">
-  <header class="image-lightbox-bar">
-    <h2 id="image-lightbox-title"></h2>
-    <button type="button" class="image-lightbox-close" aria-label="Close image viewer" title="Close (Esc)" autofocus>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
-    </button>
-  </header>
-  <div class="image-lightbox-stage" data-fit>
-    <div class="image-lightbox-media"></div>
-    <p class="image-lightbox-message" role="status" hidden></p>
-  </div>
-  <footer class="image-lightbox-bar">
-    <p id="image-lightbox-help">Scroll or pinch to zoom. Drag or use arrow keys to pan.</p>
-    <div class="image-lightbox-tools" role="group" aria-label="Image zoom">
-      <button type="button" data-zoom="out" aria-label="Zoom out" title="Zoom out (−)">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
-      </button>
-      <button type="button" data-zoom="fit" aria-label="Fit image" title="Fit image (0)"><span aria-hidden="true">100%</span></button>
-      <button type="button" data-zoom="in" aria-label="Zoom in" title="Zoom in (+)">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7v14"/></svg>
-      </button>
-      <span class="sr-only" role="status"></span>
-    </div>
-  </footer>
-</dialog>
+---
+import ImageLightboxDialog from './ImageLightboxDialog.astro';
+---
+<ImageLightboxDialog/>
 <script>
-  import {setupImageLightbox} from '../lib/image-lightbox.js';
-  setupImageLightbox(document.querySelector('#image-lightbox'), document.querySelector('main'));
+  import {setupScientificImageLightbox} from '../project/scientific-image-lightbox.js';
+  setupScientificImageLightbox(document.querySelector('#image-lightbox'), document.querySelector('main'));
 </script>
 <style is:global>
   [data-lightbox-trigger]{cursor:zoom-in}
   [data-lightbox-overlay]{pointer-events:none}
   [data-lightbox-trigger]:focus-visible{outline-offset:-3px}
-  html:has(#image-lightbox[open]){overflow:hidden;scrollbar-gutter:stable;scroll-behavior:auto}
-  #image-lightbox{
-    position:fixed;inset:0;margin:auto;
-    width:min(96vw,96rem);height:94dvh;max-width:none;max-height:none;
-    padding:0;border:1px solid var(--line);border-radius:var(--corner-panel);overflow:hidden;
-    background:var(--panel);color:var(--fg);box-shadow:0 16px 80px #0006;
-  }
-  #image-lightbox[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
-  #image-lightbox::backdrop{background:#080a10cf}
-  .image-lightbox-bar{
-    display:flex;align-items:center;justify-content:space-between;gap:.4rem 1rem;
-    padding:.5rem .85rem;text-align:start;
-  }
-  .image-lightbox-bar h2{
-    margin:0;min-width:0;max-height:4.3em;overflow:auto;overflow-wrap:anywhere;
-    color:inherit;font:650 clamp(.9rem,2.5vw,1.12rem)/1.35 var(--sans);
-    letter-spacing:normal;text-align:start;
-  }
-  .image-lightbox-bar p{margin:0;color:var(--muted);font-size:.78rem;line-height:1.35}
-  .image-lightbox-bar button{
-    flex:none;display:grid;place-items:center;min-width:44px;min-height:44px;padding:.2rem .55rem;
-    color:var(--fg);background:var(--panel);border:1px solid var(--line);
-    font:600 .82rem/1 var(--mono);font-variant-numeric:tabular-nums;
-  }
-  .image-lightbox-bar button[aria-disabled=true]{opacity:.52;cursor:default}
-  .image-lightbox-bar button:is(:hover,:focus-visible):not([aria-disabled=true]){background:var(--bg2)}
-  .image-lightbox-bar button svg{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-  .image-lightbox-tools{display:flex;align-items:center;gap:.4rem}
-  .image-lightbox-tools [data-zoom=fit]{width:4.1rem}
-  .image-lightbox-stage{
-    position:relative;display:grid;place-items:center;overflow:hidden;overscroll-behavior:none;
-    background:var(--bg);border-block:1px solid var(--line);
-    touch-action:none;user-select:none;cursor:grab;
-  }
-  .image-lightbox-stage[data-fit]{cursor:default}
-  .image-lightbox-stage[data-dragging]:not([data-fit]){cursor:grabbing}
-  .image-lightbox-media{position:absolute;top:50%;left:50%;pointer-events:none}
-  .image-lightbox-media>img,.image-lightbox-media>svg{
-    display:block;width:100%;height:100%;max-width:none;object-fit:contain;
-  }
-  .image-lightbox-media>[data-lightbox-overlay]{position:absolute;inset:0}
-  .image-lightbox-message{margin:1rem;color:var(--muted);text-align:center}
-  @media(max-width:600px){
-    #image-lightbox{height:95dvh}
-    .image-lightbox-bar{padding:.4rem .65rem}
-  }
-  @media(max-width:370px){
-    #image-lightbox footer{flex-wrap:wrap;justify-content:center}
-  }
-  @media print{#image-lightbox{display:none!important}}
 </style>

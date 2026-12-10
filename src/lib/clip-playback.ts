@@ -1,4 +1,5 @@
 import type Hls from 'hls.js';
+import type { ClipVariant } from './media-manifest';
 
 type Transport = 'pending' | 'native' | 'hls' | 'mp4';
 type Playback = {
@@ -6,6 +7,7 @@ type Playback = {
   preview: boolean;
   engine?: Hls;
   recovered?: boolean;
+  dataCapped?: boolean;
   playing?: boolean;
 };
 
@@ -15,18 +17,35 @@ function network() {
   }).connection;
 }
 
-// Only a settled, sufficiently visible center slide may auto-preview. All
-// source selection is deferred until that preview or an explicit Play click.
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const reducedData = matchMedia('(prefers-reduced-data: reduce)');
+const saveData = () => reducedData.matches || network()?.saveData;
+const conserve = () => motion.matches || saveData();
+
+export function canPreviewClip(clip: HTMLElement, region: HTMLElement) {
+  return !conserve() && isCenteredClip(clip, region);
+}
+
+function isCenteredClip(clip: HTMLElement, region: HTMLElement) {
+  if (document.hidden) return false;
+  const r = clip.getBoundingClientRect(), t = region.getBoundingClientRect();
+  return r.height > 0 && Math.abs(r.left + r.right - t.left - t.right) <= 4 &&
+    Math.min(innerHeight, r.bottom) - Math.max(0, r.top) >= Math.min(innerHeight, r.height) * .45;
+}
+
+// Only a centered, sufficiently visible clip opted into preview may autoplay.
+// Other players wait for an explicit Play click. This module doesn't navigate.
 export function installClips() {
-  const els = [...document.querySelectorAll<HTMLElement>('.clip[data-hls]')];
-  const railClips = els.filter(el => el.closest('.rail'));
+  const els = [...document.querySelectorAll<HTMLElement>('[data-clip-player]')];
+  const previews = new Map<HTMLElement, HTMLElement>();
+  for (const el of els) {
+    if (!el.hasAttribute('data-clip-preview')) continue;
+    const region = el.closest<HTMLElement>('[data-clip-preview-region]');
+    if (region) previews.set(el, region);
+  }
   const sessions = new Map<HTMLElement, Playback>();
   const video = (el: HTMLElement) => el.querySelector('video')!;
   const button = (el: HTMLElement) => el.querySelector('button')!;
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const reducedData = matchMedia('(prefers-reduced-data: reduce)');
-  const saveData = () => reducedData.matches || network()?.saveData;
-  const conserve = () => motion.matches || saveData();
   let selected: HTMLElement | null = null;
   let timer = 0;
 
@@ -41,22 +60,30 @@ export function installClips() {
     delete v.dataset.preview;
     v.hidden = true;
     button(el).hidden = false;
-    const menu = qualityMenu(el);
-    if (menu) menu.hidden = true;
+    hideQualities(el);
   }
 
-  // Every film (data-quality="top") starts at its highest tier. The overview also has a quality menu
-  // that, under hls.js, offers a manual choice next to automatic switching. Native HLS and the MP4
-  // fallback keep the menu hidden.
+  // Only an HLS player with a choice of renditions exposes a quality menu.
   function qualityMenu(el: HTMLElement) {
     const next = el.nextElementSibling;
     return next instanceof HTMLElement && next.matches('.clip-quality') ? next : null;
   }
 
+  function hideQualities(el: HTMLElement) {
+    const menu = qualityMenu(el);
+    if (!menu) return;
+    menu.hidden = true;
+    const select = menu.querySelector('select');
+    if (select) {
+      select.onchange = null;
+      select.replaceChildren();
+    }
+  }
+
   function offerQualities(el: HTMLElement, hls: Hls, levels: {height: number}[]) {
     const menu = qualityMenu(el);
     const select = menu?.querySelector('select');
-    if (!menu || !select) return;
+    if (!menu || !select || levels.length < 2) return;
     const order = levels.map((level, i) => ({i, height: level.height})).sort((a, b) => b.height - a.height);
     select.replaceChildren(new Option('Auto', 'auto'), ...order.map(({i, height}) => new Option(height + 'p', String(i))));
     select.value = 'auto';
@@ -80,18 +107,18 @@ export function installClips() {
   function fallback(el: HTMLElement, session: Playback) {
     if (sessions.get(el) !== session || session.transport === 'mp4') return;
     const v = video(el);
-    const menu = qualityMenu(el);
-    if (menu) { menu.hidden = true; const select = menu.querySelector('select'); if (select) select.onchange = null; }
+    const variants = JSON.parse(el.dataset.sources || '[]') as ClipVariant[];
+    if (!variants.length) { reset(el); return }
+    hideQualities(el);
     const time = v.currentTime;
     const resume = !session.playing || !v.paused;
     session.transport = 'mp4';
     session.engine?.destroy();
     session.engine = undefined;
-    const variants = JSON.parse(el.dataset.sources!) as {w: number; url: string}[];
     const slow = /^(slow-2g|2g|3g)$/.test(network()?.effectiveType || '');
     const top = el.dataset.quality === 'top';
     const width = saveData() || slow || (innerWidth <= 760 && !top) ? 0 : top ? Infinity : el.clientWidth * Math.min(devicePixelRatio, 2);
-    v.src = (variants.find(x => x.w >= width) || variants.at(-1)!).url;
+    v.src = (variants.find(x => x.width >= width) || variants.at(-1)!).url;
     if (time > 0) v.currentTime = time;
     if (resume) play(el, session);
   }
@@ -109,7 +136,8 @@ export function installClips() {
     v.hidden = false;
     if (!preview) v.focus({preventScroll: true});
 
-    const source = el.dataset.hls!;
+    const source = el.dataset.hls;
+    if (!source) { fallback(el, session); return }
     const nativeHls = v.canPlayType('application/vnd.apple.mpegurl');
     // Safari/WebKit gets its native player even with MSE present. Chromium on
     // macOS can also report "maybe" for HLS; use MSE where available there.
@@ -155,16 +183,17 @@ export function installClips() {
           fallback(el, session);
         }
       });
-      if (top) {
-        hls.on(HlsClient.Events.MANIFEST_PARSED, (_event, data) => {
-          if (sessions.get(el) !== session || session.engine !== hls) return;
-          if (preferHD) hls.startLevel = data.levels.length - 1;
-          offerQualities(el, hls, data.levels);
-        });
-      }
+      hls.on(HlsClient.Events.MANIFEST_PARSED, (_event, data) => {
+        if (sessions.get(el) !== session || session.engine !== hls) return;
+        if (preferHD) hls.startLevel = data.levels.length - 1;
+        offerQualities(el, hls, data.levels);
+      });
       hls.attachMedia(v);
       hls.loadSource(source);
-      if (saveData()) hls.autoLevelCapping = 0;
+      if (saveData()) {
+        hls.autoLevelCapping = 0;
+        session.dataCapped = true;
+      }
       play(el, session);
     } catch {
       fallback(el, session);
@@ -180,15 +209,16 @@ export function installClips() {
   }
 
   function otherVideoPlaying() {
-    return [...document.querySelectorAll('video')].some(v => !v.paused && !v.ended && !v.closest('.rail'));
+    return [...document.querySelectorAll('video')].some(v => !v.paused && !v.ended && !v.closest('[data-clip-preview]'));
   }
 
   function sync() {
     let winner: HTMLElement | null = null, score = Infinity;
-    if (!document.hidden) for (const el of railClips) {
-      const r = el.getBoundingClientRect(), rail = el.closest('.rail')!.getBoundingClientRect();
-      if (Math.abs(r.left + r.right - rail.left - rail.right) > 4 || !r.height) continue;
-      if (Math.min(innerHeight, r.bottom) - Math.max(0, r.top) < Math.min(innerHeight, r.height) * .45) continue;
+    for (const [el, region] of previews) {
+      // Preserve manually playing clips when a data or motion preference
+      // changes: preferenceChanged handles stopping automatic previews.
+      if (!isCenteredClip(el, region)) continue;
+      const r = el.getBoundingClientRect();
       const distance = Math.abs((r.top + r.bottom - innerHeight) / 2);
       if (distance < score) { winner = el; score = distance }
     }
@@ -212,7 +242,7 @@ export function installClips() {
     const b = button(el), v = video(el);
     b.onclick = () => {
       if (selected !== el) clear();
-      if (railClips.includes(el)) selected = el;
+      if (previews.has(el)) selected = el;
       void start(el, false);
     };
     v.addEventListener('playing', () => {
@@ -223,17 +253,6 @@ export function installClips() {
       const session = sessions.get(el);
       if (session?.transport === 'native') fallback(el, session);
       else if (session?.transport === 'mp4') reset(el);
-    });
-    v.addEventListener('ended', () => {
-      if (!v.ended || selected !== el || !sessions.get(el)?.preview || !v.muted ||
-          document.hidden || conserve() || document.fullscreenElement || document.pictureInPictureElement) return;
-      const rail = el.closest<HTMLElement>('.rail');
-      if (!rail || rail.matches(':active') || rail.classList.contains('dragging')) return;
-      const r = el.getBoundingClientRect(), t = rail.getBoundingClientRect();
-      if (Math.abs(r.left + r.right - t.left - t.right) > 4 ||
-          Math.min(innerHeight, r.bottom) - Math.max(0, r.top) < Math.min(innerHeight, r.height) * .45) return;
-      const next = rail.closest('.filmstrip')?.querySelector<HTMLButtonElement>('[data-next]');
-      if (next && !next.disabled) next.click();
     });
     v.addEventListener('play', () => {
       if (!sessions.has(el)) return;
@@ -255,10 +274,13 @@ export function installClips() {
   for (const event of ['pause', 'ended']) document.addEventListener(event, schedule, true);
   function preferenceChanged() {
     if (conserve() && selected && sessions.get(selected)?.preview) clear();
-    for (const session of sessions.values()) {
+    const saving = Boolean(saveData());
+    for (const [el, session] of sessions) {
       if (!session.engine) continue;
-      session.engine.capLevelToPlayerSize = !saveData();
-      if (saveData()) session.engine.autoLevelCapping = 0;
+      if (session.dataCapped && !saving) session.engine.autoLevelCapping = -1;
+      session.engine.capLevelToPlayerSize = !saving && el.dataset.quality !== 'top';
+      if (saving) session.engine.autoLevelCapping = 0;
+      session.dataCapped = saving;
     }
     schedule();
   }

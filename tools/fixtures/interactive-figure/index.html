@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explore a watershed</title>
+<style>
+  body {font: 1rem system-ui; max-width: 60rem; margin: auto; padding: 1rem; color: #18303b}
+  .watershed {padding: 1rem 0; border-top: 1px solid #89939b}
+  .layout {display: grid; grid-template-columns: 3fr 2fr; gap: 1rem; align-items: start}
+  @media (max-width: 35rem) {.layout {grid-template-columns: 1fr}}
+  svg {display: block; width: 100%; background: #eff6f6}
+  [data-figure-trigger] {cursor: pointer}
+  svg [data-figure-trigger]:is([aria-expanded="true"], :focus-visible) {stroke: #18303b; stroke-width: 3; outline: none}
+  svg text {pointer-events: none; fill: #122830}
+  aside {background: #eff6f6; padding: .25rem 1rem}
+  .sr-only {position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)}
+</style>
+<h1>Explore a watershed</h1>
+<p>Choose any landform. There is no required route or step order.</p>
+<template id="watershed">
+  <section class="watershed" data-interactive-figure>
+    <h2></h2>
+    <div class="layout">
+      <div>
+        <svg viewBox="0 0 340 190" role="group" aria-label="Watershed landforms">
+          <path fill="#b3d58d" d="M0 70Q155 60 340 130V190H0Z"/>
+          <path fill="#6d9baa" d="M81 74Q41 125 174 123T340 174" stroke="#6d9baa" stroke-width="8" fill-opacity="0"/>
+          <!-- The painted path and polygon are the actual hit regions. -->
+          <polygon points="29,88 75,16 98,50 123,25 174,88 120,92 93,81" fill="#93b4b7"
+            tabindex="0" role="button" aria-label="Ridge" data-figure-trigger="ridge" aria-expanded="false"/>
+          <path d="M207 79C267 26 324 75 330 125C306 107 282 109 249 136C216 163 181 123 207 79Z"
+            fill="#76bcbe" tabindex="0" role="button" aria-label="Marsh" data-figure-trigger="marsh" aria-expanded="false"/>
+          <text x="73" y="71">Ridge</text>
+          <text x="234" y="109">Marsh</text>
+        </svg>
+        <p><button type="button" data-figure-trigger="marsh" aria-expanded="false">Marsh</button>
+        <button type="button" data-figure-trigger="outlet" aria-expanded="false">Stream outlet</button></p>
+      </div>
+      <!-- Ordinary author-controlled content in an aside, not an accordion. -->
+      <aside aria-label="Field notes">
+        <article data-figure-panel="ridge" hidden>
+          <h3>Ridge</h3><p>Runoff follows the steep slopes down to smaller channels.</p>
+          <label>Elevation units <select><option>Meters</option><option>Feet</option></select></label>
+        </article>
+        <section data-figure-panel="marsh" hidden>
+          <h3>Marsh</h3><p>Water spreads out and slows among the reeds.</p>
+          <button type="button" data-close>Back to the map</button>
+        </section>
+        <figure data-figure-panel="outlet" hidden>
+          <figcaption>Outlet profile</figcaption>
+          <ol><li>Gravel shelf</li><li>Mixed sediment</li><li>Deep channel</li></ol>
+        </figure>
+      </aside>
+    </div>
+    <span class="sr-only" role="status" aria-atomic="true" data-figure-status></span>
+  </section>
+</template>
+<script type="module">
+  import {mountInteractiveFigure} from '../../../src/lib/interactive-figure/index.js';
+
+  for (const name of ['North watershed', 'South watershed']) {
+    const root = document.querySelector('#watershed').content.firstElementChild.cloneNode(true);
+    root.querySelector('h2').textContent = name;
+    document.body.append(root);
+    const figure = mountInteractiveFigure(root, {overviewLabel: 'Watershed overview'});
+    root.querySelector('[data-close]').addEventListener('click', () => figure.dismiss());
+    // The page owns these two instances. A dynamic host should call
+    // figure.destroy() on unmount, then dispose of any listeners it added.
+  }
+</script>
+</html>

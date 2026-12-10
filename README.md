@@ -21,3 +21,5 @@ Pushes to the **`website` branch of `Calibrate-Everything/RayCal`** automaticall
 - `node tools/check-page.mjs` tests theme persistence, cold-load media, cards and explorer. Set SITE_URL and optionally SHOTS for screenshots. `node tools/check_scientific_figures.mjs URL` checks rendered science figures.
 - Postdeploy console check: install Google Chrome, then run `AUDIT_JSON=/tmp/raycal-console.json node tools/check-live-console.mjs`. It follows the public redirect, opens the lazy Viser iframe, exercises the UI, and fails on Chrome CDP warnings, exceptions, failed requests or failed interactions. Set `SITE_URL` to audit a local production preview instead. The JSON preserves informational messages and browser-canceled requests separately.
 - USF reference: [website branch](https://github.com/Tom-Notch/USF/tree/website), commit fcf9c7a. See public/licenses/USF.txt.
+
+For reusable UI boundaries and browser checks, see [site architecture](docs/site-architecture.md).

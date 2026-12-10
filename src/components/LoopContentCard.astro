@@ -1,0 +1,15 @@
+---
+interface Props {
+  label: string;
+  index: number;
+  total: number;
+}
+const {label, index, total} = Astro.props;
+---
+<article class="slide" data-loop-rail-card aria-roledescription="slide" aria-label={`${index + 1} of ${total}: ${label}`}>
+  <slot/>
+  <template data-loop-rail-mirror><slot name="mirror"><span class="loop-rail-mirror-label">{label}</span></slot></template>
+</article>
+<style>
+  :global(.rail-guard) .loop-rail-mirror-label { display:block; text-align:center; padding:1rem }
+</style>

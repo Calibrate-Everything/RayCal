@@ -1,7 +1,17 @@
 ---
 import BrandText from '../components/BrandText.astro';
 import '../styles/site.css';
+import {sections} from '../project/sections';
+import OrderedSections from '../components/OrderedSections.astro';
+import BrandLogo from '../components/BrandLogo.astro';
 import SectionNav from '../components/SectionNav.astro';
+import SiteShellHead from '../components/SiteShellHead.astro';
+import Theme from '../components/Theme.astro';
+import ReadingProgress from '../components/ReadingProgress.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import BackToTop from '../components/BackToTop.astro';
+import SectionArrival from '../components/SectionArrival.astro';
+import {arrivals, theme} from '../project/shell';
 import PaperIntro from '../components/PaperIntro.astro';
 import ResultHighlights from '../components/ResultHighlights.astro';
 import HeroFigure from '../components/HeroFigure.astro';
@@ -12,22 +22,23 @@ import Explorer from '../components/Explorer.astro';
 import ScientificFigures from '../components/ScientificFigures.astro';
 import ImageLightbox from '../components/ImageLightbox.astro';
 import { CLIPS, WILD } from '../lib/clips.js';
-import {bib, bibDisplay, description, graph, paper, searchTitle, title} from '../lib/publication.js';
+import { rayCalClip, rayCalRail } from '../project/clip-media';
+import {publication} from '../lib/publication.js';
 
 
 const base=import.meta.env.BASE_URL.replace(/\/?$/,'/');
-const canonical=new URL('/RayCal/', Astro.site);
+const {bib, bibDisplay, description, graph, intro, pageURL, paper, searchTitle, shareImage, title} = publication;
+const canonical = new URL(pageURL);
 const preview=import.meta.env.DEV || base!==canonical.pathname;
 const schemaText = JSON.stringify(graph).replace(/</g,'\\u003c');
-const shareImage = new URL('cover/raycal-share.jpg',canonical).href;
 ---
 <!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><link rel="canonical" href={canonical}/>{preview && <meta name="robots" content="noindex,nofollow"/>}<meta name="description" content={description}/><title>{searchTitle}</title>
 <meta name="citation_title" content={title}/>
 {paper.authors.map(a=><meta name="citation_author" content={a.name}/>)}
 <meta property="og:type" content="website"/><meta property="og:title" content={searchTitle}/>
 <meta property="og:description" content={description}/><meta property="og:url" content={canonical.href}/>
-<meta property="og:image" content={shareImage}/><meta property="og:image:alt" content="Calibrated viewing rays on a sphere surrounded by the corresponding camera views."/>
-<meta name="twitter:card" content="summary_large_image"/>
+{shareImage && <><meta property="og:image" content={shareImage.url}/><meta property="og:image:alt" content={shareImage.alt}/></>}
+<meta name="twitter:card" content={shareImage ? 'summary_large_image' : 'summary'}/>
 <link rel="alternate" href={base+'results.json'} type="application/json" title="Experimental results"/>
 <link rel="alternate" href={base+'llms.txt'} type="text/plain" title="Research guide"/>
 <link rel="alternate" href={base+'citation.bib'} type="application/x-bibtex" title="BibTeX citation"/>
@@ -35,80 +46,35 @@ const shareImage = new URL('cover/raycal-share.jpg',canonical).href;
 <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href={base+'favicon.ico?v=pen04'}/>
 <link rel="icon" type="image/svg+xml" sizes="any" href={base+'favicon.svg?v=pen04'}/>
 <link rel="stylesheet" href={base+'styles/raycal.css'} />
-<script is:inline>try {document.documentElement.dataset.theme=localStorage.getItem('raycal-color-scheme')||'device'}catch{}</script>
+<SiteShellHead theme={theme}/>
 </head><body id="top">
 <a class="skip" href="#demos">Skip to results</a>
-<div class="reading-progress" aria-hidden="true"><i></i></div>
-<SectionNav/>
-<div class="title-sequence"><HeroFigure base={base}/><PaperIntro base={base}/></div>
+<ReadingProgress/>
+<SectionNav destinations={sections} homeLabel="RayCal, back to top"><BrandLogo placement="nav"/><Theme slot="controls" config={theme}/></SectionNav>
+<div class="title-sequence"><HeroFigure base={base}/><PaperIntro base={base} intro={intro}><BrandLogo slot="title-logo" placement="title"/></PaperIntro></div>
 <main><ResultHighlights/>
-<section id="video" class="block" aria-label="Narrated overview"><div class="wrap"><Clip id="raycal-video" title="RayCal narrated overview" sizes="min(96vw, 1440px)" quality/></div></section>
-<section id="demos" class="block"><div class="wrap"><h2>Calibration Example</h2><p class="lede">Follow the tracks in the input video and the recovered viewing rays on the sphere. Orange tracks are added after retracking in virtual pinhole views.</p>
-<ClipRail label="calibration results" clips={[...CLIPS.distorted,...CLIPS.real]}/></div></section>
-<section id="wild" class="block"><div class="wrap"><h2>Web Videos</h2><p class="lede">No checkerboard, camera prior, or prescribed motion. Each clip ends with lines undistorted using the recovered rays. Errors are independent two-view reprojection errors.</p><ClipRail label="web videos" clips={WILD}/></div></section>
-<section id="method" class="block"><div class="wrap"><h2>How <BrandText/> Works</h2><p class="method-summary"><BrandText/> tracks points across video frames to jointly estimate per-pixel viewing directions, camera poses, and 3D landmarks.</p><ScientificFigures kind="method"/></div></section>
-<Results/>
-<Explorer/>
-<section id="citation" class="block"><div class="wrap"><h2>Cite <BrandText/></h2><button id="copy">Copy BibTeX</button><pre><code id="bib" data-export={bib}><BrandText text={bibDisplay}/></code></pre></div></section>
+<OrderedSections sections={sections}>
+<section slot="video" id="video" class="block" aria-label="Narrated overview"><div class="wrap"><Clip media={rayCalClip("raycal-video")} title="RayCal narrated overview" sizes="min(96vw, 1440px)" quality/></div></section>
+<section slot="demos" id="demos" class="block"><div class="wrap"><h2>Calibration Example</h2><p class="lede">Follow the tracks in the input video and the recovered viewing rays on the sphere. Orange tracks are added after retracking in virtual pinhole views.</p>
+<ClipRail label="calibration results" clips={rayCalRail([...CLIPS.distorted,...CLIPS.real])}/></div></section>
+<section slot="wild" id="wild" class="block"><div class="wrap"><h2>Web Videos</h2><p class="lede">No checkerboard, camera prior, or prescribed motion. Each clip ends with lines undistorted using the recovered rays. Errors are independent two-view reprojection errors.</p><ClipRail label="web videos" clips={rayCalRail(WILD)}/></div></section>
+<section slot="method" id="method" class="block"><div class="wrap"><h2>How <BrandText/> Works</h2><p class="method-summary"><BrandText/> tracks points across video frames to jointly estimate per-pixel viewing directions, camera poses, and 3D landmarks.</p><ScientificFigures kind="method"/></div></section>
+<Results slot="results"/>
+<Explorer slot="explorer"/>
+<section slot="citation" id="citation" class="block"><div class="wrap"><h2>Cite <BrandText/></h2><button id="copy">Copy BibTeX</button><pre><code id="bib" data-export={bib}><BrandText text={bibDisplay}/></code></pre></div></section>
+</OrderedSections>
 </main>
-<footer class="site-footer"><div class="wrap footer-inner">
-  <p>© 2026 the authors · Web video sources: NASA and Pexels.</p>
-  <nav aria-label="Project resources">
-    <a href={base+'credits/media.txt'}>Media credits</a><a href={base+'licenses/README.txt'}>Software notices</a>
-    <a href={base+'results.json'}>Results data</a><a href={base+'llms.txt'}>Research guide</a><a href={base+'citation.bib'}>BibTeX</a>
-  </nav>
-</div></footer>
-<a class="back-to-top" href="#top" aria-label="Back to top" title="Back to top" hidden>
-  <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg>
-</a>
+<SiteFooter copyright="© 2026 the authors" compactCopyright="© 2026"
+  source={{label:'Web video sources: NASA and Pexels',compact:'Video: NASA & Pexels',href:base+'credits/media.txt'}}
+  links={[['Media credits','credits/media.txt'],['Software notices','licenses/README.txt'],['Results data','results.json'],['Research guide','llms.txt'],['BibTeX','citation.bib']].map(([label,path])=>({label,href:base+path}))}/>
+
+<BackToTop stopAt="site-footer"/>
+<SectionArrival selectors={arrivals}/>
 <ImageLightbox/>
 <script>document.querySelector('#copy')?.addEventListener('click',async(e)=>{try{await navigator.clipboard.writeText(document.querySelector<HTMLElement>('#bib')!.dataset.export!);(document.querySelector('#copy') as HTMLElement).textContent='Copied'}catch{const s=getSelection(),r=document.createRange();r.selectNodeContents(document.querySelector('#bib')!);s?.removeAllRanges();s?.addRange(r)}})</script>
 <script>
 import {setupHero} from '../lib/hero.js';
 setupHero(document.querySelector('[data-hero]'));
-const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-const back=document.querySelector<HTMLAnchorElement>('.back-to-top')!;
-function showBack(){back.hidden=scrollY<Math.min(240,innerHeight*.4)}
-back.addEventListener('click',e=>{
- if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
- e.preventDefault();
- document.querySelector<HTMLElement>('.section-nav .wordmark')?.focus({preventScroll:true});
- if(location.hash) history.replaceState(history.state,'',location.pathname+location.search);
- scrollTo({top:0,behavior:reduce.matches?'instant':'smooth'});
-});
-addEventListener('scroll',showBack,{passive:true});addEventListener('pageshow',showBack);showBack();
-const bar=document.querySelector<HTMLElement>('.reading-progress i')!;
-const progress=()=>{const max=document.documentElement.scrollHeight-innerHeight;const fraction=Math.min(1,Math.max(0,max>0?scrollY/max:0));bar.style.clipPath='inset(0 '+(100*(1-fraction))+'% 0 0)'};
-let pending=false;const schedule=()=>{if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;progress()})}};
-addEventListener('scroll',schedule,{passive:true});new ResizeObserver(schedule).observe(document.body);progress();
-// Observe reading units rather than individual words or interactive controls.
-if(!reduce.matches){
- const groups=new Map<Element,Element[]>();
- const lift=Math.round(Math.min(64,Math.max(34,innerWidth*.05),innerHeight*.095));
- document.documentElement.style.setProperty('--arrival-lift',lift+'px');
- const ro=new IntersectionObserver(entries=>{
-   for(const {target,isIntersecting} of entries)if(isIntersecting){
-     ro.unobserve(target);
-
-     if(!reduce.matches) for(const el of groups.get(target) ?? [target]){
-       el.removeAttribute('data-arrival-pending');
-       el.animate([{opacity:.12,translate:'0 '+lift+'px'},{opacity:1,translate:'0 0'}],
-         {id:'section-arrival',duration:740,easing:'cubic-bezier(.22,.58,.22,1)'});
-     }
-   }
- },{rootMargin:lift+'px 0px'});
- const units='#paper .cover, .result-highlights > div, #video .clip, #demos .wrap > h2, #wild .wrap > h2, #method .wrap > h2, .filmstrip, .ray-framework, #results .wrap > h2, #results .quant, #explorer .ex-heading, #explorer .ex-filters, #explorer .ex-browse, #explorer .ex-summary, #explorer .ex-panels > figure, #citation .wrap, .footer-inner';
- for(const el of document.querySelectorAll(units)){
-   const lead=el.nextElementSibling;
-   if(el.matches('h2') && lead?.matches('.lede,.method-summary'))groups.set(el,[el,lead]);
-   const batch=groups.get(el) ?? [el];
-   // Never rewind something the reader can already see at initialization.
-   if(batch.some(node=>{const r=node.getBoundingClientRect();return r.bottom>0 && r.top<innerHeight}))continue;
-   batch.forEach(node=>node.setAttribute('data-arrival-pending',''));
-   ro.observe(el);
- }
- reduce.addEventListener('change',()=>{if(reduce.matches){ro.disconnect();document.querySelectorAll('[data-arrival-pending]').forEach(el=>el.removeAttribute('data-arrival-pending'));document.getAnimations().filter(a=>a.id==='section-arrival').forEach(a=>a.cancel())}});
-}
 const lazySvg=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){for(const img of e.target.querySelectorAll('[data-lazy-href]')) img.setAttribute('href',img.getAttribute('data-lazy-href')!);lazySvg.unobserve(e.target)}}),{rootMargin:'120px'});
 for(const svg of document.querySelectorAll('svg:has([data-lazy-href])'))lazySvg.observe(svg);
 </script></body></html>
@@ -119,5 +85,4 @@ for(const svg of document.querySelectorAll('svg:has([data-lazy-href])'))lazySvg.
 </style>
 
 
-<style is:global>@media(prefers-reduced-motion:no-preference){[data-arrival-pending]{opacity:.12;translate:0 var(--arrival-lift);overflow-anchor:none}}</style>
 <style>.method-summary{width:100%;margin:.6rem 0 1rem;line-height:1.5;text-align:center;text-wrap:balance}</style>
