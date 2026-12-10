@@ -45,7 +45,7 @@ try {
     const snapshot = modal(desktop).locator('.image-lightbox-media canvas');
     await snapshot.waitFor();
     assert.equal(await snapshot.evaluate(el => el.width), await sample.evaluate(el => el.naturalWidth));
-    assert.equal(await snapshot.evaluate(el => el.style.filter), await sample.evaluate(el => getComputedStyle(el).filter));
+    assert.equal(await snapshot.evaluate(el => getComputedStyle(el).filter), await sample.evaluate(el => getComputedStyle(el).filter));
   } finally {
     releaseUpgrade();
   }

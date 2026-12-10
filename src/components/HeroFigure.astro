@@ -8,7 +8,7 @@ const tall = '(max-aspect-ratio: 3/4)';
 ---
 <figure class="opening" data-hero data-media={base+'media/'} data-tall={tall}>
     <div class="opening-scene">
-      <div class="opening-art" style={{backgroundImage: `url("${firstPaint}")`}}>
+      <div class="opening-art" data-image-tone="preserve" style={{backgroundImage: `url("${firstPaint}")`}}>
         <picture>
           <source media={tall} srcset={base+'media/hero-first-tall.webp'} width="960" height="1080"/>
           <img class="opening-poster" src={base+'media/hero-first-wide.webp'} width="1920" height="1080" fetchpriority="high" alt="A sphere of viewing rays against a wall of camera images."/>

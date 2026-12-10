@@ -1,4 +1,7 @@
-# Responsive media contract
+# RayCal media inventory and rebuilds
+
+For another project, see the [reusable delivery and authoring guide](../docs/media-delivery.md).
+The tools below target RayCal’s checked-in sources and encodes.
 
 `public/media/manifest.json` is an object with `version: 1` and `assets` keyed by original repository-relative path (e.g. `assets/video/wall.mp4`). Each value has `width`, `height` and an ascending `variants` array of `{width,height,src,bytes}`; `src` starts with `/media/` (prepend Astro BASE_URL when deploying to a subpath). Variants use `/media/<basename>-<actual width>.webp` for images, `.mp4` for H.264 videos. Source keys distinguish identically named posters and videos. Same-extension basename collisions between directories receive a directory prefix.
 

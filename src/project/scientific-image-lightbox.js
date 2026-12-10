@@ -1,4 +1,5 @@
 import {setupImageLightbox} from '../lib/site/image-lightbox.js';
+import {copyImageTreatment} from '../lib/site/image-treatment.js';
 
 const candidates = 'img[alt], svg[data-lightbox-preview]';
 const excluded = [
@@ -93,11 +94,10 @@ export function setupScientificImageLightbox(dialog, content) {
 
 function describeMedia(el) {
   const title = el.getAttribute('alt') || el.dataset.lightboxLabel;
-  const filter = getComputedStyle(el).filter;
   const overlays = [];
   const annotation = el.nextElementSibling;
   if (annotation?.matches('svg[data-lightbox-overlay]')) {
-    const overlay = annotation.cloneNode(true);
+    const overlay = copyImageTreatment(annotation, annotation.cloneNode(true));
     const style = getComputedStyle(annotation);
     overlay.style.fontFamily = style.fontFamily;
     overlay.style.fontWeight = style.fontWeight;
@@ -105,9 +105,8 @@ function describeMedia(el) {
   }
 
   if (!(el instanceof HTMLImageElement)) {
-    const node = el.cloneNode(true);
+    const node = copyImageTreatment(el, el.cloneNode(true));
     for (const attr of ['role', 'tabindex', 'aria-label', 'aria-haspopup', 'data-lightbox-trigger']) node.removeAttribute(attr);
-    node.style.filter = filter;
     // Archive crops reference inline masks; keep their copies independent.
     node.querySelectorAll('[id]').forEach(definition => {
       const old = definition.id;
@@ -134,7 +133,7 @@ function describeMedia(el) {
     node.width = width;
     node.height = height;
     node.getContext('2d').drawImage(el, 0, 0, width, height);
-    node.style.filter = filter;
+    copyImageTreatment(el, node);
     preview = {node, width, height};
   }
 
@@ -147,7 +146,7 @@ function describeMedia(el) {
       node.draggable = false;
       node.decoding = 'async';
       node.fetchPriority = 'high';
-      node.style.filter = filter;
+      copyImageTreatment(el, node);
       if (src) node.src = src;
       try {
         await node.decode();

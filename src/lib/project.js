@@ -39,7 +39,7 @@ export const project = {
     ],
     logos: [
       {
-        ...cmu, src:'organizations/cmu-seal.webp', sizes:'(min-width: 1400px) 42px, 36px',
+        ...cmu, src:'organizations/cmu-seal.webp', preserveImageTone:true, sizes:'(min-width: 1400px) 42px, 36px',
         variants:[{src:'organizations/cmu-seal-48.webp',width:48},{src:'organizations/cmu-seal-96.webp',width:96},{src:'organizations/cmu-seal.webp',width:192}],
       },
       {name:'Robotics Institute', url:ri.url, src:'organizations/ri.svg'},

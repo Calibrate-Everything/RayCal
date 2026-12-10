@@ -46,3 +46,28 @@ changing scientific displays or media behavior.
 - Image inspection: `src/lib/site/image-lightbox.js` handles the modal and
   viewport; `src/project/scientific-image-lightbox.js` supplies RayCal image
   sources, overlays, and Explorer integration.
+
+## Acceptance criteria for changes to these boundaries
+
+1. **Clear ownership.** A maintainer can locate project content, the adapter,
+   and shared behavior. A reusable module must not import RayCal's data or
+   discover its controls via scientific section names.
+2. **Demonstrated reuse.** Exercise the production component on unrelated
+   content. Do not use a mock or a second implementation for the demo.
+3. **Presentation parity.** Compare the migrated RayCal page to the pre-refactor
+   production revision, not just to the demo. Check mobile/desktop and both
+   themes. Match text, links, reading order, layout, figure annotations,
+   image treatments, and interactive behavior in comparable states. Freeze
+   motion and media for screenshot comparison. Any unexplained difference
+   blocks release; CI success alone is not visual acceptance.
+
+## Try everything together (without research assets)
+
+From the repo root run `bash tools/build-site-kit-demo.sh /tmp/site-kit-example`
+with an empty output directory, then `python3 -m http.server 8000 --bind
+127.0.0.1 --directory /tmp/site-kit-example`. Visit http://localhost:8000.
+The example composes the navigation, theme, back-to-top, arrival, looping
+text cards, responsive still, zoom dialog and adaptive video. Its synthetic
+test media is generated locally with FFmpeg, never copied from the paper.
+See [image treatment](image-treatment.md), [loop content rails](loop-content-rail.md)
+and [media delivery](media-delivery.md) for the individual contracts.

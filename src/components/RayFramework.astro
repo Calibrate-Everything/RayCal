@@ -43,7 +43,7 @@ const labelStage=(cx:number,cy:number,text:string)=>['Updated','Geometry'].inclu
     <div><p class="rf-guide">Select a stage in the diagram to explore.</p></div>
   </div>
   <div data-overview>
-    <svg viewBox="0 0 2100 920" class="rf-map" role="group" aria-label="RayCal framework: select a stage for its explanation">
+    <svg viewBox="0 0 2100 920" class="rf-map" data-image-surface data-image-depth="none" role="group" aria-label="RayCal framework: select a stage for its explanation">
       <g class="rf-scene">
       <g mask={`url(#${instance}-spotlight)`}>
       <image class="rf-art" data-rf-src={img('paper-art.webp')} data-rf-phone={img('paper-art-phone.webp')} width="2100" height="920" aria-hidden="true"/>
@@ -84,7 +84,7 @@ const labelStage=(cx:number,cy:number,text:string)=>['Updated','Geometry'].inclu
       {s.id==='ray' && <RayInfluence/>}
       {s.id==='state' && <InlineOptimization/>}
       {s.id==='support' && <MethodSupport/>}
-      {s.id==='mask' && <figure class="rf-mask"><img src={img('figure-mask')} width="195" height="195" class="rf-binary" alt="A circular valid sensor area inscribed in a square image." loading="lazy"/><figcaption><span class="mask-light">Black: outside the sensor · White: valid sensor area</span><span class="mask-dark">White: outside the sensor · Black: valid sensor area</span></figcaption></figure>}
+      {s.id==='mask' && <figure class="rf-mask"><img src={img('figure-mask')} width="195" height="195" alt="A circular valid sensor area inscribed in a square image." loading="lazy"/><figcaption><span class="mask-light">Black: outside the sensor · White: valid sensor area</span><span class="mask-dark">White: outside the sensor · Black: valid sensor area</span></figcaption></figure>}
     </div>
   </div>)}
   </div>
@@ -132,7 +132,6 @@ const labelStage=(cx:number,cy:number,text:string)=>['Updated','Geometry'].inclu
 :global(main>#method:has(.ray-framework[data-active]:not([data-peek]))){padding-block-start:clamp(.8rem,1.4vw,1.2rem)}
 /* The whole overview already receives the theme filter, including its inset. */
 .rf-mask-inset{pointer-events:none}
-.rf-mask img.rf-binary{filter:var(--visual-tone) var(--visual-depth)}
 .mask-dark{display:none}
 :global(:root[data-theme=dark]) .mask-dark{display:inline}
 :global(:root[data-theme=dark]) .mask-light{display:none}

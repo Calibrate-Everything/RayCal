@@ -11,7 +11,7 @@ interface Props {
     authorRowSizes?: number[];
     contributionNote?: string;
     affiliations?: {mark?: string; parts: Link[]}[];
-    logos?: (Link & {url: string; src: string; variants?: {src: string; width: number}[]; sizes?: string})[];
+    logos?: (Link & {url: string; src: string; variants?: {src: string; width: number}[]; sizes?: string; preserveImageTone?: boolean})[];
     actions?: {label: string; href?: string; status?: string}[];
   };
 }
@@ -43,7 +43,7 @@ if (offset < authors.length) authorGroups.push(authors.slice(offset));
   {authorGroups.length > 0 && <div class="authors" aria-label="Authors">{authorGroups.map(group => <p class="author-row">{group.map(({display, mark, url}) => <span>{url ? <a href={url}>{display}</a> : display}{mark && <sup>{mark}</sup>}</span>)}</p>)}</div>}
   {contributionNote && <p class="contribution-note">{contributionNote}</p>}
   {affiliations.length > 0 && <p class="affils">{affiliations.map(({mark, parts}, index) => <>{index > 0 && <span class="affil-sep"> · </span>}<span class="institution">{mark && <><sup>{mark}</sup>{' '}</>}{parts.map(({name, url}, i) => <>{i > 0 && ', '}{url ? <a href={url}>{name}</a> : name}</>)}</span></>)}</p>}
-  {logos.length > 0 && <div class="org-marks">{logos.map(({src, name, url, variants, sizes}) => <a href={url} title={name}><img src={base+src} srcset={variants?.map(({src, width}) => base+src+' '+width+'w').join(', ')} sizes={sizes} decoding="async" alt={name}/></a>)}</div>}
+  {logos.length > 0 && <div class="org-marks">{logos.map(({src, name, url, variants, sizes, preserveImageTone}) => <a href={url} title={name} data-image-tone={preserveImageTone ? "preserve" : undefined}><img src={base+src} srcset={variants?.map(({src, width}) => base+src+' '+width+'w').join(', ')} sizes={sizes} decoding="async" alt={name}/></a>)}</div>}
   {actions.length > 0 && <div class="actions">{actions.map(({label, href, status}) => href ? <a href={href}>{label}</a> : <span>{label}{status && <> <small>{status}</small></>}</span>)}</div>}
 </div></div></header>
 

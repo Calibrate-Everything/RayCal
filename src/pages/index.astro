@@ -5,6 +5,12 @@ import {sections} from '../project/sections';
 import OrderedSections from '../components/OrderedSections.astro';
 import BrandLogo from '../components/BrandLogo.astro';
 import SectionNav from '../components/SectionNav.astro';
+import SiteShellHead from '../components/SiteShellHead.astro';
+import Theme from '../components/Theme.astro';
+import ReadingProgress from '../components/ReadingProgress.astro';
+import BackToTop from '../components/BackToTop.astro';
+import SectionArrival from '../components/SectionArrival.astro';
+import {arrivals, theme} from '../project/shell';
 import PaperIntro from '../components/PaperIntro.astro';
 import ResultHighlights from '../components/ResultHighlights.astro';
 import HeroFigure from '../components/HeroFigure.astro';
@@ -39,11 +45,11 @@ const schemaText = JSON.stringify(graph).replace(/</g,'\\u003c');
 <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href={base+'favicon.ico?v=pen04'}/>
 <link rel="icon" type="image/svg+xml" sizes="any" href={base+'favicon.svg?v=pen04'}/>
 <link rel="stylesheet" href={base+'styles/raycal.css'} />
-<script is:inline>try {document.documentElement.dataset.theme=localStorage.getItem('raycal-color-scheme')||'device'}catch{}</script>
+<SiteShellHead theme={theme}/>
 </head><body id="top">
 <a class="skip" href="#demos">Skip to results</a>
-<div class="reading-progress" aria-hidden="true"><i></i></div>
-<SectionNav destinations={sections} homeLabel="RayCal, back to top"><BrandLogo placement="nav"/></SectionNav>
+<ReadingProgress/>
+<SectionNav destinations={sections} homeLabel="RayCal, back to top"><BrandLogo placement="nav"/><Theme slot="controls" config={theme}/></SectionNav>
 <div class="title-sequence"><HeroFigure base={base}/><PaperIntro base={base} intro={intro}><BrandLogo slot="title-logo" placement="title"/></PaperIntro></div>
 <main><ResultHighlights/>
 <OrderedSections sections={sections}>
@@ -64,32 +70,13 @@ const schemaText = JSON.stringify(graph).replace(/</g,'\\u003c');
     <a href={base+'results.json'}>Results data</a><a href={base+'llms.txt'}>Research guide</a><a href={base+'citation.bib'}>BibTeX</a>
   </nav>
 </div></footer>
-<a class="back-to-top" href="#top" aria-label="Back to top" title="Back to top" hidden>
-  <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg>
-</a>
+<BackToTop/>
+<SectionArrival selectors={arrivals}/>
 <ImageLightbox/>
 <script>document.querySelector('#copy')?.addEventListener('click',async(e)=>{try{await navigator.clipboard.writeText(document.querySelector<HTMLElement>('#bib')!.dataset.export!);(document.querySelector('#copy') as HTMLElement).textContent='Copied'}catch{const s=getSelection(),r=document.createRange();r.selectNodeContents(document.querySelector('#bib')!);s?.removeAllRanges();s?.addRange(r)}})</script>
 <script>
-import {installSectionArrival} from '../lib/site/section-arrival';
 import {setupHero} from '../lib/hero.js';
 setupHero(document.querySelector('[data-hero]'));
-const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-const back=document.querySelector<HTMLAnchorElement>('.back-to-top')!;
-function showBack(){back.hidden=scrollY<Math.min(240,innerHeight*.4)}
-back.addEventListener('click',e=>{
- if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
- e.preventDefault();
- document.querySelector<HTMLElement>('.section-nav .wordmark')?.focus({preventScroll:true});
- if(location.hash) history.replaceState(history.state,'',location.pathname+location.search);
- scrollTo({top:0,behavior:reduce.matches?'instant':'smooth'});
-});
-addEventListener('scroll',showBack,{passive:true});addEventListener('pageshow',showBack);showBack();
-const bar=document.querySelector<HTMLElement>('.reading-progress i')!;
-const progress=()=>{const max=document.documentElement.scrollHeight-innerHeight;const fraction=Math.min(1,Math.max(0,max>0?scrollY/max:0));bar.style.clipPath='inset(0 '+(100*(1-fraction))+'% 0 0)'};
-let pending=false;const schedule=()=>{if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;progress()})}};
-addEventListener('scroll',schedule,{passive:true});new ResizeObserver(schedule).observe(document.body);progress();
-const units='#paper .cover, .result-highlights > div, #video .clip, #demos .wrap > h2, #wild .wrap > h2, #method .wrap > h2, .filmstrip, .ray-framework, #results .wrap > h2, #results .quant, #explorer .ex-heading, #explorer .ex-filters, #explorer .ex-browse, #explorer .ex-summary, #explorer .ex-panels > figure, #citation .wrap, .footer-inner';
-installSectionArrival(units,'h2','.lede,.method-summary');
 const lazySvg=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){for(const img of e.target.querySelectorAll('[data-lazy-href]')) img.setAttribute('href',img.getAttribute('data-lazy-href')!);lazySvg.unobserve(e.target)}}),{rootMargin:'120px'});
 for(const svg of document.querySelectorAll('svg:has([data-lazy-href])'))lazySvg.observe(svg);
 </script></body></html>
@@ -100,5 +87,4 @@ for(const svg of document.querySelectorAll('svg:has([data-lazy-href])'))lazySvg.
 </style>
 
 
-<style is:global>@media(prefers-reduced-motion:no-preference){[data-arrival-pending]{opacity:.12;translate:0 var(--arrival-lift);overflow-anchor:none}}</style>
 <style>.method-summary{width:100%;margin:.6rem 0 1rem;line-height:1.5;text-align:center;text-wrap:balance}</style>

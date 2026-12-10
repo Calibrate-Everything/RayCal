@@ -20,7 +20,7 @@ function archiveCrop(row, index, base, domain) {
     return node;
   };
   const attrs = (node,v) => { for (const [k,s] of Object.entries(v)) node.setAttribute(k,s); return node; };
-  const svg = attrs(el('svg'),{viewBox:[x,row.y-top,widths[index],g.ph].join(' '),'aria-label':row.sequence+' · '+(['frame 1','frame 2','frame 3','frame 4','GT sphere','GT ray map','baseline error','RayCal error','support'][index]),role:'img'});
+  const svg = attrs(el('svg'),{'data-image-surface':'',viewBox:[x,row.y-top,widths[index],g.ph].join(' '),'aria-label':row.sequence+' · '+(['frame 1','frame 2','frame 3','frame 4','GT sphere','GT ray map','baseline error','RayCal error','support'][index]),role:'img'});
   // A nested viewport clips away neighbouring panels even when letterboxed.
   const inner=attrs(el('svg'),{x,y:row.y-top,width:widths[index],height:g.ph,viewBox:[x,row.y-top,widths[index],g.ph].join(' '),overflow:'hidden'});
   const pic = attrs(el('image'),{href:base+'explorer/strips/'+g.id+'-'+Math.floor(i/4)+'.jpg',width:g.width,height:(g.rows[start+4]?.y??g.height)-top,preserveAspectRatio:'none'});

@@ -57,7 +57,7 @@ const group = 'retrack-'+crypto.randomUUID();
         </div><strong>{label}</strong>
       </div>)}
     </div>
-    {mode==='error'&&<div class="rt-key"><span>0°</span><i style={'background:linear-gradient(90deg,'+evidence.colors.join(',')+')'}></i><span>≥0.5°</span><span class="rt-noref">No reference</span></div>}
+    {mode==='error'&&<div class="rt-key"><span>0°</span><i data-image-surface style={'background:linear-gradient(90deg,'+evidence.colors.join(',')+')'}></i><span>≥0.5°</span><span class="rt-noref">No reference</span></div>}
     <figcaption>{mode==='warp'?'Compare how well each set of matches warps frame B onto A. The boxes mark the image seam (a) and a region near the pole (b).':'Median angular error at the seam (a) falls from 5.5° to 0.06°; near the pole (b), it falls from 15° to 0.33°.'}</figcaption>
   </figure>)}
 </section>

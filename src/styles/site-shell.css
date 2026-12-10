@@ -1,0 +1,23 @@
+/* The native hash offset matches the sticky navigation, including its border. */
+:root{--nav-h:55px}
+@media(max-width:760px){:root{--nav-h:49px}}
+html{scroll-padding-top:var(--nav-h)}
+.skip:not(:focus){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+
+@media(prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+  [data-arrival-pending]{opacity:.12;translate:0 var(--arrival-lift);overflow-anchor:none}
+  ::view-transition-old(root),::view-transition-new(root){
+    animation-duration:.35s;
+    animation-timing-function:ease;
+  }
+  /* Fallback for browsers without View Transitions. */
+  html.site-theme-transition-colors,
+  html.site-theme-transition-colors *,
+  html.site-theme-transition-colors *::before,
+  html.site-theme-transition-colors *::after{
+    transition-property:background-color,border-color,color,fill,stroke;
+    transition-duration:.3s;
+    transition-timing-function:ease;
+  }
+}

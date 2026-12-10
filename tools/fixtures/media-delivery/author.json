@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "assets": {
+    "still": { "source": "still.png", "widths": [240, 640, "native"] },
+    "poster": { "source": "poster.png", "widths": [240, "native"] },
+    "motion": { "source": "motion.mp4", "widths": [426, "native"], "hls": true }
+  }
+}

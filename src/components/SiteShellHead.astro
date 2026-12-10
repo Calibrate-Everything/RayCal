@@ -1,0 +1,16 @@
+---
+import '../styles/site-shell.css';
+import type { ThemeConfig } from '../lib/site/theme';
+
+interface Props { theme: ThemeConfig }
+const { storageKey, defaultTheme = 'device' } = Astro.props.theme;
+---
+<script is:inline data-theme-initializer define:vars={{ storageKey, defaultTheme }}>
+  // Run before paint, without waiting for the interactive toggle bundle.
+  let theme = defaultTheme;
+  try {
+    const saved = localStorage.getItem(storageKey);
+    if (saved === 'light' || saved === 'dark' || saved === 'device') theme = saved;
+  } catch {}
+  document.documentElement.dataset.theme = theme;
+</script>

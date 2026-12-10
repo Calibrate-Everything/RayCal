@@ -34,7 +34,7 @@ const imageProps = {
   data-clip-preview={playable && preview ? '' : undefined} data-quality={playable ? startQuality : undefined}
   data-hls={hls || undefined} data-sources={sources.length ? JSON.stringify(sources) : undefined}>
   {playable ? <>
-    <button class="clip-play" type="button" aria-label={'Play ' + title}>
+    <button class="clip-play" data-image-tone="preserve" type="button" aria-label={'Play ' + title}>
       {poster && <img {...imageProps} loading={defer ? undefined : 'lazy'} decoding="async" alt=""/>}
       {defer && poster && <noscript>
         <style is:inline>.clip img[data-src]{display:none}</style>

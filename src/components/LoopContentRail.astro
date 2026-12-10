@@ -1,0 +1,54 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+
+interface DataAttributes { [name: `data-${string}`]: string | undefined }
+interface Props extends HTMLAttributes<'section'>, DataAttributes {
+  label: string;
+  labels: readonly string[];
+  cyclic?: boolean;
+  trackData?: DataAttributes;
+}
+// Adapted from Tom-Notch/USF website@fcf9c7a, Carousel + CarouselSlide (public/licenses/USF.txt).
+const {label, labels, cyclic = true, trackData, class: className, ...attrs} = Astro.props;
+const loops = cyclic && labels.length > 1;
+---
+{labels.length > 0 && <section {...attrs} class:list={['loop-content-rail', className]} data-loop-content-rail data-cyclic={String(loops)} aria-label={label} aria-roledescription="carousel">
+  <div class="paging" role="group" aria-label={'Browse ' + label}>
+    <button class="arrow" data-prev type="button" aria-label={'Previous ' + label} disabled={!loops}>‹</button>
+    <div class="dots">{labels.map((title, i) => <button class="dot" type="button" aria-label={`Show ${i + 1}: ${title}`} aria-current={i === 0 ? 'true' : undefined}><span></span></button>)}</div>
+    <button class="arrow" data-next type="button" aria-label={'Next ' + label} disabled={labels.length <= 1}>›</button>
+  </div>
+  <div class="rail" {...trackData} data-loop-rail-track tabindex="0" role="group" aria-label={label + ' slides'}>
+    <slot/>
+  </div>
+</section>}
+<style>
+  .loop-content-rail { min-width:0; container-type:inline-size }
+  .rail { --card:min(var(--loop-rail-card-width,40rem), max(0px,calc(100% - 2rem))); --gap:var(--loop-rail-gap,1rem);
+    display:flex; width:var(--loop-rail-track-width,100%); margin-inline:calc((100% - var(--loop-rail-track-width,100%))/2);
+    overflow:auto hidden; scrollbar-width:none; overscroll-behavior-x:contain;
+    scroll-snap-type:x mandatory; padding:0; gap:0; align-items:flex-start }
+  .rail::-webkit-scrollbar { display:none }
+  .rail::before,.rail::after { content:''; flex:0 0 calc((100% - var(--card))/2) }
+  .rail > :global(:is(.slide,.rail-guard)) { flex:0 0 var(--card); min-width:0; scroll-snap-align:center }
+  .rail > :global(:is(.slide,.rail-guard):not(:first-child)) { margin-inline-start:var(--gap) }
+  .paging,.dots { display:flex; align-items:center; justify-content:center }
+  .paging { margin:.7rem 0; gap:.25rem }
+  .dots { flex-wrap:wrap }
+  .paging button { display:grid; place-items:center; border:0; background:transparent; padding:0; color:var(--fg, inherit) }
+  .arrow { width:2.75rem; height:2.75rem; font-size:1.9rem; line-height:1 }
+  .dot { width:clamp(24px,4cqw,44px); height:44px }
+  .dot span { width:8px; height:8px; border-radius:var(--corner-circle, 50%); background:var(--muted, #657181) }
+  .dot span { transition:width .24s ease,background-color .24s ease }
+  .dot[aria-current=true] span { display:block; position:relative; overflow:hidden; width:22px; border-radius:var(--corner-pill, 999px); background:color-mix(in srgb,var(--accent, #0a84d6) 25%,var(--bg, #f6f7f9)) }
+  .dot[aria-current=true] span::after { content:''; position:absolute; inset:0; background:var(--accent, #0a84d6); transform-origin:left; transform:scaleX(var(--loop-rail-progress,1)); transition:transform .24s linear }
+  @media (prefers-reduced-motion:reduce) { .dot span,.dot[aria-current=true] span::after { transition:none } }
+  .rail:focus-visible { outline-offset:-3px }
+  @media (hover:none) and (pointer:coarse) { .paging .arrow { display:none } }
+  @media (hover:hover) { .dot:hover span { transform:scale(1.4) } .rail { cursor:grab } }
+  .rail.dragging { scroll-snap-type:none; cursor:grabbing; user-select:none }
+</style>
+<script>
+  import {installLoopContentRail} from '../lib/site/loop-content-rail';
+  document.querySelectorAll<HTMLElement>('[data-loop-content-rail]').forEach(installLoopContentRail);
+</script>

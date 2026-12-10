@@ -1,28 +1,59 @@
-<button type="button" id="scheme" aria-label="Switch color theme">
+---
+import type { ThemeConfig } from '../lib/site/theme';
+interface Props { config: ThemeConfig; id?: string }
+const { config: { storageKey, changeEvent = 'site-theme-change' }, id = 'scheme' } = Astro.props;
+---
+<button type="button" id={id} data-theme-toggle data-theme-key={storageKey} data-theme-event={changeEvent} aria-label="Switch color theme">
   <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-    <path class="moon" d="M20.9 13.1A9 9 0 0 1 10.9 3a9 9 0 1 0 10 10.1Z"/>
-    <g class="sun" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></g>
+    <path class="moon" data-theme-moon d="M20.9 13.1A9 9 0 0 1 10.9 3a9 9 0 1 0 10 10.1Z"/>
+    <g class="sun" data-theme-sun hidden><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></g>
   </svg>
 </button>
 <script>
-const btn=document.querySelector<HTMLButtonElement>('#scheme')!,root=document.documentElement;
-const system=matchMedia('(prefers-color-scheme: dark)'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
-const dark=()=>root.dataset.theme==='dark'||(root.dataset.theme!=='light' && system.matches);
-function reflect(){
- const d=dark();btn.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');btn.title=btn.getAttribute('aria-label')!;
- btn.querySelector('.sun')!.toggleAttribute('hidden',!d);btn.querySelector('.moon')!.toggleAttribute('hidden',d);
+const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]'));
+const root = document.documentElement;
+const system = matchMedia('(prefers-color-scheme: dark)');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const dark = () => root.dataset.theme === 'dark' || (root.dataset.theme !== 'light' && system.matches);
+function reflect() {
+  const isDark = dark();
+  for (const btn of buttons) {
+    const label = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+    btn.setAttribute('aria-label', label);
+    btn.title = label;
+    btn.querySelector('[data-theme-sun]')!.toggleAttribute('hidden', !isDark);
+    btn.querySelector('[data-theme-moon]')!.toggleAttribute('hidden', isDark);
+  }
 }
-let timeout:number;
-btn.onclick=()=>{
- const next=dark()?'light':'dark';
- const update=()=>{root.dataset.theme=next;try{localStorage.setItem('raycal-color-scheme',next)}catch{};reflect();document.dispatchEvent(new Event('usf-theme-change'))};
- if(!reduce.matches && document.startViewTransition){document.startViewTransition(update);return}
- if(!reduce.matches){root.classList.add('usf-theme-transition-colors');clearTimeout(timeout);timeout=window.setTimeout(()=>root.classList.remove('usf-theme-transition-colors'),400)}
- update();
-};
-system.addEventListener('change',()=>{if(!['dark','light'].includes(root.dataset.theme||'')){reflect();document.dispatchEvent(new Event('usf-theme-change'))}});reflect();
+function notify() {
+  for (const name of new Set(buttons.map(btn => btn.dataset.themeEvent!))) {
+    document.dispatchEvent(new Event(name));
+  }
+}
+let timeout: number;
+for (const btn of buttons) btn.addEventListener('click', () => {
+  const next = dark() ? 'light' : 'dark';
+  const update = () => {
+    root.dataset.theme = next;
+    try { localStorage.setItem(btn.dataset.themeKey!, next); } catch {}
+    reflect();
+    notify();
+  };
+  if (!reduce.matches && document.startViewTransition) { document.startViewTransition(update); return; }
+  if (!reduce.matches) {
+    root.classList.add('site-theme-transition-colors');
+    clearTimeout(timeout);
+    timeout = window.setTimeout(() => root.classList.remove('site-theme-transition-colors'), 400);
+  }
+  update();
+});
+system.addEventListener('change', () => {
+  if (!['dark','light'].includes(root.dataset.theme || '')) { reflect(); notify(); }
+});
+reflect();
 </script>
 <style>
-#scheme{display:grid;place-items:center;inline-size:44px;block-size:44px;padding:0;border:0;border-radius:var(--corner-circle);background:transparent;color:var(--fg);flex:none}
-#scheme:hover{background:var(--bg2)}
+[data-theme-toggle]{display:grid;place-items:center;inline-size:44px;block-size:44px;padding:0;border:0;border-radius:var(--corner-circle,50%);background:transparent;color:var(--fg,CanvasText);flex:none;cursor:pointer}
+[data-theme-toggle]:hover{background:var(--bg2,ButtonFace)}
+[data-theme-toggle] [hidden]{display:none!important}
 </style>

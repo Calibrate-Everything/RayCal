@@ -44,6 +44,7 @@ jobs:
           fi
       - name: Ensure ffprobe is available for encoded dimension checks
         run: command -v ffprobe || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
+      - run: node tools/check-module-boundaries.mjs
       - run: npm run build
       - name: Verify static Pages output and project-relative assets
         run: |

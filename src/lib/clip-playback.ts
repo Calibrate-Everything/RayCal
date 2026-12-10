@@ -7,6 +7,7 @@ type Playback = {
   preview: boolean;
   engine?: Hls;
   recovered?: boolean;
+  dataCapped?: boolean;
   playing?: boolean;
 };
 
@@ -189,7 +190,10 @@ export function installClips() {
       });
       hls.attachMedia(v);
       hls.loadSource(source);
-      if (saveData()) hls.autoLevelCapping = 0;
+      if (saveData()) {
+        hls.autoLevelCapping = 0;
+        session.dataCapped = true;
+      }
       play(el, session);
     } catch {
       fallback(el, session);
@@ -270,10 +274,13 @@ export function installClips() {
   for (const event of ['pause', 'ended']) document.addEventListener(event, schedule, true);
   function preferenceChanged() {
     if (conserve() && selected && sessions.get(selected)?.preview) clear();
-    for (const session of sessions.values()) {
+    const saving = Boolean(saveData());
+    for (const [el, session] of sessions) {
       if (!session.engine) continue;
-      session.engine.capLevelToPlayerSize = !saveData();
-      if (saveData()) session.engine.autoLevelCapping = 0;
+      if (session.dataCapped && !saving) session.engine.autoLevelCapping = -1;
+      session.engine.capLevelToPlayerSize = !saving && el.dataset.quality !== 'top';
+      if (saving) session.engine.autoLevelCapping = 0;
+      session.dataCapped = saving;
     }
     schedule();
   }

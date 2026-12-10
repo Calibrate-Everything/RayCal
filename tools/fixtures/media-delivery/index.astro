@@ -1,0 +1,39 @@
+---
+import Clip from '../components/Clip.astro';
+import ResponsiveStill from '../components/ResponsiveStill.astro';
+import ImageLightboxDialog from '../components/ImageLightboxDialog.astro';
+import { clipFromManifest, stillFromManifest } from '../lib/media-manifest';
+import manifest from '../../public/demo-media/manifest.json';
+
+const url = (path: string) => import.meta.env.BASE_URL.replace(/\/$/, '') + path;
+const still = stillFromManifest(manifest, 'still', url, 640);
+const motion = clipFromManifest(manifest, {poster: 'poster', mp4: 'motion'}, url);
+---
+<html lang="en">
+  <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Media delivery test</title></head>
+  <body>
+    <main>
+      <h1>Responsive media</h1>
+      <button id="inspect-still" type="button" aria-haspopup="dialog" aria-label="Enlarge color chart">
+        <ResponsiveStill media={still} alt="Color chart" sizes="(max-width: 480px) 220px, 600px"/>
+      </button>
+      <Clip media={motion} title="Moving color chart" sizes="(max-width: 480px) 95vw, 640px" quality startQuality="top"/>
+    </main>
+    <ImageLightboxDialog/>
+  </body>
+</html>
+<style>
+  main { max-width:640px; margin:auto }
+  button { display:block; padding:0; margin-bottom:1rem; border:none; width:600px; max-width:100% }
+  @media (max-width:480px) { button { width:220px } }
+</style>
+<script>
+import { setupImageLightbox } from '../lib/site/image-lightbox.js';
+import { describeResponsiveStill } from '../lib/site/responsive-still.js';
+
+const trigger = document.querySelector<HTMLButtonElement>('#inspect-still')!;
+const lightbox = setupImageLightbox(document.querySelector('#image-lightbox'));
+trigger.onclick = () => lightbox?.open(
+  describeResponsiveStill(trigger.querySelector('img')), {opener: trigger},
+);
+</script>
