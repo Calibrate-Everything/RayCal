@@ -80,6 +80,8 @@ export function installClips() {
   function fallback(el: HTMLElement, session: Playback) {
     if (sessions.get(el) !== session || session.transport === 'mp4') return;
     const v = video(el);
+    const menu = qualityMenu(el);
+    if (menu) { menu.hidden = true; const select = menu.querySelector('select'); if (select) select.onchange = null; }
     const time = v.currentTime;
     const resume = !session.playing || !v.paused;
     session.transport = 'mp4';
@@ -127,10 +129,13 @@ export function installClips() {
       if (sessions.get(el) !== session) return;
       if (!HlsClient.isSupported()) { fallback(el, session); return }
       const top = el.dataset.quality === 'top';
+      // This is a start preference, not a manual lock. Let measured throughput
+      // take over; don't spend the first segment probing HD on a known slow link.
+      const preferHD = top && !saveData() && !/^(slow-2g|2g|3g)$/.test(network()?.effectiveType || '');
       const hls = new HlsClient({
         // Films start at their highest tier rather than one matched to the player's size.
         capLevelToPlayerSize: !saveData() && !top,
-        ...(top && !saveData() ? {abrEwmaDefaultEstimate: 8_000_000} : {}),
+        ...(preferHD ? {abrEwmaDefaultEstimate: 8_000_000} : {}),
         backBufferLength: 20,
         // Avoid prefetching an entire short demo, and let bandwidth changes
         // affect the next few downloads instead of a deeply buffered stream.
@@ -153,7 +158,7 @@ export function installClips() {
       if (top) {
         hls.on(HlsClient.Events.MANIFEST_PARSED, (_event, data) => {
           if (sessions.get(el) !== session || session.engine !== hls) return;
-          if (!saveData()) hls.startLevel = data.levels.length - 1;
+          if (preferHD) hls.startLevel = data.levels.length - 1;
           offerQualities(el, hls, data.levels);
         });
       }

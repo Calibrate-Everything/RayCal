@@ -9,7 +9,7 @@ import sys
 
 from_build = runpy.run_path(str(Path(__file__).with_name("build-clip-hls.py")))
 clip_ids = from_build["clip_ids"]()
-ladder = lambda clip: [width for width, _, _ in from_build["LADDERS"].get(clip, from_build["HIGH"])]
+ladder = from_build["renditions"]
 rates = from_build["measured_rates"]
 codec = from_build["h264_codec"]
 
@@ -123,10 +123,11 @@ def check(root):
         widths = ladder(clip)
         assert len(stream) == 2 * len(widths), clip
         previous_peak, timeline = 0, None
-        for width, desc, relative in zip(widths, stream[::2], stream[1::2]):
-            expected_height = width * 9 // 16
+        for (width, expected_height, _, _), desc, relative in zip(widths, stream[::2], stream[1::2]):
             assert relative == f"{width}/index.m3u8", (clip, relative)
             playlist = parent / relative
+            actual, = from_build["probe"](playlist.with_name("init.mp4"), "width,height", "v:0")
+            assert (actual["width"], actual["height"]) == (width, expected_height), playlist
             durations = check_media(playlist, True)
             if timeline is not None:
                 assert timeline == durations, (clip, width)

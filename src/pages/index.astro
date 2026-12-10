@@ -50,25 +50,64 @@ const shareImage = new URL('cover/raycal-share.jpg',canonical).href;
 <Results/>
 <Explorer/>
 <section id="citation" class="block"><div class="wrap"><h2>Cite <BrandText/></h2><button id="copy">Copy BibTeX</button><pre><code id="bib"><BrandText text={bib}/></code></pre></div></section>
-</main><footer class="wrap">© 2026 the authors · Web video sources: NASA and Pexels. <a href={base+'credits/media.txt'}>Media credits</a> · <a href={base+'licenses/README.txt'}>Software notices</a> · <a href={base+'results.json'}>Results data</a> · <a href={base+'llms.txt'}>Research guide</a> · <a href={base+'citation.bib'}>BibTeX</a> · <a href="#top">Back to top ↑</a></footer>
+</main>
+<footer class="wrap site-footer">
+  <p>© 2026 the authors · Web video sources: NASA and Pexels.</p>
+  <nav aria-label="Project resources">
+    <a href={base+'credits/media.txt'}>Media credits</a><a href={base+'licenses/README.txt'}>Software notices</a>
+    <a href={base+'results.json'}>Results data</a><a href={base+'llms.txt'}>Research guide</a><a href={base+'citation.bib'}>BibTeX</a>
+  </nav>
+</footer>
+<a class="back-to-top" href="#top" aria-label="Back to top" title="Back to top" hidden>
+  <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg>
+</a>
 <ImageLightbox/>
 <script>document.querySelector('#copy')?.addEventListener('click',async(e)=>{try{await navigator.clipboard.writeText(document.querySelector('#bib')!.textContent!);(document.querySelector('#copy') as HTMLElement).textContent='Copied'}catch{const s=getSelection(),r=document.createRange();r.selectNodeContents(document.querySelector('#bib')!);s?.removeAllRanges();s?.addRange(r)}})</script>
 <script>
 import {setupHero} from '../lib/hero.js';
 setupHero(document.querySelector('[data-hero]'));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const back=document.querySelector<HTMLAnchorElement>('.back-to-top')!;
+function showBack(){back.hidden=scrollY<Math.min(240,innerHeight*.4)}
+back.addEventListener('click',e=>{
+ if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ e.preventDefault();
+ document.querySelector<HTMLElement>('.section-nav .wordmark')?.focus({preventScroll:true});
+ if(location.hash) history.replaceState(history.state,'',location.pathname+location.search);
+ scrollTo({top:0,behavior:reduce.matches?'instant':'smooth'});
+});
+addEventListener('scroll',showBack,{passive:true});addEventListener('pageshow',showBack);showBack();
 const bar=document.querySelector<HTMLElement>('.reading-progress i')!;
 const progress=()=>{const max=document.documentElement.scrollHeight-innerHeight;const fraction=Math.min(1,Math.max(0,max>0?scrollY/max:0));bar.style.clipPath='inset(0 '+(100*(1-fraction))+'% 0 0)'};
 let pending=false;const schedule=()=>{if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;progress()})}};
 addEventListener('scroll',schedule,{passive:true});new ResizeObserver(schedule).observe(document.body);progress();
-// Original site's reveal, without hiding content for no-JS or affecting layout.
+// Observe reading units rather than individual words or interactive controls.
 if(!reduce.matches){
- const ro=new IntersectionObserver(entries=>{for(const {target,isIntersecting} of entries)if(isIntersecting){
-   ro.unobserve(target);
-   if(!reduce.matches)target.animate([{opacity:0,translate:'0 18px'},{opacity:1,translate:'0 0'}],
-    {duration:680,easing:'cubic-bezier(.2,.7,.2,1)'});
- }},{rootMargin:'0px 0px -3% 0px'});
- document.querySelectorAll('main>section>.wrap>h2, main .filmstrip, main #video .clip, main .ray-framework,main .ex-heading, main .ex-panels, main #results>.wrap,main #citation pre').forEach(el=>ro.observe(el));
+ const groups=new Map<Element,Element[]>();
+ const lift=Math.round(Math.min(64,Math.max(34,innerWidth*.05),innerHeight*.095));
+ document.documentElement.style.setProperty('--arrival-lift',lift+'px');
+ const ro=new IntersectionObserver(entries=>{
+   for(const {target,isIntersecting} of entries)if(isIntersecting){
+     ro.unobserve(target);
+
+     if(!reduce.matches) for(const el of groups.get(target) ?? [target]){
+       el.removeAttribute('data-arrival-pending');
+       el.animate([{opacity:.12,translate:'0 '+lift+'px'},{opacity:1,translate:'0 0'}],
+         {id:'section-arrival',duration:740,easing:'cubic-bezier(.22,.58,.22,1)'});
+     }
+   }
+ },{rootMargin:lift+'px 0px'});
+ const units='#paper .cover, .result-highlights > div, #video .clip, #demos .wrap > h2, #wild .wrap > h2, #method .wrap > h2, .filmstrip, .ray-framework, #results .wrap > h2, #results .quant, #explorer .ex-heading, #explorer .ex-filters, #explorer .ex-browse, #explorer .ex-summary, #explorer .ex-panels > figure, #citation .wrap, body > footer';
+ for(const el of document.querySelectorAll(units)){
+   const lead=el.nextElementSibling;
+   if(el.matches('h2') && lead?.matches('.lede,.method-summary'))groups.set(el,[el,lead]);
+   const batch=groups.get(el) ?? [el];
+   // Never rewind something the reader can already see at initialization.
+   if(batch.some(node=>{const r=node.getBoundingClientRect();return r.bottom>0 && r.top<innerHeight}))continue;
+   batch.forEach(node=>node.setAttribute('data-arrival-pending',''));
+   ro.observe(el);
+ }
+ reduce.addEventListener('change',()=>{if(reduce.matches){ro.disconnect();document.querySelectorAll('[data-arrival-pending]').forEach(el=>el.removeAttribute('data-arrival-pending'));document.getAnimations().filter(a=>a.id==='section-arrival').forEach(a=>a.cancel())}});
 }
 const lazySvg=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){for(const img of e.target.querySelectorAll('[data-lazy-href]')) img.setAttribute('href',img.getAttribute('data-lazy-href')!);lazySvg.unobserve(e.target)}}),{rootMargin:'120px'});
 for(const svg of document.querySelectorAll('svg:has([data-lazy-href])'))lazySvg.observe(svg);
@@ -80,4 +119,5 @@ for(const svg of document.querySelectorAll('svg:has([data-lazy-href])'))lazySvg.
 </style>
 
 
+<style is:global>@media(prefers-reduced-motion:no-preference){[data-arrival-pending]{opacity:.12;translate:0 var(--arrival-lift);overflow-anchor:none}}</style>
 <style>.method-summary{width:100%;margin:.6rem 0 1rem;line-height:1.5;text-align:center;text-wrap:balance}</style>

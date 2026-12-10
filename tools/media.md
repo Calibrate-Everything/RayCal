@@ -26,10 +26,10 @@ to rebuild a subset; use `--jobs` to limit parallel encodes. Method/explorer cli
 and the scroll hero are not inputs. Progressive MP4 renditions from the responsive
 manifest remain the fallback.
 
-The three 30 fps AVC renditions (416×234, 768×432, 1280×720) use aligned two-second closed
+The 30 fps AVC renditions (240p, 360p, 480p, 720p, 1080p up to source height, square pixels and aspect preserved to nearest even width) use aligned two-second closed
 GOPs, fragmented MP4, and per-clip measured peak/average bandwidth in the master
 playlist. The overview's losslessly remuxed AAC narration is a single shared alternate
-audio track, not repeated across three video renditions. All URLs are relative within the
+audio track, not repeated across video renditions. All URLs are relative within the
 static HLS package; there is no streaming server or runtime transcoder.
 
 Safari uses native HLS; other supported browsers lazy-load hls.js and its ABR

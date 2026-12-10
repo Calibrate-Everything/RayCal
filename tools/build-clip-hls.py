@@ -13,12 +13,24 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "public/media/hls"
 SEGMENT_SECONDS = 2
 FPS = 30
-# width, CRF, VBV maximum kb/s. A lower tier is useful well below broadband speed.
-LADDER = ((416, 27, 280), (768, 26, 650), (1280, 26, 1700))
-# Every film (the narrated overview and both rails) keeps the lower tiers for slow links but adds its
-# native 1080p and spends more on 720p, so text and thin rays stay sharp. The player starts at the top.
-HIGH = ((416, 27, 280), (768, 25, 900), (1280, 22, 3000), (1920, 21, 6500))
-LADDERS = {}  # per-clip overrides; every clip defaults to HIGH
+# Encoded height (not the nominal width), CRF, maximum kb/s.
+LADDER = ((240, 27, 300), (360, 26, 540), (480, 25, 950),
+          (720, 22, 3000), (1080, 21, 6500))
+LADDERS = {"raycal-video": LADDER[:3] + ((720, 22, 3000), (1080, 21, 6500))}
+
+
+def renditions(clip):
+    src, = probe(ROOT / f"assets/video/{clip}.mp4", "width,height,sample_aspect_ratio", "v:0")
+    sw, sh = src["width"], src["height"]
+    sar = src.get("sample_aspect_ratio", "1:1")
+    if sar not in ("1:1", "N/A"):
+        raise ValueError(f"{clip}: expected square-pixel master; normalize SAR before packaging")
+    ladder = LADDERS.get(clip, LADDER)
+    heights = [row for row in ladder if row[0] <= sh]
+    if not heights:
+        heights = [(sh - sh % 2, *ladder[0][1:])]
+    return [(min(sw - sw % 2, max(2, 2 * round(sw * h / sh / 2))), h, crf, rate)
+            for h, crf, rate in heights]
 
 
 def clip_ids():
@@ -95,10 +107,10 @@ def build(clip, staging):
         audio_peak, audio_avg = measured_rates(target)
         lines += ['#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="narration",NAME="English",LANGUAGE="en",'
                   'DEFAULT=YES,AUTOSELECT=YES,CHANNELS="1",URI="audio/index.m3u8"']
-    for width, crf, limit in LADDERS.get(clip, HIGH):
+    for width, height, crf, limit in renditions(clip):
         target = package(master, parent, str(width), [
             "-map", "0:v:0", "-an", "-filter_threads", "2",
-            "-vf", f"fps={FPS},scale={width}:-2:flags=lanczos,setsar=1",
+            "-vf", f"fps={FPS},scale={width}:{height}:flags=lanczos,setsar=1",
             "-c:v", "libx264", "-threads", "4", "-preset", "medium", "-crf", str(crf),
             "-maxrate", f"{limit}k", "-bufsize", f"{limit}k", "-pix_fmt", "yuv420p",
             "-g", str(FPS * SEGMENT_SECONDS), "-x264-params", "scenecut=0:open-gop=0",

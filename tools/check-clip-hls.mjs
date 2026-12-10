@@ -35,7 +35,14 @@ try {
   assert.deepEqual(requests.filter(hlsRequest), [], 'HLS must not load on arrival or merely viewing the overview');
   await speed(10000000);
   await click(page);
-  await paint(page, 1280, 1);
+  await paint(page, 1920, 1);
+  const menu = page.locator('#video .clip-quality select');
+  assert.equal(await menu.inputValue(), 'auto');
+  assert.deepEqual(await menu.locator('option').allTextContents(), ['Auto','1080p','720p','480p','360p','240p']);
+  await menu.selectOption({label:'480p'});
+  await paint(page, 854, 1);
+  await menu.selectOption('auto');
+  await paint(page, [1280,1920], 2);
   const initial = await inspect(page);
   assert.match(initial.src, /^blob:/);
   assert.equal(initial.muted, false);
@@ -43,10 +50,10 @@ try {
   assert.ok(await page.locator('#video video').evaluate(v => v.webkitAudioDecodedByteCount > 0),
     'AAC narration did not decode');
   await speed(550000);
-  await paint(page, 416, initial.time + 3);
+  await paint(page, 426, initial.time + 3);
   const slow = await inspect(page);
   await speed(10000000);
-  await paint(page, [768, 1280], slow.time + 3);
+  await paint(page, [640, 854, 1280, 1920], slow.time + 3);
   const recovered = await inspect(page);
   assert.equal(initial.src, slow.src);
   assert.equal(initial.src, recovered.src, 'switched playback sources rather than adapting in-session');
@@ -81,6 +88,7 @@ try {
   await paint(interrupted, undefined, 96.4);
   assert.match((await inspect(interrupted)).src, /\/raycal-video-1280\.mp4$/);
   console.log('Chromium fatal mid-playback fragment failure resumed the MP4 after the 96 s seek.');
+  assert.ok(await interrupted.locator('#video .clip-quality').isHidden());
   await interrupted.close();
 
   const conserve = await browser.newPage({viewport: {width: 1440, height: 1050}});
@@ -96,9 +104,9 @@ try {
   assert.equal(await conserve.locator('.rail video[src]').count(), 0);
   await conserve.locator(overview).evaluate(el => el.scrollIntoView({block: 'center', behavior: 'instant'}));
   await click(conserve);
-  await paint(conserve, 416, .2);
-  assert.deepEqual([...new Set(metered.map(p => p.match(widthPattern)?.[1]).filter(Boolean))], ['416']);
-  console.log('Chromium Save-Data: no rail autoplay/stream requests; explicit playback capped at 416×234.');
+  await paint(conserve, 426, .2);
+  assert.deepEqual([...new Set(metered.map(p => p.match(widthPattern)?.[1]).filter(Boolean))], ['426']);
+  console.log('Chromium Save-Data: no rail autoplay/stream requests; explicit playback capped at 426×240.');
   await conserve.close();
 } finally {
   await browser.close();
