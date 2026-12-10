@@ -14,6 +14,8 @@ import MethodObjective from './MethodObjective.astro';
 import RayInfluence from './RayInfluence.astro';
 import InlineOptimization from './InlineOptimization.astro';
 import { readFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+const instance = 'rf-' + randomUUID();
 const {regions}=JSON.parse(readFileSync('public/fig/method/layout.json','utf8')) as {regions:Record<string,number[]>};
 const {tiles}=JSON.parse(readFileSync('public/fig/method/paper-detail.json','utf8')) as {tiles:Record<string,{box:number[];file:string}>};
 const base=import.meta.env.BASE_URL.replace(/\/$/,'')+'/fig/method/';
@@ -36,26 +38,26 @@ const stages=[
 const box=(id:string)=>regions[id];
 const labelStage=(cx:number,cy:number,text:string)=>['Updated','Geometry'].includes(text)?'state':text==='Optimize'?'joint':stages.find(s=>{const [x,y,w,h]=box(s.id);return cx>=x&&cx<=x+w&&cy>=y&&cy<=y+h})?.id;
 ---
-<div class="ray-framework" data-ray-framework>
+<ray-framework class="ray-framework" data-ray-framework data-interactive-figure>
   <div class="rf-tools">
     <div><p class="rf-guide">Select a stage in the diagram to explore.</p></div>
   </div>
   <div data-overview>
     <svg viewBox="0 0 2100 920" class="rf-map" role="group" aria-label="RayCal framework: select a stage for its explanation">
       <g class="rf-scene">
-      <g mask="url(#rf-spotlight)">
+      <g mask={`url(#${instance}-spotlight)`}>
       <image class="rf-art" data-rf-src={img('paper-art.webp')} data-rf-phone={img('paper-art-phone.webp')} width="2100" height="920" aria-hidden="true"/>
       <g class="rf-detail-art" aria-hidden="true"/>
       <image class="rf-mask-inset" data-rf-src={img('figure-mask')} x={2258/1.2} y={744/1.2} width={195/1.2} height={195/1.2} aria-hidden="true"/>
-      {stages.map(s=>{const [x,y,width,height]=box(s.id);return <rect class="rf-target" data-stage={s.id} data-tile={img(tiles[s.id].file)} data-tile-box={tiles[s.id].box.join(' ')} x={x} y={y} width={width} height={height} rx="24" tabindex="0" role="button" aria-expanded="false" aria-controls={'rf-detail-'+s.id} aria-label={'Inspect '+s.title}/>})}
+      {stages.map(s=>{const [x,y,width,height]=box(s.id);return <rect class="rf-target" data-stage={s.id} data-figure-trigger={s.id} data-figure-label={s.title} data-tile={img(tiles[s.id].file)} data-tile-box={tiles[s.id].box.join(' ')} x={x} y={y} width={width} height={height} rx="24" tabindex="0" role="button" aria-expanded="false" aria-controls={instance+'-detail-'+s.id} aria-label={'Inspect '+s.title}/>})}
       {labels.filter(t=>t.text!=='RayCal').map(t=><text data-label-stage={labelStage(t.x,t.y,t.text)} x={t.x} y={t.y} font-size={t.size} font-style={t.italic?'italic':'normal'} textLength={t.width} lengthAdjust="spacingAndGlyphs">{t.text}</text>)}
       </g>
       <defs>
-        <clipPath id="rf-preview-clip"><path fill-rule="evenodd" clip-rule="evenodd" data-rf-cut/></clipPath>
-        <filter id="rf-soft-edge" x="-24%" y="-24%" width="148%" height="148%"><feGaussianBlur stdDeviation="8"/></filter>
-        <mask id="rf-spotlight" maskUnits="userSpaceOnUse" x="0" y="0" width="2100" height="920">
+        <clipPath id={instance+'-preview-clip'}><path fill-rule="evenodd" clip-rule="evenodd" data-rf-cut/></clipPath>
+        <filter id={instance+'-soft-edge'} x="-24%" y="-24%" width="148%" height="148%"><feGaussianBlur stdDeviation="8"/></filter>
+        <mask id={instance+'-spotlight'} maskUnits="userSpaceOnUse" x="0" y="0" width="2100" height="920">
           <rect class="rf-level" width="2100" height="920" fill="white"/>
-          {stages.map(s=>{const [x,y,width,height]=box(s.id);return <rect fill="white" data-hole={s.id} x={x-8} y={y-8} width={width+16} height={height+16} rx="24" filter="url(#rf-soft-edge)"/>})}
+          {stages.map(s=>{const [x,y,width,height]=box(s.id);return <rect fill="white" data-hole={s.id} x={x-8} y={y-8} width={width+16} height={height+16} rx="24" filter={`url(#${instance}-soft-edge)`}/>})}
         </mask>
       </defs>
       <circle class="rf-pulse" cx="1232" cy="240" r="15" aria-hidden="true"/>
@@ -64,8 +66,8 @@ const labelStage=(cx:number,cy:number,text:string)=>['Updated','Geometry'].inclu
     <div class="rf-tracks-mark"><BrandLogo placement="framework"/></div>
   </div>
   <div class="rf-caption"><div><p><strong><BrandText/> framework.</strong> In the inner loop, Iterative Track Admission (ITA) retests pending tracks as bundle adjustment refines the ray map, camera poses and landmarks. In the outer loop, Progressive Retracking (PR) uses the updated map to find new correspondences.</p></div></div>
-  <div class="rf-accordion">
-  {stages.map(s=><div class="rf-close" id={'rf-detail-'+s.id} data-detail={s.id} hidden>
+  <div class="rf-accordion" data-rf-stack>
+  {stages.map(s=><div class="rf-close" id={instance+'-detail-'+s.id} data-detail={s.id} data-figure-panel={s.id} hidden>
     {!['ray','state'].includes(s.id) && <div class="rf-story"><h3>{s.title}</h3><p><BrandText text={s.body}/></p>
       {s.id==='initial'&&<p class="rf-note-body">Each candidate gets 30 iterations with its own admitted tracks. <BrandText/> ranks the fits by their pixel-noise data term, without candidate-specific priors. If the runner-up scores at most three times the best, both get up to 90 iterations total. The map with the lowest score starts the full optimization.</p>}
       {s.id==='joint'&&<p class="rf-note-body"><i>θ</i> controls the ray map; <i>z</i> contains the poses and landmarks. The inverse ray map π projects a direction <i>d</i> to a pixel. The covariance factor <i>L</i> sets the scale of the residual, ρ limits outlier influence, and ℛ regularizes the fit.</p>}
@@ -86,183 +88,22 @@ const labelStage=(cx:number,cy:number,text:string)=>['Updated','Geometry'].inclu
     </div>
   </div>)}
   </div>
-  <span class="rf-sr" aria-live="polite" data-announce></span>
-</div>
+  <span class="rf-sr" role="status" aria-atomic="true" data-figure-status></span>
+</ray-framework>
 <script>
-  import {neighbor} from '../lib/framework-neighbor.js';
-  document.querySelectorAll<HTMLElement>('[data-ray-framework]').forEach(root=>{
+  import {mountRayFramework} from '../lib/ray-framework';
 
-    const overview=root.querySelector<HTMLElement>('[data-overview]')!;
-    const diagram=root.querySelector<SVGSVGElement>('.rf-map')!;
-    const scene=diagram.querySelector<SVGGElement>('.rf-scene')!;
-    const targets=Array.from(diagram.querySelectorAll<SVGRectElement>('[data-stage]'));
-    const mobile=matchMedia('(max-width: 767px)');
-    const preview=diagram.querySelector<SVGImageElement>('.rf-art')!;
-    const inset=diagram.querySelector<SVGImageElement>('.rf-mask-inset')!;
-    const detail=diagram.querySelector<SVGGElement>('.rf-detail-art')!;
-    const cut=diagram.querySelector<SVGPathElement>('[data-rf-cut]')!;
-    const W=2100,H=920;
-    let previewWidth=0;
-    function loadOverview(){
-      if(previewWidth)return;
-      const phone=mobile.matches&&overview.clientWidth*devicePixelRatio<=1680;
-      previewWidth=phone?1680:2520;
-      diagram.classList.add('rf-near');
-      preview.setAttribute('href',(phone?preview.dataset.rfPhone:preview.dataset.rfSrc)!);
-      inset.setAttribute('href',inset.dataset.rfSrc!);
-    }
-    const load=new IntersectionObserver(entries=>{if(!entries.some(e=>e.isIntersecting))return;
-      loadOverview();load.disconnect();
-    },{rootMargin:'180px'});load.observe(overview);
-    function sharpen(target?:SVGRectElement, scale=1){
-      const required=overview.clientWidth*scale*devicePixelRatio*(visualViewport?.scale??1);
-      const url=target&&required>previewWidth?target.dataset.tile:undefined;
-      if(url===detail.firstElementChild?.getAttribute('href'))return;
-      // Keep the overview in place until the selected tile has loaded.
-      // Cutting out that rectangle avoids doubling the native translucent glass.
-      preview.removeAttribute('clip-path');
-      detail.replaceChildren();
-      if(!target||!url)return;
-      const [x,y,w,h]=target.dataset.tileBox!.split(' ').map(Number);
-      const tile=document.createElementNS('http://www.w3.org/2000/svg','image');
-      for(const [key,value] of Object.entries({x,y,width:w,height:h,opacity:0}))tile.setAttribute(key,String(value));
-      tile.addEventListener('load',()=>{
-        if(tile.parentNode!==detail)return;
-        cut.setAttribute('d',`M0 0H${W}V${H}H0Z M${x} ${y}h${w}v${h}h${-w}Z`);
-        preview.setAttribute('clip-path','url(#rf-preview-clip)');
-        tile.removeAttribute('opacity');
-      },{once:true});
-      tile.addEventListener('error',()=>tile.remove(),{once:true});
-      detail.append(tile);
-      tile.setAttribute('href',url);
-    }
-    let active='', hovered='';
-    const key='raycal-framework-hint-v2';
-    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-    const seen=(k:string)=>{try{return sessionStorage.getItem(k)==='1'}catch{return false}};
-    const mark=(k:string)=>{try{sessionStorage.setItem(k,'1')}catch{}};
-    if(seen(key))root.dataset.explored='';
-    function spotlight(){
-      const primary=active||hovered;
-      root.style.setProperty('--level',primary?(active?'.25':'.5'):'1');
-      diagram.querySelectorAll<SVGRectElement>('[data-hole]').forEach(el=>{
-        el.style.fillOpacity=el.dataset.hole===primary?'1':el.dataset.hole===hovered?'.72':'0';
-      });
-    }
-    function zoom(){
-      const target=targets.find(el=>el.dataset.stage===active);
-      if(!mobile.matches||!target||peeking){scene.style.transform='none';overview.style.paddingBlock='0%';sharpen();return;}
-      loadOverview();
-      const b=target.getBBox();
-      // USF mobileZoom: center and scale the original drawing, adding block
-      // space for tall regions. Desktop always shows the complete drawing.
-      const scale=Math.max(1,Math.min(.9*W/b.width,3,(innerHeight*.24)*W/overview.clientWidth/(b.height+36)));
-      const cx=(b.x+b.width/2)/W,cy=(b.y+b.height/2)/H;
-      const dx=50-100*cx,dy=50-100*cy;
-      const clamp=(v:number,max:number)=>Math.max(-max,Math.min(max,v));
-      const maxShift=50*(1-1/scale);
-      scene.style.transform='scale('+scale+') translate('+clamp(dx,maxShift)+'%, '+clamp(dy,maxShift)+'%)';
-      overview.style.paddingBlock=Math.max(0,(scale*(b.height+36)-H)/2/W*100)+'%';
-      sharpen(target,scale);
-    }
-    const deck=root.querySelector<HTMLElement>('.rf-accordion')!;
-    const panels=Array.from(deck.querySelectorAll<HTMLElement>('[data-detail]'));
-    const motion=new Map<HTMLElement,Animation>();
-    let slide:Animation|null=null, peeking=false, peekTimer=0;
-    function fit(){
-      const next=panels.find(el=>el.dataset.detail===active);
-      const to=next?Math.min(next.offsetHeight,peeking?108:Infinity):0;
-      const from=deck.getBoundingClientRect().height;
-      slide?.cancel(); slide=null;
-      deck.style.height=to+'px';
-      if(!reduced.matches&&Math.abs(from-to)>.5){
-        const anim=deck.animate([{height:from+'px'},{height:to+'px'}],{duration:460,easing:'cubic-bezier(.25,.8,.25,1)'});
-        slide=anim;anim.onfinish=()=>{if(slide===anim){slide=null;root.removeAttribute('data-moving')}};
-      }else root.removeAttribute('data-moving');
-    }
-    const size=new ResizeObserver(entries=>{
-      if(entries.some(e=>(e.target as HTMLElement).dataset.detail===active&&
-        !peeking&&Math.abs((e.target as HTMLElement).offsetHeight-parseFloat(deck.style.height||'0'))>1))fit();
+  if (!customElements.get('ray-framework')) {
+    customElements.define('ray-framework', class extends HTMLElement {
+      cleanup?: () => void;
+      connectedCallback(){ this.cleanup ??= mountRayFramework(this); }
+      disconnectedCallback(){ this.cleanup?.(); this.cleanup = undefined; }
     });
-    panels.forEach(el=>size.observe(el));
-    function show(id:string,automatic=false){
-      clearTimeout(peekTimer);
-      peeking=automatic&&!!id;
-      root.toggleAttribute('data-peek',peeking);
-      if(!automatic){root.dataset.explored='';mark(key)}
-      active=id; root.querySelector('.rf-caption')!.setAttribute('aria-hidden',String(!!id&&!peeking)); root.toggleAttribute('data-active',!!id);root.dataset.moving='';
-      panels.forEach(el=>{
-        const incoming=el.dataset.detail===id;
-        if(el.hidden&&!incoming)return;
-        const from=el.hidden?0:Number(getComputedStyle(el).opacity);
-        motion.get(el)?.cancel();motion.delete(el);
-        el.hidden=false;el.inert=!incoming||peeking;el.setAttribute('aria-hidden',String(el.inert));
-        el.style.opacity=incoming?'1':'0';
-        if(reduced.matches){el.hidden=!incoming;return;}
-        const fade=el.animate([{opacity:from},{opacity:incoming?1:0}],{
-          duration:incoming?320:240,easing:'ease-in-out'
-        });motion.set(el,fade);
-        fade.onfinish=()=>{if(motion.get(el)===fade){el.hidden=!incoming;motion.delete(el)}};
-      });
-      fit();
-      targets.forEach(el=>el.setAttribute('aria-expanded',String(el.dataset.stage===id&&!peeking)));
-      zoom();spotlight();
-      if(!automatic)root.querySelector('[data-announce]')!.textContent=targets.find(t=>t.dataset.stage===id)?.getAttribute('aria-label')?.replace(/^Inspect /,'')??'Full framework';
-    }
-    // Same one-time affordance as USF: tease a real panel as the overview ends.
-    // A pointer or keyboard selection always supersedes the demo.
-    const peek=new IntersectionObserver(([e])=>{
-      if(!e.isIntersecting)return;
-      peek.disconnect();
-      if(seen(key)||seen(key+'-peek')||reduced.matches)return;
-      mark(key+'-peek');
-      peekTimer=window.setTimeout(()=>{
-        if(active||seen(key)||document.hidden||e.target.getBoundingClientRect().bottom<0)return;
-        show('ray',true); peekTimer=window.setTimeout(()=>show('',true),920);
-      },500);
-    },{rootMargin:'0px 0px -48px',threshold:.7});
-    peek.observe(root.querySelector('.rf-caption')!);
-    mobile.addEventListener('change',zoom);
-    window.addEventListener('resize',()=>{if(active&&!peeking)zoom();});
-    visualViewport?.addEventListener('resize',()=>{if(active&&!peeking)zoom();});
-    function step(dx:number,dy:number){
-      const next=neighbor(targets.map(el=>({id:el.dataset.stage!,box:el.getBBox()})),active,dx,dy);
-      if(next)show(next);
-    }
-    let suppressClick=false;
-    root.addEventListener('pointerdown',()=>root.dataset.modality='pointer');
-    document.addEventListener('keydown',()=>root.dataset.modality='keyboard',{capture:true});
-    targets.forEach(el=>{
-      const id=el.dataset.stage!;
-      el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hovered=id;spotlight();}});
-      el.addEventListener('pointerleave',()=>{hovered='';spotlight();});
-      el.addEventListener('focus',()=>{hovered=id;spotlight();});
-      el.addEventListener('blur',()=>{hovered='';spotlight();});
-      el.addEventListener('click',()=>{if(!suppressClick)show(active===id&&!peeking?'':id);});
-      el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(active===id&&!peeking?'':id);}});
-    });
-    diagram.querySelectorAll<SVGTextElement>('[data-label-stage]').forEach(el=>{
-      const id=el.dataset.labelStage!;
-      el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hovered=id;spotlight();}});
-      el.addEventListener('pointerleave',()=>{hovered='';spotlight();});
-      el.addEventListener('click',()=>{if(!suppressClick&&!window.getSelection()?.toString())show(active===id&&!peeking?'':id);});
-    });
-    function close(){const trigger=targets.find(el=>el.dataset.stage===active);show('');trigger?.focus({preventScroll:true});hovered='';spotlight();}
-    root.addEventListener('keydown',e=>{if(e.key==='Escape'&&active)close();});
-    let start:Touch|null=null;
-    overview.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null;},{passive:true});
-    overview.addEventListener('touchcancel',()=>{start=null},{passive:true});
-    overview.addEventListener('touchend',e=>{
-      if(!active||!start||!mobile.matches)return;
-      const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;
-      start=null;if(Math.hypot(dx,dy)<36)return;
-      suppressClick=true;setTimeout(()=>suppressClick=false,400);step(-dx,-dy);
-    },{passive:true});
-  });
+  }
 </script>
 <style>
 @font-face{font-family:RayMethodNoto;src:url("./method-assets/noto-sans-latin.woff2") format("woff2");font-style:normal;font-weight:100 900;font-display:swap}
-.ray-framework{--curve:cubic-bezier(.25,.46,.45,.94);color:var(--fg);min-width:0;isolation:isolate}
+.ray-framework{display:block;--curve:cubic-bezier(.25,.46,.45,.94);color:var(--fg);min-width:0;isolation:isolate}
 .ray-framework [hidden]{display:none!important}
 .rf-tools{text-align:center;margin:.6rem auto}
 .rf-guide,.rf-caption p{font-size:.9rem;color:var(--muted);margin:0}
@@ -282,7 +123,6 @@ const labelStage=(cx:number,cy:number,text:string)=>['Updated','Geometry'].inclu
 .rf-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
 @media(prefers-reduced-motion:reduce){.ray-framework *{transition:none!important;animation:none!important}.rf-pulse{opacity:.45}}
-.ray-framework[data-modality=pointer] .rf-target:focus{stroke:none;outline:none}
 .rf-map{margin-inline:auto}
 /* Keep the section boundary fixed and let its heading settle upward in place.
    Scroll anchoring a focused SVG target would otherwise drag the document

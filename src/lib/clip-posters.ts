@@ -1,12 +1,13 @@
 // The caller decides when a deferred image is close enough to load. Don't
 // leave the request to native lazy loading after assigning a source.
 export function loadPoster(img: HTMLImageElement) {
-  if (!img.dataset.srcset || img.hasAttribute('srcset')) return;
-  img.srcset = img.dataset.srcset;
-  img.src = img.dataset.src!;
+  const {src, srcset} = img.dataset;
+  if (!src || img.hasAttribute('src')) return;
+  if (srcset) img.srcset = srcset;
+  img.src = src;
 }
 
-export function observePosters(images: NodeListOf<HTMLImageElement>) {
+export function observePosters(images: Iterable<HTMLImageElement>) {
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) if (entry.isIntersecting) {
       const img = entry.target as HTMLImageElement;
@@ -14,5 +15,5 @@ export function observePosters(images: NodeListOf<HTMLImageElement>) {
       observer.unobserve(img);
     }
   }, {rootMargin:'200px 0px'});
-  images.forEach(img => observer.observe(img));
+  for (const img of images) observer.observe(img);
 }

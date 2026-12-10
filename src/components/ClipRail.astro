@@ -1,29 +1,39 @@
 ---
 import Clip from './Clip.astro';
+import type { ClipMedia } from '../lib/media-manifest';
+
+interface Props {
+  clips: readonly { title: string; caption?: string; media: ClipMedia }[];
+  label: string;
+  cyclic?: boolean;
+  autoPreview?: boolean;
+  autoAdvance?: boolean;
+}
 // Adapted from Tom-Notch/USF website@fcf9c7a, Carousel + CarouselSlide (public/licenses/USF.txt).
-const { clips, label, cyclic = true } = Astro.props;
+const { clips, label, cyclic = true, autoPreview = true, autoAdvance = true } = Astro.props;
 // Start on the first clip; a cyclic rail still shows the last clip as the left neighbour.
 const initial = 0;
 ---
-<section class="filmstrip" data-cyclic={cyclic && clips.length > 1 ? "true" : "false"} aria-label={label} aria-roledescription="carousel">
+{clips.length > 0 && <section class="filmstrip" data-clip-rail data-auto-advance={autoAdvance ? 'true' : 'false'} data-cyclic={cyclic && clips.length > 1 ? "true" : "false"} aria-label={label} aria-roledescription="carousel">
   <noscript><style is:inline>.filmstrip img[data-src]{display:none}</style></noscript>
   <div class="paging" role="group" aria-label={'Browse ' + label}>
     <button class="arrow" data-prev type="button" aria-label={'Previous ' + label} disabled={clips.length <= 1 || (!cyclic && initial === 0)}>‹</button>
-    <div class="dots">{clips.map(([,title], i) => <button class="dot" type="button" aria-label={`Show ${i+1}: ${title}`} aria-current={i === initial ? 'true' : undefined}><span></span></button>)}</div>
+    <div class="dots">{clips.map(({title}, i) => <button class="dot" type="button" aria-label={`Show ${i+1}: ${title}`} aria-current={i === initial ? 'true' : undefined}><span></span></button>)}</div>
     <button class="arrow" data-next type="button" aria-label={'Next ' + label} disabled={clips.length <= 1}>›</button>
   </div>
-  <div class="rail" tabindex="0" role="group" aria-label={label + ' slides'}>
-    {clips.map(([id,title,sub], i) => <article class="slide" aria-roledescription="slide" aria-label={`${i+1} of ${clips.length}: ${title}`}>
-      <Clip deferPoster id={id} title={title} sizes="(max-width: 760px) calc(100vw - 48px), min(960px, calc(100vw - 48px), max(320px, calc((100svh - 24rem) * 16 / 9)))"/>
-      <div class="caption"><strong>{title}</strong><span>{sub}</span></div>
+  <div class="rail" data-clip-preview-region tabindex="0" role="group" aria-label={label + ' slides'}>
+    {clips.map(({media,title,caption}, i) => <article class="slide" aria-roledescription="slide" aria-label={`${i+1} of ${clips.length}: ${title}`}>
+      <Clip media={media} title={title} preview={autoPreview} posterLoading="rail" sizes="(max-width: 760px) calc(100vw - 48px), min(960px, calc(100vw - 48px), max(320px, calc((100svh - 24rem) * 16 / 9)))"/>
+      <div class="caption"><strong>{title}</strong>{caption && <span>{caption}</span>}</div>
     </article>)}
   </div>
-</section>
+</section>}
 <style>
   /* Like USF, the track spans the section while the slide (including end slides)
      is centered in the reading column. cqw excludes classic scrollbars. */
   :global(section):has(> :global(.wrap) > .filmstrip) { container-type:inline-size }
-  .filmstrip { --gap:1rem; --card:min(60rem, calc(100cqw - 3rem)); min-width:0 }
+  :global(section) > :global(.wrap) > .filmstrip { container-type:normal }
+  .filmstrip { --gap:1rem; --card:min(60rem, max(0px, calc(100cqw - 3rem))); min-width:0; container-type:inline-size }
   /* Reserve room for the sticky nav, title, two-line lede, controls and caption. */
   @media (min-width:761px) { .filmstrip { --card:min(60rem, calc(100cqw - 3rem), max(20rem, calc((100svh - 24rem) * 16 / 9))) } }
   .rail { display:flex; width:100cqw; margin-inline:calc((100% - 100cqw)/2);
@@ -33,22 +43,28 @@ const initial = 0;
   .rail::before,.rail::after { content:''; flex:0 0 calc((100% - var(--card))/2) }
   .slide,.rail-guard { flex:0 0 var(--card); min-width:0; scroll-snap-align:center }
   .rail > :not(:first-child) { margin-inline-start:var(--gap) }
-  .rail-guard :global(.guard-media) { position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; background:#101313; border-radius:var(--corner-media)}
+  .rail-guard :global(.guard-media) { position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; background:#101313; border-radius:var(--corner-media, .75rem)}
   .rail-guard :global(.clip-play) { display:block; position:relative; width:100%; height:100%; padding:0 }
   .rail-guard :global(.clip-play img) { width:100%; height:100%; object-fit:contain }
+  .rail-guard :global(.clip-play span) {
+    position:absolute; left:.8rem; bottom:.8rem; width:42px; height:42px;
+    display:grid; place-items:center; padding-left:3px; color:white;
+    background:#101817d6; border:1px solid #ffffff80; border-radius:var(--corner-circle, 50%);
+    font-size:16px; box-sizing:border-box;
+  }
   .caption { display:grid; gap:.15rem; text-align:center; padding:.8rem .6rem .3rem }
   .caption strong { font-size:clamp(1rem,1.5vw,1.25rem) }
-  .caption span { color:var(--muted); font-size:.85rem }
+  .caption span { color:var(--muted, #657181); font-size:.85rem }
   .paging,.dots { display:flex; align-items:center; justify-content:center }
   .paging { margin:.7rem 0; gap:.25rem }
   .dots { flex-wrap:wrap }
-  .paging button { display:grid; place-items:center; border:0; background:transparent; padding:0; color:var(--fg) }
+  .paging button { display:grid; place-items:center; border:0; background:transparent; padding:0; color:var(--fg, inherit) }
   .arrow { width:2.75rem; height:2.75rem; font-size:1.9rem; line-height:1 }
   .dot { width:clamp(24px,4cqw,44px); height:44px }
-  .dot span { width:8px; height:8px; border-radius:var(--corner-circle); background:var(--muted) }
+  .dot span { width:8px; height:8px; border-radius:var(--corner-circle, 50%); background:var(--muted, #657181) }
   .dot span { transition:width .24s ease,background-color .24s ease }
-  .dot[aria-current=true] span { display:block; position:relative; overflow:hidden; width:22px; border-radius:var(--corner-pill); background:color-mix(in srgb,var(--accent) 25%,var(--bg)) }
-  .dot[aria-current=true] span::after { content:''; position:absolute; inset:0; background:var(--accent); transform-origin:left; transform:scaleX(var(--clip-progress,1)); transition:transform .24s linear }
+  .dot[aria-current=true] span { display:block; position:relative; overflow:hidden; width:22px; border-radius:var(--corner-pill, 999px); background:color-mix(in srgb,var(--accent, #0a84d6) 25%,var(--bg, #f6f7f9)) }
+  .dot[aria-current=true] span::after { content:''; position:absolute; inset:0; background:var(--accent, #0a84d6); transform-origin:left; transform:scaleX(var(--clip-progress,1)); transition:transform .24s linear }
   @media (prefers-reduced-motion:reduce) { .dot span,.dot[aria-current=true] span::after { transition:none } }
   .rail:focus-visible { outline-offset:-3px }
   @media (hover:none) and (pointer:coarse) { .paging .arrow { display:none } }
@@ -57,7 +73,8 @@ const initial = 0;
 </style>
 <script>
   import {loadPoster} from '../lib/clip-posters';
-  for (const wrapper of document.querySelectorAll<HTMLElement>('.filmstrip')) {
+  import {canPreviewClip} from '../lib/clip-playback';
+  for (const wrapper of document.querySelectorAll<HTMLElement>('[data-clip-rail]')) {
     const track = wrapper.querySelector<HTMLElement>('.rail')!;
     const slides = Array.from(track.querySelectorAll<HTMLElement>('.slide'));
     const dots = Array.from(wrapper.querySelectorAll<HTMLButtonElement>('.dot'));
@@ -79,7 +96,13 @@ const initial = 0;
       node.inert = true; node.setAttribute('aria-hidden','true');
       const frame = document.createElement('div'); frame.className = 'guard-media';
       const poster = document.createElement('div'); poster.className = 'clip-play';
-      for (const child of original.querySelector('.clip-play')!.children) poster.append(child.cloneNode(true));
+      const play = original.querySelector('.clip-play');
+      if (play) {
+        for (const child of play.children) poster.append(child.cloneNode(true));
+      } else {
+        const img = original.querySelector('img');
+        if (img) poster.append(img.cloneNode(true));
+      }
       frame.append(poster); node.append(frame,original.querySelector('.caption')!.cloneNode(true));
       return node;
     }
@@ -89,7 +112,10 @@ const initial = 0;
     track.prepend(...prefix); track.append(...suffix);
     const slots = [...prefix,...slides,...suffix];
     const posters = slides.map(() => [] as HTMLImageElement[]);
-    slots.forEach((slot,j) => posters[logical(j-guardCount)].push(slot.querySelector('img')!));
+    slots.forEach((slot,j) => {
+      const img = slot.querySelector('img');
+      if (img) posters[logical(j-guardCount)].push(img);
+    });
     let nearViewport = false;
     function primePosters(i: number) {
       if (!nearViewport) return;
@@ -147,12 +173,21 @@ const initial = 0;
     }
     // Put playback progress inside the existing pagination, not over the video.
     slides.forEach((slide,i)=>{
-      const v=slide.querySelector('video')!;
+      const clip = slide.querySelector<HTMLElement>('[data-clip-preview]');
+      const v = slide.querySelector('video');
+      if (!v) return;
       v.addEventListener('timeupdate',()=>{
         if(Number.isFinite(v.duration) && v.duration>0)
           dots[i].style.setProperty('--clip-progress',String(Math.max(.10,Math.min(1,v.currentTime/v.duration))));
       });
       v.addEventListener('emptied',()=>dots[i].style.removeProperty('--clip-progress'));
+      if (clip && wrapper.dataset.autoAdvance === 'true') v.addEventListener('ended', () => {
+        if (i !== active || next.disabled || !v.ended || v.dataset.preview !== 'true' || !v.muted ||
+            document.fullscreenElement || document.pictureInPictureElement ||
+            track.matches(':active') || track.classList.contains('dragging') ||
+            !canPreviewClip(clip, track)) return;
+        step(1);
+      });
     });
     prev.onclick = () => step(-1); next.onclick = () => step(1);
     dots.forEach((dot, i) => dot.onclick = () => go(i));

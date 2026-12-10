@@ -30,12 +30,31 @@ try {
   const sample = desktop.locator('#results [data-lightbox-trigger]:visible').first();
   const paperLinks = desktop.locator('.org-marks a[href]');
   await sample.scrollIntoViewIfNeeded();
-  await sample.focus();
-  await desktop.keyboard.press('Space');
-  await ready(desktop);
+  await desktop.waitForFunction(img => img.complete && img.naturalWidth > 0, await sample.elementHandle());
+  const highRes = new URL(await sample.getAttribute('data-lightbox-src'), desktop.url()).href;
+  let releaseUpgrade;
+  const upgrade = new Promise(resolve => {releaseUpgrade = resolve;});
+  await desktop.route(highRes, async route => {
+    await upgrade;
+    await route.continue();
+  }, {times:1});
+  try {
+    await sample.focus();
+    await desktop.keyboard.press('Space');
+    await ready(desktop);
+    const snapshot = modal(desktop).locator('.image-lightbox-media canvas');
+    await snapshot.waitFor();
+    assert.equal(await snapshot.evaluate(el => el.width), await sample.evaluate(el => el.naturalWidth));
+    assert.equal(await snapshot.evaluate(el => el.style.filter), await sample.evaluate(el => getComputedStyle(el).filter));
+  } finally {
+    releaseUpgrade();
+  }
   assert.equal(await modal(desktop).getAttribute('aria-labelledby'), 'image-lightbox-title');
   assert.equal(await modal(desktop).locator('h2').textContent(), await sample.getAttribute('alt'));
-  await desktop.waitForFunction(() => document.querySelector('.image-lightbox-media img')?.naturalWidth > 150);
+  await desktop.waitForFunction(expected => {
+    const img = document.querySelector('.image-lightbox-media img');
+    return img?.currentSrc === expected && img.naturalWidth > 150;
+  }, highRes);
   await desktop.waitForFunction(() => document.activeElement?.classList.contains('image-lightbox-close'));
   await desktop.keyboard.press('Shift+Tab');
   assert.ok(await control(desktop, 'Zoom in').evaluate(el => el === document.activeElement));
@@ -80,7 +99,9 @@ try {
   const annotated = desktop.locator('.rt-pic:has([data-lightbox-overlay]) [data-lightbox-trigger]:visible').first();
   await annotated.click();
   await ready(desktop);
-  assert.equal(await modal(desktop).locator('.image-lightbox-media [data-lightbox-overlay] circle').count(), 2);
+  const overlay = modal(desktop).locator('.image-lightbox-media [data-lightbox-overlay]');
+  assert.equal(await overlay.locator('circle').count(), 2);
+  assert.deepEqual(await overlay.boundingBox(), await modal(desktop).locator('.image-lightbox-media img').boundingBox());
   await save(desktop, 'method');
   await desktop.mouse.click(1, 1);
   await modal(desktop).waitFor({state:'hidden'});
@@ -117,14 +138,43 @@ try {
   await ready(desktop);
   assert.match(await modal(desktop).locator('h2').textContent(), /Effective Support/);
   await save(desktop, 'explorer');
+  // Filters are inert to the reader in a native modal, but a case may be
+  // replaced programmatically while the original opener is disconnected.
+  await desktop.locator('[data-ex=jump]').evaluate(el => {
+    el.selectedIndex = (el.selectedIndex + 1) % el.options.length;
+    el.dispatchEvent(new Event('change'));
+  });
   await desktop.keyboard.press('Escape');
+  await desktop.waitForFunction(() => document.activeElement?.matches('[data-panel=support] [data-lightbox-trigger]'));
+  await support.click();
+  await ready(desktop);
+  const search = desktop.locator('[data-ex=query]');
+  await search.evaluate(el => {
+    el.value = 'no-matching-lightbox-focus-fixture';
+    el.dispatchEvent(new Event('input'));
+  });
+  await desktop.keyboard.press('Escape');
+  await desktop.waitForFunction(() => document.activeElement?.matches('[data-ex=jump]'));
+  await search.fill('');
   await desktop.locator('[data-ex=scope]').selectOption('full');
+  await desktop.waitForFunction(() => document.querySelector('[data-ex=jump]').options.length > 56);
+  // This published archive strip has a non-opaque effective-support domain.
+  await search.fill('TA SeasonalForestWinterNight/Data_easy/P000');
+  await desktop.locator('[data-ex=jump]').selectOption({label:'Distortion: Fisheye, tangential, high — TA SeasonalForestWinterNight/Data_easy/P000'});
   const archive = desktop.locator('[data-panel=support] .ex-visual svg[data-lightbox-trigger]');
   await archive.waitFor();
   await archive.click();
   await ready(desktop);
   const masks = await modal(desktop).locator('.image-lightbox-media mask').evaluateAll(els => els.map(el => el.id));
+  // Require every cloned reference to point to a definition inside the modal,
+  // not the source. Builds without the optional domains manifest omit masks.
+  const refs = await modal(desktop).locator('.image-lightbox-media [mask]').evaluateAll(els =>
+    els.map(el => el.getAttribute('mask')));
+  if (await desktop.locator('#explorer').getAttribute('data-domains') === 'yes') {
+    assert.equal(masks.length, 1);
+  }
   assert.ok(masks.every(id => id.startsWith('lightbox-')));
+  assert.deepEqual(refs, masks.map(id => 'url(#' + id + ')'));
   await desktop.keyboard.press('Escape');
 
   const phone = await browser.newPage({...devices['iPhone 13'], reducedMotion:'reduce'});

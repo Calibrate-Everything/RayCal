@@ -49,6 +49,12 @@ jobs:
           python .github/scripts/check-pages.py dist
           python tools/check-discovery.py dist
           python tools/check-clip-hls.py dist
+      - name: Verify mobile/desktop navigation, theme and cold-load behavior
+        run: |
+          npx playwright install --with-deps chromium
+          python tools/check-site-smoke.py dist
+          node tools/check-paper-intro.mjs
+          node tools/check-interactive-figure.mjs
       - name: Upload checked Pages artifact
         if: github.repository == 'Calibrate-Everything/RayCal' && github.ref == 'refs/heads/website' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

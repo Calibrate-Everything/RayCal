@@ -1,44 +1,64 @@
 ---
-import BrandLogo from './BrandLogo.astro';
-import {paper,title} from '../lib/publication.js';
-const {base} = Astro.props;
-// Keep the desktop line breaks independent of the mobile text wrapping.
-const subtitleLines = paper.subtitle.split(/ (?=Models for|from Video)/);
-const rows=paper.authors.map(a=>[a.display,a.mark,a.url]);
-const authorGroups=[rows.slice(0,3),rows.slice(3)];
-const orgs=[
-  ['cmu-seal.webp','Carnegie Mellon University','https://www.cmu.edu/'],
-  ['ri.svg','Robotics Institute','https://www.ri.cmu.edu/'],
-  ['airlab.svg','AirLab','https://theairlab.org/'],
-  ['cube.png','Computational Behavior (CUBE) Lab','https://www.ri.cmu.edu/robotics-groups/computational-behavior-cube-lab/'],
-  ['starlife.png','Starlife Technologies, Inc.','https://starlife.ai/'],
-];
-const logoSizes = {
-  'cmu-seal.webp': {stem:'cmu-seal', natural:192, slot:'(min-width: 1400px) 42px, 36px'},
-  'cube.png': {stem:'cube', natural:125, slot:'30px'},
-};
+interface Link {name: string; url?: string}
+interface Author {display: string; mark?: string; url?: string}
+interface Props {
+  base: string;
+  intro: {
+    title: string;
+    subtitle?: string;
+    subtitleLines?: string[];
+    authors: Author[];
+    authorRowSizes?: number[];
+    contributionNote?: string;
+    affiliations?: {mark?: string; parts: Link[]}[];
+    logos?: (Link & {url: string; src: string; variants?: {src: string; width: number}[]; sizes?: string})[];
+    actions?: {label: string; href?: string; status?: string}[];
+  };
+}
+const {base, intro} = Astro.props;
+const {
+  title, subtitle, subtitleLines = [], authors, authorRowSizes = [],
+  contributionNote, affiliations = [], logos = [], actions = [],
+} = intro;
+const hasTitleLogo = Astro.slots.has('title-logo');
+const hasSubtitleLockup = hasTitleLogo && subtitle && subtitleLines.length > 0;
+const authorGroups = [];
+let offset = 0;
+for (const size of authorRowSizes) {
+  const group = authors.slice(offset, offset + size);
+  if (group.length) authorGroups.push(group);
+  offset += size;
+}
+if (offset < authors.length) authorGroups.push(authors.slice(offset));
 ---
 <header class="paper-intro" id="paper"><div class="wrap cover">
 <h1 class="cover-copy" aria-label={title}>
-  <BrandLogo placement="title"/>
-  <span class="paper-subtitle">
-    <span class="subtitle-mobile">{paper.subtitle}</span>
+  <slot name="title-logo"/>
+  {hasSubtitleLockup ? <span class="paper-subtitle">
+    <span class="subtitle-mobile">{subtitle}</span>
     <span class="subtitle-lines" aria-hidden="true">{subtitleLines.map((line, index) => <>{index > 0 && ' '}<span>{line}</span></>)}</span>
-  </span>
+  </span> : hasTitleLogo ? subtitle && <span class="paper-subtitle">{subtitle}</span> : <span class="plain-title">{title}</span>}
 </h1>
-<div class="paper-credits"><div class="authors" aria-label="Authors">{authorGroups.map(group=><p class="author-row">{group.map(([name,mark,url])=><span><a href={url}>{name}</a><sup>{mark}</sup></span>)}</p>)}</div>
-<p class="contribution-note">* Equal contribution · † Project lead and corresponding author</p>
-<p class="affils"><span class="institution"><sup>1</sup> <a href={orgs[1][2]}>Robotics Institute</a>, <a href={orgs[0][2]}>Carnegie Mellon University</a></span><span class="affil-sep"> · </span><span class="institution"><sup>2</sup> <a href={orgs[4][2]}>Starlife Technologies, Inc.</a></span></p>
-<div class="org-marks">{orgs.map(([file,name,url])=><a href={url} title={name}><img src={base+'organizations/'+file} srcset={logoSizes[file] && [48,96,logoSizes[file].natural].map(w=>base+'organizations/'+(w===logoSizes[file].natural?file:logoSizes[file].stem+'-'+w+'.webp')+' '+w+'w').join(', ')} sizes={logoSizes[file]?.slot} decoding="async" alt={name}/></a>)}</div>
-<div class="actions"><span>Paper <small>Coming soon</small></span><span>Code <small>Coming soon</small></span><a href="#citation">BibTeX</a></div>
+<div class="paper-credits">
+  {authorGroups.length > 0 && <div class="authors" aria-label="Authors">{authorGroups.map(group => <p class="author-row">{group.map(({display, mark, url}) => <span>{url ? <a href={url}>{display}</a> : display}{mark && <sup>{mark}</sup>}</span>)}</p>)}</div>}
+  {contributionNote && <p class="contribution-note">{contributionNote}</p>}
+  {affiliations.length > 0 && <p class="affils">{affiliations.map(({mark, parts}, index) => <>{index > 0 && <span class="affil-sep"> · </span>}<span class="institution">{mark && <><sup>{mark}</sup>{' '}</>}{parts.map(({name, url}, i) => <>{i > 0 && ', '}{url ? <a href={url}>{name}</a> : name}</>)}</span></>)}</p>}
+  {logos.length > 0 && <div class="org-marks">{logos.map(({src, name, url, variants, sizes}) => <a href={url} title={name}><img src={base+src} srcset={variants?.map(({src, width}) => base+src+' '+width+'w').join(', ')} sizes={sizes} decoding="async" alt={name}/></a>)}</div>}
+  {actions.length > 0 && <div class="actions">{actions.map(({label, href, status}) => href ? <a href={href}>{label}</a> : <span>{label}{status && <> <small>{status}</small></>}</span>)}</div>}
 </div></div></header>
 
 <style>
   .contribution-note { margin: 0; color: var(--muted); font-size: .78rem; line-height: 1.4; text-wrap: balance }
   .subtitle-lines { display: none }
+  .cover h1:has(.plain-title) {
+    font-size: clamp(1.25rem, 4vw, 2.375rem);
+    letter-spacing: -.025em;
+    line-height: 1.12;
+    overflow-wrap: anywhere;
+  }
 
   @container paper (width > 760px) {
-    .paper-intro .cover {
+    .paper-intro .cover:has(.subtitle-lines) {
       /* Bring the title onto the page centerline as the outer columns
          reach equal widths. Keep room for three names across on laptops. */
       grid-template-columns:
@@ -49,7 +69,7 @@ const logoSizes = {
       padding-block: clamp(1.4rem, 2.7cqw, 2.75rem);
     }
 
-    .paper-intro .cover h1 {
+    .paper-intro .cover h1:has(.subtitle-lines) {
       display: grid;
       grid-column: span 2;
       grid-template-columns: subgrid;

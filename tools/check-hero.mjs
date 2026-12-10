@@ -29,7 +29,7 @@ for(const w of [320,375,390,430,760,768,1440]){
  assert.deepEqual(await page.locator('.author-row').evaluateAll(rows=>rows.map(row=>{
     const authors=[...row.querySelectorAll('a')];
     return [authors.length,new Set(authors.map(a=>Math.round(a.getBoundingClientRect().top))).size];
- })),[[3,1],[3,1]]);
+ })),[[3,w<=390 ? 2 : 1],[3,1]]); // Full display names wrap between authors on compact phones.
  if(w<=760){
   for(const selector of ['#paper .brand-logo','#paper .paper-subtitle','.author-row','.org-marks','.paper-intro .actions']){
    const dx=await page.locator(selector).first().evaluate(el=>{

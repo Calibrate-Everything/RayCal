@@ -1,0 +1,12 @@
+---
+// Trusted Astro slots, rendered without wrappers so section anchors, semantics
+// and layout remain unchanged. Scientific content stays in the calling page.
+interface Props { sections: ReadonlyArray<readonly [string, string]> }
+const {sections} = Astro.props;
+const ids = sections.map(([id]) => id);
+if (new Set(ids).size !== ids.length || ids.some(id => !Astro.slots.has(id)) ||
+    Object.keys(Astro.slots).some(id => !ids.includes(id))) {
+  throw new Error('Section IDs and named content slots must match one-to-one.');
+}
+---
+{await Promise.all(ids.map(async id => <Fragment set:html={await Astro.slots.render(id)} />))}

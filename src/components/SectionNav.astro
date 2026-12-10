@@ -1,13 +1,10 @@
 ---
-import BrandLogo from './BrandLogo.astro';
 import Theme from './Theme.astro';
-const destinations=[
- ['video','Overview'],['demos','Calibration Example'],['wild','Web Videos'],['method','Method'],
- ['results','Quantitative Results'],['explorer','Qualitative Results'],['citation','Cite']
-];
+interface Props { destinations: ReadonlyArray<readonly [string,string]>; homeLabel: string }
+const { destinations, homeLabel } = Astro.props;
 ---
 <nav class="nav section-nav" aria-label="Page sections"><div class="wrap">
-<a class="wordmark" href="#top" aria-label="RayCal, back to top"><BrandLogo placement="nav"/></a>
+<a class="wordmark" href="#top" aria-label={homeLabel}><slot/></a>
 <button type="button" class="menu" aria-expanded="false" aria-controls="section-links"><span>Explore</span> <span aria-hidden="true">⌄</span></button>
 <div id="section-links">{destinations.map(([id,title])=><a href={'#'+id}>{title}</a>)}</div><Theme/>
 </div></nav>
