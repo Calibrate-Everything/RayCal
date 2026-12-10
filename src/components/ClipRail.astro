@@ -2,7 +2,8 @@
 import Clip from './Clip.astro';
 // Adapted from Tom-Notch/USF website@fcf9c7a, Carousel + CarouselSlide (public/licenses/USF.txt).
 const { clips, label, cyclic = true } = Astro.props;
-const initial = clips.length >= 3 ? 1 : 0;
+// Start on the first clip; a cyclic rail still shows the last clip as the left neighbour.
+const initial = 0;
 ---
 <section class="filmstrip" data-cyclic={cyclic && clips.length > 1 ? "true" : "false"} aria-label={label} aria-roledescription="carousel">
   <noscript><style is:inline>.filmstrip img[data-src]{display:none}</style></noscript>
@@ -63,7 +64,7 @@ const initial = clips.length >= 3 ? 1 : 0;
     const prev = wrapper.querySelector<HTMLButtonElement>('[data-prev]')!;
     const next = wrapper.querySelector<HTMLButtonElement>('[data-next]')!;
     if (!slides.length) continue;
-    let active = slides.length >= 3 ? 1 : 0;
+    let active = 0;
     let requested: number | null = null;
     const n = slides.length, cyclic = wrapper.dataset.cyclic === 'true';
     const logical = (i:number) => (i % n + n) % n;

@@ -1,156 +1,552 @@
 {
-  "table3-3edeef69b4ebb5184f59": {
-    "src": "explorer/videos/dist-c019-1.mp4",
-    "case": "table3-3edeef69b4ebb5184f59",
-    "provenance": "RayCal-video-package-v2.zip · clips/dist-c019-1.mp4 · scripts/clips.tsv / render3.py",
-    "sourceSha256": "5c496c0e2fe36f142dbb69759a827696fc8417886b950e68fe21e11bb39d8cb0",
-    "kind": "cropped-input",
-    "sourceRegion": [
-      0.024,
-      0.024,
-      0.976,
-      0.65
-    ],
-    "notes": "Cropped input excerpt, not the entire sensor field. Frames 7–59 of the supplement opening at presentation speed; title, borders and results are excluded.",
-    "frames": 53,
-    "fps": 30
-  },
-  "table3-dc54f86e25e70d56e91b": {
-    "src": "explorer/videos/dist-c023-1.mp4",
-    "case": "table3-dc54f86e25e70d56e91b",
-    "provenance": "RayCal-video-package-v2.zip · clips/dist-c023-1.mp4 · scripts/clips.tsv / render3.py",
-    "sourceSha256": "f6f610317a9dc84cdaf434cf0fc63f2d8dd4c67d55d881aba4af381eef0fa20a",
-    "kind": "cropped-input",
-    "sourceRegion": [
-      0.024,
-      0.024,
-      0.976,
-      0.65
-    ],
-    "notes": "Cropped input excerpt, not the entire sensor field. Frames 7–59 of the supplement opening at presentation speed; title, borders and results are excluded.",
-    "frames": 53,
-    "fps": 30
-  },
-  "table3-139d90183b23ef13484a": {
-    "src": "explorer/videos/dist-c016-0.mp4",
-    "case": "table3-139d90183b23ef13484a",
-    "provenance": "RayCal-video-package-v2.zip · clips/dist-c016-0.mp4 · scripts/clips.tsv / render3.py",
-    "sourceSha256": "92c7590e450b18af049db5ba6ab3f7537cc25b2c80fad797a66917c0df836c71",
-    "kind": "cropped-input",
-    "sourceRegion": [
-      0.024,
-      0.024,
-      0.976,
-      0.65
-    ],
-    "notes": "Cropped input excerpt, not the entire sensor field. Frames 7–59 of the supplement opening at presentation speed; title, borders and results are excluded.",
-    "frames": 53,
-    "fps": 30
-  },
-  "table3-33a500d71eae1e141649": {
-    "src": "explorer/videos/dist-c013-0.mp4",
-    "case": "table3-33a500d71eae1e141649",
-    "provenance": "RayCal-video-package-v2.zip · clips/dist-c013-0.mp4 · scripts/clips.tsv / render3.py",
-    "sourceSha256": "40c4129fc13e7833ea28f336a91d150fd8f099cae7ac602e2827b5cb0677f758",
-    "kind": "cropped-input",
-    "sourceRegion": [
-      0.024,
-      0.024,
-      0.976,
-      0.65
-    ],
-    "notes": "Cropped input excerpt, not the entire sensor field. Frames 7–59 of the supplement opening at presentation speed; title, borders and results are excluded.",
-    "frames": 53,
-    "fps": 30
-  },
-  "table3-8e64ef5e117010a44a3b": {
-    "src": "explorer/videos/dist-c009-0.mp4",
-    "case": "table3-8e64ef5e117010a44a3b",
-    "provenance": "RayCal-video-package-v2.zip · clips/dist-c009-0.mp4 · scripts/clips.tsv / render3.py",
-    "sourceSha256": "7aefbd8df6479b35c9699bfe86a543ea8256b7db9dbc28bd9fc039b4ae1a5ab6",
-    "kind": "cropped-input",
-    "sourceRegion": [
-      0.024,
-      0.024,
-      0.976,
-      0.65
-    ],
-    "notes": "Cropped input excerpt, not the entire sensor field. Frames 7–59 of the supplement opening at presentation speed; title, borders and results are excluded.",
-    "frames": 53,
-    "fps": 30
-  },
-  "table3-a08b19a3d6231c3a24fd": {
-    "src": "explorer/videos/ta-fisheye-0.mp4",
-    "case": "table3-a08b19a3d6231c3a24fd",
-    "provenance": "s4-nominal-paired/production/inputs/Supermarket/fisheye/video.mp4 · verified.json",
-    "sourceSha256": "605892a5bb8a258be4aa2cea3d875d5631dda10ad20dcba6fc78aa92db7d7d72",
-    "notes": "First 120 complete input frames at the native 10 Hz.",
-    "kind": "full-frame",
-    "frames": 120,
-    "fps": 10
-  },
-  "table3-a49184ed47d2898728b7": {
-    "src": "explorer/videos/re-fisheye-0.mp4",
-    "case": "table3-a49184ed47d2898728b7",
-    "provenance": "RayCal-video-package-v2.zip · clips/re-fisheye-0.mp4 · scripts/clips.tsv / render3.py",
-    "sourceSha256": "21afb973457614e92ca56f7123db716b08a5875b8180e500021e8ec9ae049293",
-    "kind": "cropped-input",
-    "sourceRegion": [
-      0.024,
-      0.024,
-      0.976,
-      0.65
-    ],
-    "notes": "Cropped input excerpt, not the entire sensor field. Frames 7–59 of the supplement opening at presentation speed; title, borders and results are excluded.",
-    "frames": 53,
-    "fps": 30
-  },
-  "table3-76c62f401acf16b5f2cf": {
-    "src": "explorer/videos/euroc-0.mp4",
-    "case": "table3-76c62f401acf16b5f2cf",
-    "provenance": "RayCal-video-package-v2.zip · clips/euroc-0.mp4 · scripts/clips.tsv / render3.py",
-    "sourceSha256": "bedf7ff234eab38313dcdf0052bc8fdc1f6935bfc5b27602c2e1667c64af8862",
-    "kind": "cropped-input",
-    "sourceRegion": [
-      0.024,
-      0.024,
-      0.976,
-      0.65
-    ],
-    "notes": "Cropped input excerpt, not the entire sensor field. Frames 7–59 of the supplement opening at presentation speed; title, borders and results are excluded.",
-    "frames": 53,
-    "fps": 30
-  },
-  "table3-4bcaeaffde70ab3a2e30": {
-    "src": "explorer/videos/tumvi-0.mp4",
-    "case": "table3-4bcaeaffde70ab3a2e30",
-    "provenance": "RayCal-video-package-v2.zip · clips/tumvi-0.mp4 · scripts/clips.tsv / render3.py",
-    "sourceSha256": "4da489d103059d733fe12b6bda54a3836f3eda8c64b80623a786562717758ffc",
-    "kind": "cropped-input",
-    "sourceRegion": [
-      0.024,
-      0.024,
-      0.976,
-      0.65
-    ],
-    "notes": "Cropped input excerpt, not the entire sensor field. Frames 7–59 of the supplement opening at presentation speed; title, borders and results are excluded.",
-    "frames": 53,
-    "fps": 30
-  },
-  "table3-f7c1cbb6063ac3ee7fa4": {
-    "src": "explorer/videos/kitti-pin-0.mp4",
-    "case": "table3-f7c1cbb6063ac3ee7fa4",
-    "provenance": "RayCal-video-package-v2.zip · clips/kitti-pin-0.mp4 · scripts/clips.tsv / render3.py",
-    "sourceSha256": "a6219be2baa1b55543fd1d799c99e3599785e0e556ff5909878a208545c4829b",
-    "kind": "cropped-input",
-    "sourceRegion": [
-      0.024,
-      0.024,
-      0.976,
-      0.73
-    ],
-    "notes": "Cropped input excerpt, not the entire sensor field. Frames 7–59 of the supplement opening at presentation speed; title, borders and results are excluded.",
-    "frames": 53,
-    "fps": 30
-  }
+ "table3-8e64ef5e117010a44a3b": {
+  "src": "explorer/videos/table3-8e64ef5e117010a44a3b.mp4",
+  "case": "table3-8e64ef5e117010a44a3b",
+  "provenance": "tartanair-dist/blind/table3-8e64ef5e117010a44a3b/images.tar",
+  "sourceSha256": "0586b47758b663bb389b12541db79d23bf859aef7d7e889496e9690fbf65d114",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-c633bcb5866a79bcdc90": {
+  "src": "explorer/videos/table3-c633bcb5866a79bcdc90.mp4",
+  "case": "table3-c633bcb5866a79bcdc90",
+  "provenance": "tartanair-dist17/blind/table3-c633bcb5866a79bcdc90/images.tar",
+  "sourceSha256": "038d068fbe03da03852f81b8f625d50b39c05bcf03884e2db3ffc5d6fbe2d917",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-9ff4628644e60e62d48f": {
+  "src": "explorer/videos/table3-9ff4628644e60e62d48f.mp4",
+  "case": "table3-9ff4628644e60e62d48f",
+  "provenance": "tartanair-dist17/blind/table3-9ff4628644e60e62d48f/images.tar",
+  "sourceSha256": "9fee780b3a83a79a87129d1b030ba6c73a91ec23ee3f188caf1429186f498644",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-06bd6f904f8cbaeb686b": {
+  "src": "explorer/videos/table3-06bd6f904f8cbaeb686b.mp4",
+  "case": "table3-06bd6f904f8cbaeb686b",
+  "provenance": "tartanair-dist/blind/table3-06bd6f904f8cbaeb686b/images.tar",
+  "sourceSha256": "367d9f44319d678146f880de26910638a19965bcaaa9b1143cdfd5045b2fa7ea",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-1a167305d24caff638e5": {
+  "src": "explorer/videos/table3-1a167305d24caff638e5.mp4",
+  "case": "table3-1a167305d24caff638e5",
+  "provenance": "tartanair-dist23/blind/table3-1a167305d24caff638e5/images.tar",
+  "sourceSha256": "2f6a1adfce2213a3cab74c744a9d7ae3dbcf1160535fef5835c0023d3a04e92c",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped, scaled from 1024x512 to 768x384.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-df0f49b870fc7708986c": {
+  "src": "explorer/videos/table3-df0f49b870fc7708986c.mp4",
+  "case": "table3-df0f49b870fc7708986c",
+  "provenance": "tartanair-dist23/blind/table3-df0f49b870fc7708986c/images.tar",
+  "sourceSha256": "cbab090182232f60ef54ad7f380ff540c74fb22a766e4a2cb9d0421a6a43456b",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-76c62f401acf16b5f2cf": {
+  "src": "explorer/videos/table3-76c62f401acf16b5f2cf.mp4",
+  "case": "table3-76c62f401acf16b5f2cf",
+  "provenance": "euroc-pool60/blind/table3-76c62f401acf16b5f2cf/images.tar",
+  "sourceSha256": "697c2644583fce33904fec9e42ce0b21c961ca19d736bdf2ebeee08aa6239a3a",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 8th of the 1200 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-b56d9a2a762a4773cdda": {
+  "src": "explorer/videos/table3-b56d9a2a762a4773cdda.mp4",
+  "case": "table3-b56d9a2a762a4773cdda",
+  "provenance": "euroc-pool60/blind/table3-b56d9a2a762a4773cdda/images.tar",
+  "sourceSha256": "d9d3dc2d809e6208bf1162c917e9fe63b9ade7538af336ae6d267f531aa6c6c8",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 8th of the 1200 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-4bcaeaffde70ab3a2e30": {
+  "src": "explorer/videos/table3-4bcaeaffde70ab3a2e30.mp4",
+  "case": "table3-4bcaeaffde70ab3a2e30",
+  "provenance": "tumvi-pool60/blind/table3-4bcaeaffde70ab3a2e30/images.tar",
+  "sourceSha256": "1c1df77cf419a1eb00378ffded98ad635df441ce9c17af1d973c81138d7454b0",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 8th of the 1200 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-717f5e3ffdccd55adfe7": {
+  "src": "explorer/videos/table3-717f5e3ffdccd55adfe7.mp4",
+  "case": "table3-717f5e3ffdccd55adfe7",
+  "provenance": "tumvi-pool60/blind/table3-717f5e3ffdccd55adfe7/images.tar",
+  "sourceSha256": "7c037257e1917de6eb10cfba92ca934dc58718c84e35c7aa5c08cb1b6da27d14",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 8th of the 1200 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-f7c1cbb6063ac3ee7fa4": {
+  "src": "explorer/videos/table3-f7c1cbb6063ac3ee7fa4.mp4",
+  "case": "table3-f7c1cbb6063ac3ee7fa4",
+  "provenance": "kitti360-pool60/blind/table3-f7c1cbb6063ac3ee7fa4/images.tar",
+  "sourceSha256": "0c9fe24a1a088b01a080d5122034953460e675e498f1f61c7184ea9512ab2e00",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped, scaled from 1392x512 to 768x282.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-46c7352af124dce2c8e5": {
+  "src": "explorer/videos/table3-46c7352af124dce2c8e5.mp4",
+  "case": "table3-46c7352af124dce2c8e5",
+  "provenance": "kitti360-pool60/blind/table3-46c7352af124dce2c8e5/images.tar",
+  "sourceSha256": "da53edce33bb5b0d046c032de048aab10cbe6c31345b7f17c16ec3f4fff685d7",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped, scaled from 1392x512 to 768x282.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-a21b32d279c499d5b520": {
+  "src": "explorer/videos/table3-a21b32d279c499d5b520.mp4",
+  "case": "table3-a21b32d279c499d5b520",
+  "provenance": "tartanair-pool60/blind/table3-a21b32d279c499d5b520/images.tar",
+  "sourceSha256": "7df8d0cddaf2d36625b9c45ad0804d300d9fce3ff19a6fcbab4dfffaca4609f6",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-1052c456addd44592ec4": {
+  "src": "explorer/videos/table3-1052c456addd44592ec4.mp4",
+  "case": "table3-1052c456addd44592ec4",
+  "provenance": "tartanair-pool60/blind/table3-1052c456addd44592ec4/images.tar",
+  "sourceSha256": "9d619edb1e994ecfe1438476d938f48eb5c7f80990a5b43b8030c11a654e4bcc",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 583 input frames, 146 frames at 25 fps, uncropped.",
+  "frames": 146,
+  "fps": 25
+ },
+ "table3-51da835a3448176660c2": {
+  "src": "explorer/videos/table3-51da835a3448176660c2.mp4",
+  "case": "table3-51da835a3448176660c2",
+  "provenance": "replica-clean/blind/table3-51da835a3448176660c2/images.tar",
+  "sourceSha256": "ecb179f3d44f51f8dad55a7651795474d1d8cc7f1e6a11a21664849b967f0f05",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-652d3b601335354336a8": {
+  "src": "explorer/videos/table3-652d3b601335354336a8.mp4",
+  "case": "table3-652d3b601335354336a8",
+  "provenance": "replica-clean/blind/table3-652d3b601335354336a8/images.tar",
+  "sourceSha256": "26bfad30d4d0dc29a5caa155ec369d3bd0ce059dbe37c7f0206d4f12c09b5b73",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-a08b19a3d6231c3a24fd": {
+  "src": "explorer/videos/table3-a08b19a3d6231c3a24fd.mp4",
+  "case": "table3-a08b19a3d6231c3a24fd",
+  "provenance": "tartanair-pool60/blind/table3-a08b19a3d6231c3a24fd/images.tar",
+  "sourceSha256": "bdb15b512dfb278459bf9c80c70eac5cfa9c50732dec527b288da5abb5b0cd23",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-12322ce93dde090318ca": {
+  "src": "explorer/videos/table3-12322ce93dde090318ca.mp4",
+  "case": "table3-12322ce93dde090318ca",
+  "provenance": "tartanair-pool60/blind/table3-12322ce93dde090318ca/images.tar",
+  "sourceSha256": "83d64250f47f4445da8a42346026f4155a6019a6d08f702389155617d5311b6b",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-a49184ed47d2898728b7": {
+  "src": "explorer/videos/table3-a49184ed47d2898728b7.mp4",
+  "case": "table3-a49184ed47d2898728b7",
+  "provenance": "replica-clean/blind/table3-a49184ed47d2898728b7/images.tar",
+  "sourceSha256": "6cc6a5b5a80509a00d39d7a1f13c1e92cead50cec616bea003bab0448a3b6394",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-7603ce88cf2c6b009a0d": {
+  "src": "explorer/videos/table3-7603ce88cf2c6b009a0d.mp4",
+  "case": "table3-7603ce88cf2c6b009a0d",
+  "provenance": "replica-clean/blind/table3-7603ce88cf2c6b009a0d/images.tar",
+  "sourceSha256": "9db4f9266034de76934d4556e6360d0db58352a194c43fbb5820bbd57297b0de",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-0a9f5ff9364d8b328dac": {
+  "src": "explorer/videos/table3-0a9f5ff9364d8b328dac.mp4",
+  "case": "table3-0a9f5ff9364d8b328dac",
+  "provenance": "tartanair-pool60/blind/table3-0a9f5ff9364d8b328dac/images.tar",
+  "sourceSha256": "2b17e501a034aa0511d01cefe44c367dc389e999cde2d0ada257c9b8eb1d959f",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped, scaled from 1024x512 to 768x384.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-97c5078a3da840c8e4df": {
+  "src": "explorer/videos/table3-97c5078a3da840c8e4df.mp4",
+  "case": "table3-97c5078a3da840c8e4df",
+  "provenance": "tartanair-pool60/blind/table3-97c5078a3da840c8e4df/images.tar",
+  "sourceSha256": "15453cef5451ba23993af629f5f5d1a6ac85a626b764591c588fac3113e7045e",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped, scaled from 1024x512 to 768x384.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-1f089887993ccf836656": {
+  "src": "explorer/videos/table3-1f089887993ccf836656.mp4",
+  "case": "table3-1f089887993ccf836656",
+  "provenance": "replica-clean/blind/table3-1f089887993ccf836656/images.tar",
+  "sourceSha256": "0a08ca54e2e2e31490a11babb1fed841b9289402d18c3213ccde145a8d07cf2a",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped, scaled from 1024x512 to 768x384.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-8bc80f95cf3743dfef80": {
+  "src": "explorer/videos/table3-8bc80f95cf3743dfef80.mp4",
+  "case": "table3-8bc80f95cf3743dfef80",
+  "provenance": "replica-clean/blind/table3-8bc80f95cf3743dfef80/images.tar",
+  "sourceSha256": "98a184c3be94ca4cf56de60ee1c0dca4a455360027779e78e0693f20cd31d3ab",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped, scaled from 1024x512 to 768x384.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-52a20818761415bf4af9": {
+  "src": "explorer/videos/table3-52a20818761415bf4af9.mp4",
+  "case": "table3-52a20818761415bf4af9",
+  "provenance": "tartanair-dist17/blind/table3-52a20818761415bf4af9/images.tar",
+  "sourceSha256": "52804519318167145f4dcd612f8be53478c9af02cb470195aa6d541bb1286414",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-24808ce54017d1b30853": {
+  "src": "explorer/videos/table3-24808ce54017d1b30853.mp4",
+  "case": "table3-24808ce54017d1b30853",
+  "provenance": "tartanair-dist17/blind/table3-24808ce54017d1b30853/images.tar",
+  "sourceSha256": "571a9bc9ad7e7d6f29914273507b7059c9c3522a94bcabf4374ae6b796f0869e",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-169b7cadfa5f2f1cb460": {
+  "src": "explorer/videos/table3-169b7cadfa5f2f1cb460.mp4",
+  "case": "table3-169b7cadfa5f2f1cb460",
+  "provenance": "replica-dist17/blind/table3-169b7cadfa5f2f1cb460/images.tar",
+  "sourceSha256": "0b7efe1bf09962b55d356e11bd024a30b1b5dd8e029a63b31e4d9c781a48f771",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-23fa9fd863b85ab4973f": {
+  "src": "explorer/videos/table3-23fa9fd863b85ab4973f.mp4",
+  "case": "table3-23fa9fd863b85ab4973f",
+  "provenance": "tartanair-dist17/blind/table3-23fa9fd863b85ab4973f/images.tar",
+  "sourceSha256": "2506080f8a563ac2acfaa2eb366ddf742e5a1ace33decc16b4aca809507071c7",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-0571c86f3c35b2070243": {
+  "src": "explorer/videos/table3-0571c86f3c35b2070243.mp4",
+  "case": "table3-0571c86f3c35b2070243",
+  "provenance": "replica-dist17/blind/table3-0571c86f3c35b2070243/images.tar",
+  "sourceSha256": "ad5c93eb80dca25ee1283042b9b456524619dec3f94a6b4cbf363d93449f7afe",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-e063f2cfdbc805844c9d": {
+  "src": "explorer/videos/table3-e063f2cfdbc805844c9d.mp4",
+  "case": "table3-e063f2cfdbc805844c9d",
+  "provenance": "tartanair-dist17/blind/table3-e063f2cfdbc805844c9d/images.tar",
+  "sourceSha256": "8c75a7fa1866c059cba55a9d50f025012861f764224abc7d87f536c5b024a019",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-d12f5059c6a49d0bfdc4": {
+  "src": "explorer/videos/table3-d12f5059c6a49d0bfdc4.mp4",
+  "case": "table3-d12f5059c6a49d0bfdc4",
+  "provenance": "tartanair-dist/blind/table3-d12f5059c6a49d0bfdc4/images.tar",
+  "sourceSha256": "fd5c8db7ecf20140b7fe375088415a7bc34df29bca58266d5067f1c3c66f4df5",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-774f0512cbace935a43f": {
+  "src": "explorer/videos/table3-774f0512cbace935a43f.mp4",
+  "case": "table3-774f0512cbace935a43f",
+  "provenance": "tartanair-dist/blind/table3-774f0512cbace935a43f/images.tar",
+  "sourceSha256": "a7661608ba776beef169d9958fd68c938ffe82b37c0d4787f367d595d6987f7f",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-c7b27f8da72c2b376730": {
+  "src": "explorer/videos/table3-c7b27f8da72c2b376730.mp4",
+  "case": "table3-c7b27f8da72c2b376730",
+  "provenance": "tartanair-dist17/blind/table3-c7b27f8da72c2b376730/images.tar",
+  "sourceSha256": "0de9203439ce3db1b7b2b5fa584e2a89e474135fead7ed0570a562f5f68098b0",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-a91bcad4ec63baf16376": {
+  "src": "explorer/videos/table3-a91bcad4ec63baf16376.mp4",
+  "case": "table3-a91bcad4ec63baf16376",
+  "provenance": "tartanair-dist17/blind/table3-a91bcad4ec63baf16376/images.tar",
+  "sourceSha256": "c24d99f08b186ca53aa797a424632a3a56d4cd32948e885ad3c9f091059ec791",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-1fdf7d3e079e39eee0e5": {
+  "src": "explorer/videos/table3-1fdf7d3e079e39eee0e5.mp4",
+  "case": "table3-1fdf7d3e079e39eee0e5",
+  "provenance": "tartanair-dist/blind/table3-1fdf7d3e079e39eee0e5/images.tar",
+  "sourceSha256": "abafb183626e190fa9dccf71cbb1f48f415a78e83975f751de0e32e58f5699bf",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-20dc82988c6a4af89396": {
+  "src": "explorer/videos/table3-20dc82988c6a4af89396.mp4",
+  "case": "table3-20dc82988c6a4af89396",
+  "provenance": "tartanair-dist17/blind/table3-20dc82988c6a4af89396/images.tar",
+  "sourceSha256": "5a2f773aee2a2d5273710e8b197e00ac3ac98f9bc3af78e6213acfc2b3bf1084",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-3e8193e5fb3eb67246b6": {
+  "src": "explorer/videos/table3-3e8193e5fb3eb67246b6.mp4",
+  "case": "table3-3e8193e5fb3eb67246b6",
+  "provenance": "tartanair-dist17/blind/table3-3e8193e5fb3eb67246b6/images.tar",
+  "sourceSha256": "eb2c6cbfd3836634ac82663aec50c777f76237599dce9bc1a87ebe3a7127ee90",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-d969ff9e0cc169db92b1": {
+  "src": "explorer/videos/table3-d969ff9e0cc169db92b1.mp4",
+  "case": "table3-d969ff9e0cc169db92b1",
+  "provenance": "tartanair-dist17/blind/table3-d969ff9e0cc169db92b1/images.tar",
+  "sourceSha256": "b217533d451b8ef35cb7d35d7cc7f37888afe803e991a509fab10f5643a724e8",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-1f461512a7e6b40cc1cd": {
+  "src": "explorer/videos/table3-1f461512a7e6b40cc1cd.mp4",
+  "case": "table3-1f461512a7e6b40cc1cd",
+  "provenance": "tartanair-dist17/blind/table3-1f461512a7e6b40cc1cd/images.tar",
+  "sourceSha256": "d60f1a02643ab7645c68f4534273deeacb7cfede5a635d677af4b8c092ccfc8d",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-6d5ed34a2f01c7da533a": {
+  "src": "explorer/videos/table3-6d5ed34a2f01c7da533a.mp4",
+  "case": "table3-6d5ed34a2f01c7da533a",
+  "provenance": "replica-dist17/blind/table3-6d5ed34a2f01c7da533a/images.tar",
+  "sourceSha256": "c39dddc0ea0897e55d3a284d2e409de19c3592e175c7bff8310cb07274c9e645",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-588e9aedc2a7775fb082": {
+  "src": "explorer/videos/table3-588e9aedc2a7775fb082.mp4",
+  "case": "table3-588e9aedc2a7775fb082",
+  "provenance": "replica-dist17/blind/table3-588e9aedc2a7775fb082/images.tar",
+  "sourceSha256": "0dd6cd87199bbfc3753e828ea3230d26f1842c420ec165310369ac23d3324753",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-33a500d71eae1e141649": {
+  "src": "explorer/videos/table3-33a500d71eae1e141649.mp4",
+  "case": "table3-33a500d71eae1e141649",
+  "provenance": "replica-dist17/blind/table3-33a500d71eae1e141649/images.tar",
+  "sourceSha256": "06b3b199600a9deb3892b8403cfe65a6935d5ff66d28a0d1a6bd1cd468b8bb98",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-8d138b2258765e7f14f8": {
+  "src": "explorer/videos/table3-8d138b2258765e7f14f8.mp4",
+  "case": "table3-8d138b2258765e7f14f8",
+  "provenance": "replica-dist17/blind/table3-8d138b2258765e7f14f8/images.tar",
+  "sourceSha256": "70a454b3ce992b8ee0181812aaf15f575953ecd9cf615c197615564d5653e1ff",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-7539f3b5a5b0b7ab4b78": {
+  "src": "explorer/videos/table3-7539f3b5a5b0b7ab4b78.mp4",
+  "case": "table3-7539f3b5a5b0b7ab4b78",
+  "provenance": "replica-dist17/blind/table3-7539f3b5a5b0b7ab4b78/images.tar",
+  "sourceSha256": "d68a83af09b2870e002316626920548112814973baf186a18f19c6d41dd77135",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-fee2c645a49e75bbcb67": {
+  "src": "explorer/videos/table3-fee2c645a49e75bbcb67.mp4",
+  "case": "table3-fee2c645a49e75bbcb67",
+  "provenance": "replica-dist17/blind/table3-fee2c645a49e75bbcb67/images.tar",
+  "sourceSha256": "8558ea92bc03835e10ddded6b292e02a14bb15a5513c74d0f719d01fd11d1efd",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-ca6e54cc0797f3b6b297": {
+  "src": "explorer/videos/table3-ca6e54cc0797f3b6b297.mp4",
+  "case": "table3-ca6e54cc0797f3b6b297",
+  "provenance": "replica-dist/blind/table3-ca6e54cc0797f3b6b297/images.tar",
+  "sourceSha256": "86560bf684403f41bf7937fb39133d7d89713f768906ac432e4e9c33f1ba7c05",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-54a691d9d3eafbd0a9f4": {
+  "src": "explorer/videos/table3-54a691d9d3eafbd0a9f4.mp4",
+  "case": "table3-54a691d9d3eafbd0a9f4",
+  "provenance": "tartanair-dist/blind/table3-54a691d9d3eafbd0a9f4/images.tar",
+  "sourceSha256": "a19ce9a3e043a43ffb9dbbab6d961813549d0392f76774cea7b01caebf686680",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-139d90183b23ef13484a": {
+  "src": "explorer/videos/table3-139d90183b23ef13484a.mp4",
+  "case": "table3-139d90183b23ef13484a",
+  "provenance": "tartanair-dist17/blind/table3-139d90183b23ef13484a/images.tar",
+  "sourceSha256": "59eca216b649748394a39eefa1599dfdcfc9cb1fcc99a2d6d6831355e2afd58f",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-57a064a370e3825aaf3d": {
+  "src": "explorer/videos/table3-57a064a370e3825aaf3d.mp4",
+  "case": "table3-57a064a370e3825aaf3d",
+  "provenance": "tartanair-dist17/blind/table3-57a064a370e3825aaf3d/images.tar",
+  "sourceSha256": "6a7a0ae819617efd07e689f1f9536c3cab195730df2ad148d730e407cbf56745",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-3bbbd8410d164a8e0058": {
+  "src": "explorer/videos/table3-3bbbd8410d164a8e0058.mp4",
+  "case": "table3-3bbbd8410d164a8e0058",
+  "provenance": "replica-dist/blind/table3-3bbbd8410d164a8e0058/images.tar",
+  "sourceSha256": "e6f6379bcc16d990d94b06f4cb2146133d34c78b935542e1fc03ff97c2185558",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-3edeef69b4ebb5184f59": {
+  "src": "explorer/videos/table3-3edeef69b4ebb5184f59.mp4",
+  "case": "table3-3edeef69b4ebb5184f59",
+  "provenance": "tartanair-dist/blind/table3-3edeef69b4ebb5184f59/images.tar",
+  "sourceSha256": "7036a5f2322d7ad8acdb2175b9737a186c3427f3a498a5b20814e0b420ff0c27",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 583 input frames, 146 frames at 25 fps, uncropped.",
+  "frames": 146,
+  "fps": 25
+ },
+ "table3-273859dc5adc08337d6a": {
+  "src": "explorer/videos/table3-273859dc5adc08337d6a.mp4",
+  "case": "table3-273859dc5adc08337d6a",
+  "provenance": "replica-dist23/blind/table3-273859dc5adc08337d6a/images.tar",
+  "sourceSha256": "a3c09d1422f933a1482f930c0daa401d8739a1ab64b74de96497edf23306e88e",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped, scaled from 1024x512 to 768x384.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-f8439df255fa83bfc1f6": {
+  "src": "explorer/videos/table3-f8439df255fa83bfc1f6.mp4",
+  "case": "table3-f8439df255fa83bfc1f6",
+  "provenance": "replica-dist23/blind/table3-f8439df255fa83bfc1f6/images.tar",
+  "sourceSha256": "efd8d71c80f507ef065cf8856b4e8454a5aaaba8e07338602197ea2fbbaa1ceb",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped, scaled from 1024x512 to 768x384.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-f07925355790b733b145": {
+  "src": "explorer/videos/table3-f07925355790b733b145.mp4",
+  "case": "table3-f07925355790b733b145",
+  "provenance": "replica-dist23/blind/table3-f07925355790b733b145/images.tar",
+  "sourceSha256": "ab661fa15a8694f2931852440da6bc0b33b038da12f54fb1b0dac50a7194acc3",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ },
+ "table3-dc54f86e25e70d56e91b": {
+  "src": "explorer/videos/table3-dc54f86e25e70d56e91b.mp4",
+  "case": "table3-dc54f86e25e70d56e91b",
+  "provenance": "replica-dist23/blind/table3-dc54f86e25e70d56e91b/images.tar",
+  "sourceSha256": "74d601f4ddecdaf75b99145423747f63d8b233d31c8f83208634c3fede269db9",
+  "kind": "full-frame",
+  "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
+  "frames": 150,
+  "fps": 25
+ }
 }
