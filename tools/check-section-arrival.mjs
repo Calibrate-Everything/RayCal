@@ -8,7 +8,7 @@ for(const engine of [chromium,webkit]){
   await page.addInitScript(()=>{window.arrivals=[];const orig=Element.prototype.animate;Element.prototype.animate=function(k,o){if(o?.id==='section-arrival')window.arrivals.push({el:this,lift:k[0].translate});return orig.call(this,k,o)}});
   await page.goto(url,{waitUntil:'networkidle'});
   const scroll=async id=>{await page.locator(id).evaluate(el=>el.scrollIntoView({behavior:'instant',block:'center'}));await page.waitForTimeout(200)};
-  const audited=['#paper .cover','.result-highlights > div','#video .clip','#demos h2','#demos .lede','#demos .filmstrip','#wild h2','#wild .lede','#wild .filmstrip','#method h2','#method .method-summary','.ray-framework','#results h2','#results .quant','.ex-heading','.ex-filters','.ex-browse','.ex-summary','.ex-panels > figure','#citation .wrap','body > footer'];
+  const audited=['#paper .cover','.result-highlights > div','#video .clip','#demos h2','#demos .lede','#demos .filmstrip','#wild h2','#wild .lede','#wild .filmstrip','#method h2','#method .method-summary','.ray-framework','#results h2','#results .quant','.ex-heading','.ex-filters','.ex-browse','.ex-summary','.ex-panels > figure','#citation .wrap','.footer-inner'];
   for(const section of audited){
     const nodes=page.locator(section);
     assert.ok(await nodes.count(),section);

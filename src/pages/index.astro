@@ -12,7 +12,7 @@ import Explorer from '../components/Explorer.astro';
 import ScientificFigures from '../components/ScientificFigures.astro';
 import ImageLightbox from '../components/ImageLightbox.astro';
 import { CLIPS, WILD } from '../lib/clips.js';
-import {bib, description, graph, paper, searchTitle, title} from '../lib/publication.js';
+import {bib, bibDisplay, description, graph, paper, searchTitle, title} from '../lib/publication.js';
 
 
 const base=import.meta.env.BASE_URL.replace(/\/?$/,'/');
@@ -49,20 +49,20 @@ const shareImage = new URL('cover/raycal-share.jpg',canonical).href;
 <section id="method" class="block"><div class="wrap"><h2>How <BrandText/> Works</h2><p class="method-summary"><BrandText/> tracks points across video frames to jointly estimate per-pixel viewing directions, camera poses, and 3D landmarks.</p><ScientificFigures kind="method"/></div></section>
 <Results/>
 <Explorer/>
-<section id="citation" class="block"><div class="wrap"><h2>Cite <BrandText/></h2><button id="copy">Copy BibTeX</button><pre><code id="bib"><BrandText text={bib}/></code></pre></div></section>
+<section id="citation" class="block"><div class="wrap"><h2>Cite <BrandText/></h2><button id="copy">Copy BibTeX</button><pre><code id="bib" data-export={bib}><BrandText text={bibDisplay}/></code></pre></div></section>
 </main>
-<footer class="wrap site-footer">
+<footer class="site-footer"><div class="wrap footer-inner">
   <p>© 2026 the authors · Web video sources: NASA and Pexels.</p>
   <nav aria-label="Project resources">
     <a href={base+'credits/media.txt'}>Media credits</a><a href={base+'licenses/README.txt'}>Software notices</a>
     <a href={base+'results.json'}>Results data</a><a href={base+'llms.txt'}>Research guide</a><a href={base+'citation.bib'}>BibTeX</a>
   </nav>
-</footer>
+</div></footer>
 <a class="back-to-top" href="#top" aria-label="Back to top" title="Back to top" hidden>
   <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg>
 </a>
 <ImageLightbox/>
-<script>document.querySelector('#copy')?.addEventListener('click',async(e)=>{try{await navigator.clipboard.writeText(document.querySelector('#bib')!.textContent!);(document.querySelector('#copy') as HTMLElement).textContent='Copied'}catch{const s=getSelection(),r=document.createRange();r.selectNodeContents(document.querySelector('#bib')!);s?.removeAllRanges();s?.addRange(r)}})</script>
+<script>document.querySelector('#copy')?.addEventListener('click',async(e)=>{try{await navigator.clipboard.writeText(document.querySelector<HTMLElement>('#bib')!.dataset.export!);(document.querySelector('#copy') as HTMLElement).textContent='Copied'}catch{const s=getSelection(),r=document.createRange();r.selectNodeContents(document.querySelector('#bib')!);s?.removeAllRanges();s?.addRange(r)}})</script>
 <script>
 import {setupHero} from '../lib/hero.js';
 setupHero(document.querySelector('[data-hero]'));
@@ -97,7 +97,7 @@ if(!reduce.matches){
      }
    }
  },{rootMargin:lift+'px 0px'});
- const units='#paper .cover, .result-highlights > div, #video .clip, #demos .wrap > h2, #wild .wrap > h2, #method .wrap > h2, .filmstrip, .ray-framework, #results .wrap > h2, #results .quant, #explorer .ex-heading, #explorer .ex-filters, #explorer .ex-browse, #explorer .ex-summary, #explorer .ex-panels > figure, #citation .wrap, body > footer';
+ const units='#paper .cover, .result-highlights > div, #video .clip, #demos .wrap > h2, #wild .wrap > h2, #method .wrap > h2, .filmstrip, .ray-framework, #results .wrap > h2, #results .quant, #explorer .ex-heading, #explorer .ex-filters, #explorer .ex-browse, #explorer .ex-summary, #explorer .ex-panels > figure, #citation .wrap, .footer-inner';
  for(const el of document.querySelectorAll(units)){
    const lead=el.nextElementSibling;
    if(el.matches('h2') && lead?.matches('.lede,.method-summary'))groups.set(el,[el,lead]);
