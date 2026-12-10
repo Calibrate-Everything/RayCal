@@ -2,6 +2,8 @@
 import BrandLogo from './BrandLogo.astro';
 import {paper,title} from '../lib/publication.js';
 const {base} = Astro.props;
+// Keep the desktop line breaks independent of the mobile text wrapping.
+const subtitleLines = paper.subtitle.split(/ (?=Models for|from Video)/);
 const rows=paper.authors.map(a=>[a.display,a.mark,a.url]);
 const authorGroups=[rows.slice(0,3),rows.slice(3)];
 const orgs=[
@@ -17,9 +19,64 @@ const logoSizes = {
 };
 ---
 <header class="paper-intro" id="paper"><div class="wrap cover">
-<h1 class="cover-copy" aria-label={title}><BrandLogo placement="title"/><span class="paper-subtitle">{paper.subtitle}</span></h1>
+<h1 class="cover-copy" aria-label={title}>
+  <BrandLogo placement="title"/>
+  <span class="paper-subtitle">
+    <span class="subtitle-mobile">{paper.subtitle}</span>
+    <span class="subtitle-lines" aria-hidden="true">{subtitleLines.map((line, index) => <>{index > 0 && ' '}<span>{line}</span></>)}</span>
+  </span>
+</h1>
 <div class="paper-credits"><div class="authors" aria-label="Authors">{authorGroups.map(group=><p class="author-row">{group.map(([name,mark,url])=><span><a href={url}>{name}</a><sup>{mark}</sup></span>)}</p>)}</div>
-<p class="affils"><span class="institution"><sup>1</sup> <a href={orgs[1][2]}>Robotics Institute</a>, <a href={orgs[0][2]}>Carnegie Mellon University</a></span><span class="affil-sep"> · </span><span class="institution"><sup>2</sup> <a href={orgs[4][2]}>Starlife Technologies, Inc.</a></span><br/>* Equal contribution · † Project lead and corresponding author</p>
+<p class="contribution-note">* Equal contribution · † Project lead and corresponding author</p>
+<p class="affils"><span class="institution"><sup>1</sup> <a href={orgs[1][2]}>Robotics Institute</a>, <a href={orgs[0][2]}>Carnegie Mellon University</a></span><span class="affil-sep"> · </span><span class="institution"><sup>2</sup> <a href={orgs[4][2]}>Starlife Technologies, Inc.</a></span></p>
 <div class="org-marks">{orgs.map(([file,name,url])=><a href={url} title={name}><img src={base+'organizations/'+file} srcset={logoSizes[file] && [48,96,logoSizes[file].natural].map(w=>base+'organizations/'+(w===logoSizes[file].natural?file:logoSizes[file].stem+'-'+w+'.webp')+' '+w+'w').join(', ')} sizes={logoSizes[file]?.slot} decoding="async" alt={name}/></a>)}</div>
 <div class="actions"><span>Paper <small>Coming soon</small></span><span>Code <small>Coming soon</small></span><a href="#citation">BibTeX</a></div>
 </div></div></header>
+
+<style>
+  .contribution-note { margin: 0; color: var(--muted); font-size: .78rem; line-height: 1.4; text-wrap: balance }
+  .subtitle-lines { display: none }
+
+  @container paper (width > 760px) {
+    .paper-intro .cover {
+      /* Bring the title onto the page centerline as the outer columns
+         reach equal widths. Keep room for three names across on laptops. */
+      grid-template-columns:
+        clamp(6.75rem, 51cqw - 18rem, 23.75rem)
+        minmax(0, 1fr)
+        clamp(23rem, 30cqw, 23.75rem);
+      gap: clamp(.75rem, 1.8cqw, 1.5rem);
+      padding-block: clamp(1.4rem, 2.7cqw, 2.75rem);
+    }
+
+    .paper-intro .cover h1 {
+      display: grid;
+      grid-column: span 2;
+      grid-template-columns: subgrid;
+      gap: inherit;
+      font-size: clamp(1.375rem, 3cqw - .05rem, 2.375rem);
+      line-height: 1.12;
+      text-align: center;
+    }
+
+    /* Fit the balanced three-line title to its own grid track so the
+       credits can retain their width on narrower desktops. */
+    .paper-subtitle { container-type: inline-size }
+    .subtitle-mobile { display: none }
+    .subtitle-lines { display: block; font-size: min(1em, 9.75cqi) }
+    .subtitle-lines > span { display: block; white-space: nowrap }
+
+    .cover-copy > :global(.brand-logo-title) {
+      width: clamp(6.75rem, 17cqw, 14rem);
+      justify-self: end;
+      margin-inline-end: clamp(0px, 4cqw - 1.9rem, 1.5rem);
+    }
+
+    .paper-credits { text-align: center }
+    .paper-intro :is(.author-row, .org-marks, .actions) { justify-content: center }
+    .paper-intro .authors { font-size: clamp(.875rem, 1.15cqw, .91rem) }
+    .paper-intro .author-row { column-gap: .65em }
+    .affils .institution { display: block }
+    .affils :is(.affil-sep, br) { display: none }
+  }
+</style>

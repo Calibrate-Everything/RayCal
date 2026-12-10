@@ -44,15 +44,15 @@ const notes=['Source frame stack','Ground-truth viewing directions',null,'Valid 
       <figcaption>
         <span class="ex-metrics">
           {['base','ours'].map((key,j)=><span data-panel={key}>
-            <a href={base+r.path+key+'.webp'}><BrandText text={j?'RayCal':'Best Baseline'}/></a>
+            <span class="ex-metric-name"><a class="ex-map-link" data-lightbox-layer={key} href={base+r.path+key+'.webp'}><BrandText text={j?'RayCal':'Best Baseline'}/></a>{!j && <span data-best-paper><BaselineText text={String(r.best[0])}/></span>}</span>
             <strong>{angle(j?r.ours:r.best.slice(1) as number[])}</strong>
-            <small>{j ? <BrandText/> : <BaselineText text={String(r.best[0])}/>} · mean / P90</small>
+            <small>Mean / P90</small>
           </span>)}
         </span>
         <small id="ex-comparison-help">Drag the divider or use the arrow keys to compare.</small>
       </figcaption>
     </figure>:<figure data-panel={key}>
-      <h4>{title}</h4><div class="ex-visual"><a href={base+r.path+key+'.webp'} aria-label={'Open full-size '+title}><img src={base+r.path+key+'.webp'} alt={title+' for '+r.sequence} loading="lazy" decoding="async" width="240" height="240"/></a></div>
+      <h4>{title}</h4><div class="ex-visual"><img src={base+r.path+key+'.webp'} alt={title+' for '+r.sequence} loading="lazy" decoding="async" width="240" height="240"/></div>
       <figcaption><strong>{details[i]}</strong><small>{notes[i]}</small></figcaption>
     </figure>)}
   </div>
@@ -145,7 +145,8 @@ if(root){
 #explorer input[data-ex=split]{position:absolute;inset:0;cursor:ew-resize;width:100%;height:100%;margin:0;padding:0;opacity:0;touch-action:pan-y}
 #explorer .ex-wipe:has(:focus-visible){outline:3px solid var(--accent);outline-offset:3px}
 #explorer .ex-metrics{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
-#explorer .ex-metrics [data-panel]>a{font-size:.8rem;color:var(--fg);font-weight:650;text-decoration-thickness:1px}
+#explorer .ex-metric-name{display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:0 .35em}
+#explorer .ex-metric-name :is(a,[data-best-paper]){font-size:.8rem;color:var(--fg);font-weight:650;text-decoration-thickness:1px}
 #explorer .ex-metrics a:not([href]){text-decoration:none}
 #explorer #ex-comparison-help{margin-top:.5rem}
 #explorer .ex-panels h4{min-height:0;font-size:.87rem;display:block;margin:0 0 .4rem}

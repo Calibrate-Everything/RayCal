@@ -44,10 +44,10 @@ try {
       assert.ok(baselinePapers.has(method),'Missing publication: '+method);
       seen.add(method);
       await jump.selectOption(String(i));
-      const caption=page.locator('[data-panel="base"] small a');
+      const caption=page.locator('[data-best-paper] a');
       assert.equal(await caption.textContent(),method);
       assert.equal(await caption.getAttribute('href'),baselinePapers.get(method));
-      const media=page.locator('[data-panel="base"] > a');
+      const media=page.locator('[data-panel="base"] .ex-map-link');
       const href=await media.getAttribute('href');
       if(href) assert.equal(new URL(href,url).origin,new URL(url).origin); // media still opens locally
     }

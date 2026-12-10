@@ -79,6 +79,7 @@ export async function setupExplorer(root) {
   // while someone is inspecting its fullscreen view, legend, or filters.
   const reduced=matchMedia('(prefers-reduced-motion:reduce)');
   let auto=!reduced.matches, inView=false, tick=0, sleeping=false, film=null, stopped=false;
+  let viewingImage=!!document.querySelector('#image-lightbox[open]');
   const autoButton=field('auto'), clock=field('clock');
   let elapsed=0, since=null, frame=0, clockValue=-1;
   function progress(f){
@@ -100,7 +101,7 @@ export async function setupExplorer(root) {
     const label=auto?'Pause automatic browsing':'Start automatic browsing';
     autoButton.setAttribute('aria-label',label);autoButton.title=label;autoButton.textContent=auto?'Ⅱ':'▶';
     if(film)film.loop=!enabled;
-    if(!ready||!enabled||sleeping||!inView||document.hidden)return;
+    if(!ready||!enabled||sleeping||viewingImage||!inView||document.hidden)return;
     if(!film||playBlocked)since=performance.now();
     paintClock();
     if(film && !playBlocked && !film.ended)return;
@@ -122,7 +123,7 @@ export async function setupExplorer(root) {
   function syncFilm(){
     const video=film;
     if(!video)return;
-    if(ready&&!document.hidden&&inView&&!sleeping&&(!reduced.matches||auto)&&!stopped){
+    if(ready&&!document.hidden&&inView&&!sleeping&&!viewingImage&&(!reduced.matches||auto)&&!stopped){
       if(!video.ended)video.play().catch(err=>{
         // A decoded frame is already visible. Browsers which forbid autoplay
         // may still browse it as a still; the native play control stays usable.
@@ -133,6 +134,10 @@ export async function setupExplorer(root) {
   const io=new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;schedule();syncFilm();});
   io.observe(field('panels'));
   document.addEventListener('visibilitychange',()=>{schedule();syncFilm();});
+  document.addEventListener('raycal:lightboxchange',()=>{
+    viewingImage=!!document.querySelector('#image-lightbox[open]');
+    schedule();syncFilm();
+  });
   reduced.addEventListener('change',()=>{auto=!reduced.matches;schedule();syncFilm();});
   autoButton.onclick=()=>{auto=!auto;schedule();if(auto){stopped=false;syncFilm();}};
   function step(d){if(active.length){pos=(pos+d+active.length)%active.length;draw();}}
@@ -161,8 +166,8 @@ export async function setupExplorer(root) {
     const valid=r.pixels?.[1], captions=[
       [r.size.join(' × ')+' px',clip?(clip.kind==='full-frame'?'Full-frame input clip':'Cropped input excerpt'):(r.path||extras[r.case]?.stack?'Source frame stack':'Archived source frames')],
       [valid?valid.toLocaleString('en-US')+' valid pixels':'GT viewing directions',sphere?sphere.precision:'Archived projection'],
-      [deg(r.best?.slice(1)),(r.best?.[0]??'No scored baseline')+' · mean / P90'],
-      [deg(r.ours),'RayCal · mean / P90'],
+      [deg(r.best?.slice(1)),'Mean / P90'],
+      [deg(r.ours),'Mean / P90'],
       [valid?(100*r.pixels[0]/valid).toFixed(2)+'%':'Not recorded',valid?'Valid pixels with support ≥ 1':'No verified same-run support count']
     ];
     for(const [i,k] of keys.entries()){
@@ -180,19 +185,22 @@ export async function setupExplorer(root) {
       if(isError){
         // The archive can come from a different run of this case. Use its own
         // method-specific crop/mask only; never borrow a featured result.
-        const link=p.querySelector(':scope > a');
+        const link=p.querySelector('.ex-map-link');
         if(r.path){link.href=visual.src;link.setAttribute('aria-label','Open full-size '+label);}
         else{link.removeAttribute('href');link.removeAttribute('aria-label');}
       } else if(k==='stack'&&clip?.case===r.case){
-        const video=make('video');film=video;video.src=base+clip.src;video.controls=false;video.playsInline=true;video.muted=video.defaultMuted=true;video.loop=true;video.preload='auto';video.setAttribute('aria-label','Input clip for '+r.sequence);
+        const video=make('video');film=video;
+        let useWebm=!!clip.webm && !!video.canPlayType('video/webm; codecs="vp9"');
+        video.src=base+(useWebm?clip.webm:clip.src);video.controls=false;video.playsInline=true;video.muted=video.defaultMuted=true;video.loop=true;video.preload='auto';video.setAttribute('aria-label','Input clip for '+r.sequence);
         video.addEventListener('ended',()=>{if(film===video)schedule();});
-        video.addEventListener('pause',()=>{if(film===video&&!video.ended&&inView&&!document.hidden&&!sleeping)stopped=true;});
+        video.addEventListener('pause',()=>{if(film===video&&!video.ended&&inView&&!document.hidden&&!sleeping&&!viewingImage)stopped=true;});
         video.addEventListener('play',()=>{if(film===video){stopped=false;if(playBlocked){playBlocked=false;elapsed=0;schedule();}}});
         let finish;
         pending.push(new Promise(ok=>{finish=ok;}));
         video.addEventListener('loadeddata',finish,{once:true});
         video.addEventListener('error',()=>{
           if(film!==video)return;
+          if(useWebm){useWebm=false;video.src=base+clip.src;video.load();if(ready)syncFilm();return;}
           const wasReady=ready;
           ready=false;film=null;schedule();v.replaceChildren(visual);
           waitVisual(visual,v).then(()=>{finish();if(wasReady&&epoch===generation){ready=true;schedule();}});
@@ -209,11 +217,12 @@ export async function setupExplorer(root) {
           cleanup=()=>viewer.dispose();viewer.load(base+'explorer/spheres/'+sphere.file);
         }).catch(fallback);
       }
-      else if(r.path){node=make('a');node.href=visual.src;node.setAttribute('aria-label','Open full-size '+label);node.append(visual);}
+      else if(!isError&&visual instanceof SVGSVGElement)visual.dataset.lightboxPreview='';
       if(node!==film&&!node.classList.contains('ex-sphere'))pending.push(waitVisual(visual,v));
       v.replaceChildren(node);p.querySelector(isError?'strong':'figcaption strong').textContent=captions[i][0];
       const note = p.querySelector(isError?'small':'figcaption small');
-      if(k==='base') setBaselineText(note,captions[i][1]); else setBrandText(note,captions[i][1]);
+      if(k==='base') setBaselineText(p.querySelector('[data-best-paper]'),r.best?.[0]??'Unscored');
+      setBrandText(note,captions[i][1]);
     }
     Promise.all(pending).then(()=>requestAnimationFrame(()=>{
       if(epoch!==generation)return;

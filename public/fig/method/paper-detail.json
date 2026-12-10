@@ -1,0 +1,104 @@
+{
+  "pixelsPerUnit": 3,
+  "tiles": {
+    "input": {
+      "box": [
+        0,
+        0,
+        339,
+        920
+      ],
+      "file": "paper-art-input-3x.webp"
+    },
+    "frontend": {
+      "box": [
+        325,
+        72,
+        670,
+        480
+      ],
+      "file": "paper-art-frontend-3x.webp"
+    },
+    "retracking": {
+      "box": [
+        460,
+        570,
+        520,
+        310
+      ],
+      "file": "paper-art-retracking-3x.webp"
+    },
+    "admission": {
+      "box": [
+        960,
+        135,
+        545,
+        360
+      ],
+      "file": "paper-art-admission-3x.webp"
+    },
+    "joint": {
+      "box": [
+        1455,
+        135,
+        340,
+        360
+      ],
+      "file": "paper-art-joint-3x.webp"
+    },
+    "initial": {
+      "box": [
+        960,
+        443,
+        365,
+        180
+      ],
+      "file": "paper-art-initial-3x.webp"
+    },
+    "state": {
+      "box": [
+        1218,
+        570,
+        577,
+        310
+      ],
+      "file": "paper-art-state-3x.webp"
+    },
+    "ray": {
+      "box": [
+        972,
+        582,
+        325,
+        286
+      ],
+      "file": "paper-art-ray-3x.webp"
+    },
+    "output": {
+      "box": [
+        1810,
+        0,
+        290,
+        393
+      ],
+      "file": "paper-art-output-3x.webp"
+    },
+    "support": {
+      "box": [
+        1810,
+        313,
+        290,
+        325
+      ],
+      "file": "paper-art-support-3x.webp"
+    },
+    "mask": {
+      "box": [
+        1810,
+        558,
+        290,
+        362
+      ],
+      "file": "paper-art-mask-3x.webp"
+    }
+  }
+}

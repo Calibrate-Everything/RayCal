@@ -88,6 +88,8 @@ for case in data("explorer/featured.json"):
         asset(case["path"] + panel + ".webp", "")
 for record in data("explorer/videos/index.json").values():
     asset(record["src"], "")
+    if record.get("webm"):
+        asset(record["webm"], "")
 for sphere in data("explorer/spheres/index.json").values():
     asset("explorer/spheres/" + sphere["file"], "")
 for row in data("explorer/archive-media.json").values():

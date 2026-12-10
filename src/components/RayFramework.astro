@@ -14,8 +14,8 @@ import MethodObjective from './MethodObjective.astro';
 import RayInfluence from './RayInfluence.astro';
 import InlineOptimization from './InlineOptimization.astro';
 import { readFileSync } from 'node:fs';
-type Panel={id:string;box:number[]};
-const layout=JSON.parse(readFileSync('public/fig/method/layout.json','utf8')) as {panels:Panel[];arrows:{id:string;d:string;matrix:number[]}[]};
+const {regions}=JSON.parse(readFileSync('public/fig/method/layout.json','utf8')) as {regions:Record<string,number[]>};
+const {tiles}=JSON.parse(readFileSync('public/fig/method/paper-detail.json','utf8')) as {tiles:Record<string,{box:number[];file:string}>};
 const base=import.meta.env.BASE_URL.replace(/\/$/,'')+'/fig/method/';
 const img=(name:string)=>base+name+(name.includes('.')?'':'.webp');
 const labels=JSON.parse(readFileSync('public/fig/method/paper-labels.json','utf8')) as {text:string;x:number;y:number;size:number;width:number;italic:boolean}[];
@@ -33,12 +33,6 @@ const stages=[
  {id:'support',title:'Ray Map Support',body:'Each admitted observation distributes its weight among nearby spline controls. A pixel can inherit evidence through those controls even when no track hits it directly.'},
  {id:'mask',title:'Valid Sensor Mask',body:'The mask distinguishes pixels on the valid sensor from the surrounding image. A valid pixel can have little or no track support; that does not put it outside the camera.'},
 ];
-// Rectangles in the figure's native coordinate system. Compound stages encompass
-// both the solver block and its observations, not an unrelated replacement image.
-const regions=Object.fromEntries(layout.panels.map(p=>[p.id,p.box]));
-regions.state=[1258,610,497,230];
-regions.frontend=[365,112,590,400];
-regions.output=[1850,30,225,323]; regions.support=[1850,353,225,245]; regions.mask=[1850,598,225,282];
 const box=(id:string)=>regions[id];
 const labelStage=(cx:number,cy:number,text:string)=>['Updated','Geometry'].includes(text)?'state':text==='Optimize'?'joint':stages.find(s=>{const [x,y,w,h]=box(s.id);return cx>=x&&cx<=x+w&&cy>=y&&cy<=y+h})?.id;
 ---
@@ -48,13 +42,16 @@ const labelStage=(cx:number,cy:number,text:string)=>['Updated','Geometry'].inclu
   </div>
   <div data-overview>
     <svg viewBox="0 0 2100 920" class="rf-map" role="group" aria-label="RayCal framework: select a stage for its explanation">
+      <g class="rf-scene">
       <g mask="url(#rf-spotlight)">
-      <image class="rf-art" data-rf-src={img('paper-art.webp')} width="2100" height="920" aria-hidden="true"/>
+      <image class="rf-art" data-rf-src={img('paper-art.webp')} data-rf-phone={img('paper-art-phone.webp')} width="2100" height="920" aria-hidden="true"/>
+      <g class="rf-detail-art" aria-hidden="true"/>
       <image class="rf-mask-inset" data-rf-src={img('figure-mask')} x={2258/1.2} y={744/1.2} width={195/1.2} height={195/1.2} aria-hidden="true"/>
-      {stages.map(s=>{const [x,y,width,height]=box(s.id);return <rect class="rf-target" data-stage={s.id} x={x} y={y} width={width} height={height} rx="24" tabindex="0" role="button" aria-expanded="false" aria-controls={'rf-detail-'+s.id} aria-label={'Inspect '+s.title}/>})}
+      {stages.map(s=>{const [x,y,width,height]=box(s.id);return <rect class="rf-target" data-stage={s.id} data-tile={img(tiles[s.id].file)} data-tile-box={tiles[s.id].box.join(' ')} x={x} y={y} width={width} height={height} rx="24" tabindex="0" role="button" aria-expanded="false" aria-controls={'rf-detail-'+s.id} aria-label={'Inspect '+s.title}/>})}
       {labels.filter(t=>t.text!=='RayCal').map(t=><text data-label-stage={labelStage(t.x,t.y,t.text)} x={t.x} y={t.y} font-size={t.size} font-style={t.italic?'italic':'normal'} textLength={t.width} lengthAdjust="spacingAndGlyphs">{t.text}</text>)}
       </g>
       <defs>
+        <clipPath id="rf-preview-clip"><path fill-rule="evenodd" clip-rule="evenodd" data-rf-cut/></clipPath>
         <filter id="rf-soft-edge" x="-24%" y="-24%" width="148%" height="148%"><feGaussianBlur stdDeviation="8"/></filter>
         <mask id="rf-spotlight" maskUnits="userSpaceOnUse" x="0" y="0" width="2100" height="920">
           <rect class="rf-level" width="2100" height="920" fill="white"/>
@@ -62,6 +59,7 @@ const labelStage=(cx:number,cy:number,text:string)=>['Updated','Geometry'].inclu
         </mask>
       </defs>
       <circle class="rf-pulse" cx="1232" cy="240" r="15" aria-hidden="true"/>
+      </g>
     </svg>
     <div class="rf-tracks-mark"><BrandLogo placement="framework"/></div>
   </div>
@@ -96,12 +94,48 @@ const labelStage=(cx:number,cy:number,text:string)=>['Updated','Geometry'].inclu
 
     const overview=root.querySelector<HTMLElement>('[data-overview]')!;
     const diagram=root.querySelector<SVGSVGElement>('.rf-map')!;
+    const scene=diagram.querySelector<SVGGElement>('.rf-scene')!;
     const targets=Array.from(diagram.querySelectorAll<SVGRectElement>('[data-stage]'));
-    const load=new IntersectionObserver(entries=>{if(!entries.some(e=>e.isIntersecting))return;
-      diagram.classList.add('rf-near');
-      diagram.querySelectorAll<SVGImageElement>('[data-rf-src]').forEach(el=>el.setAttribute('href',el.dataset.rfSrc!));load.disconnect();
-    },{rootMargin:'180px'});load.observe(overview);
     const mobile=matchMedia('(max-width: 767px)');
+    const preview=diagram.querySelector<SVGImageElement>('.rf-art')!;
+    const inset=diagram.querySelector<SVGImageElement>('.rf-mask-inset')!;
+    const detail=diagram.querySelector<SVGGElement>('.rf-detail-art')!;
+    const cut=diagram.querySelector<SVGPathElement>('[data-rf-cut]')!;
+    const W=2100,H=920;
+    let previewWidth=0;
+    function loadOverview(){
+      if(previewWidth)return;
+      const phone=mobile.matches&&overview.clientWidth*devicePixelRatio<=1680;
+      previewWidth=phone?1680:2520;
+      diagram.classList.add('rf-near');
+      preview.setAttribute('href',(phone?preview.dataset.rfPhone:preview.dataset.rfSrc)!);
+      inset.setAttribute('href',inset.dataset.rfSrc!);
+    }
+    const load=new IntersectionObserver(entries=>{if(!entries.some(e=>e.isIntersecting))return;
+      loadOverview();load.disconnect();
+    },{rootMargin:'180px'});load.observe(overview);
+    function sharpen(target?:SVGRectElement, scale=1){
+      const required=overview.clientWidth*scale*devicePixelRatio*(visualViewport?.scale??1);
+      const url=target&&required>previewWidth?target.dataset.tile:undefined;
+      if(url===detail.firstElementChild?.getAttribute('href'))return;
+      // Keep the overview in place until the selected tile has loaded.
+      // Cutting out that rectangle avoids doubling the native translucent glass.
+      preview.removeAttribute('clip-path');
+      detail.replaceChildren();
+      if(!target||!url)return;
+      const [x,y,w,h]=target.dataset.tileBox!.split(' ').map(Number);
+      const tile=document.createElementNS('http://www.w3.org/2000/svg','image');
+      for(const [key,value] of Object.entries({x,y,width:w,height:h,opacity:0}))tile.setAttribute(key,String(value));
+      tile.addEventListener('load',()=>{
+        if(tile.parentNode!==detail)return;
+        cut.setAttribute('d',`M0 0H${W}V${H}H0Z M${x} ${y}h${w}v${h}h${-w}Z`);
+        preview.setAttribute('clip-path','url(#rf-preview-clip)');
+        tile.removeAttribute('opacity');
+      },{once:true});
+      tile.addEventListener('error',()=>tile.remove(),{once:true});
+      detail.append(tile);
+      tile.setAttribute('href',url);
+    }
     let active='', hovered='';
     const key='raycal-framework-hint-v2';
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -117,8 +151,9 @@ const labelStage=(cx:number,cy:number,text:string)=>['Updated','Geometry'].inclu
     }
     function zoom(){
       const target=targets.find(el=>el.dataset.stage===active);
-      if(!mobile.matches||!target||peeking){diagram.style.transform='none';overview.style.paddingBlock='0%';return;}
-      const b=target.getBBox(), W=2100,H=920;
+      if(!mobile.matches||!target||peeking){scene.style.transform='none';overview.style.paddingBlock='0%';sharpen();return;}
+      loadOverview();
+      const b=target.getBBox();
       // USF mobileZoom: center and scale the original drawing, adding block
       // space for tall regions. Desktop always shows the complete drawing.
       const scale=Math.max(1,Math.min(.9*W/b.width,3,(innerHeight*.24)*W/overview.clientWidth/(b.height+36)));
@@ -126,8 +161,9 @@ const labelStage=(cx:number,cy:number,text:string)=>['Updated','Geometry'].inclu
       const dx=50-100*cx,dy=50-100*cy;
       const clamp=(v:number,max:number)=>Math.max(-max,Math.min(max,v));
       const maxShift=50*(1-1/scale);
-      diagram.style.transform='scale('+scale+') translate('+clamp(dx,maxShift)+'%, '+clamp(dy,maxShift)+'%)';
+      scene.style.transform='scale('+scale+') translate('+clamp(dx,maxShift)+'%, '+clamp(dy,maxShift)+'%)';
       overview.style.paddingBlock=Math.max(0,(scale*(b.height+36)-H)/2/W*100)+'%';
+      sharpen(target,scale);
     }
     const deck=root.querySelector<HTMLElement>('.rf-accordion')!;
     const panels=Array.from(deck.querySelectorAll<HTMLElement>('[data-detail]'));
@@ -187,6 +223,8 @@ const labelStage=(cx:number,cy:number,text:string)=>['Updated','Geometry'].inclu
     },{rootMargin:'0px 0px -48px',threshold:.7});
     peek.observe(root.querySelector('.rf-caption')!);
     mobile.addEventListener('change',zoom);
+    window.addEventListener('resize',()=>{if(active&&!peeking)zoom();});
+    visualViewport?.addEventListener('resize',()=>{if(active&&!peeking)zoom();});
     function step(dx:number,dy:number){
       const next=neighbor(targets.map(el=>({id:el.dataset.stage!,box:el.getBBox()})),active,dx,dy);
       if(next)show(next);
@@ -230,7 +268,10 @@ const labelStage=(cx:number,cy:number,text:string)=>['Updated','Geometry'].inclu
 .rf-guide,.rf-caption p{font-size:.9rem;color:var(--muted);margin:0}
 .ray-framework :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 [data-overview]{position:relative;overflow:hidden;touch-action:pan-y pinch-zoom;transition:padding .5s var(--curve)}
-.rf-map{display:block;width:100%;height:auto;transform-origin:center;transition:transform .5s var(--curve)}
+.rf-map{display:block;width:100%;height:auto;overflow:visible}
+/* Transform inside the SVG so the spotlight and live labels paint at zoomed scale. */
+.rf-scene{transform-box:view-box;transform-origin:center;transition:transform .5s var(--curve)}
+.rf-detail-art{pointer-events:none}
 .rf-map.rf-near text{font-family:RayMethodNoto,var(--sans,sans-serif)}
 .rf-map text{font-family:var(--sans,sans-serif);text-anchor:middle;font-weight:650;fill:#172a3c;letter-spacing:0;user-select:text;-webkit-user-select:text;cursor:text}.rf-note{font-size:24px}
 .rf-level{opacity:var(--level,1);transition:opacity .35s ease}[data-hole]{fill-opacity:0;transition:fill-opacity .35s}.rf-target{fill:transparent;stroke:none;cursor:pointer;-webkit-tap-highlight-color:transparent}.rf-target:focus-visible{stroke:var(--accent);stroke-width:4;outline:none}

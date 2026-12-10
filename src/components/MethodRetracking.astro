@@ -26,7 +26,7 @@ const group = 'retrack-'+crypto.randomUUID();
     <div class="rt-flow">
       <div class="rt-tile">
         <div class="rt-pic"><img {...picture('frame_a_views_dimmed')} width="1024" height="512" alt="Panorama with outlines of all 12 pinhole views; views 1 and 2 are highlighted in blue and green."/>
-          <svg viewBox="0 0 1024 512" aria-hidden="true">
+          <svg viewBox="0 0 1024 512" aria-hidden="true" data-lightbox-overlay>
             {evidence.paths.map((d,i)=><path d={d} fill="none" stroke={palette[i-7]??'#d8d8d8'} stroke-width={palette[i-7]?5:2} stroke-dasharray={palette[i-7]?undefined:'12 6'}/>)}
             {[7,8].map((i,j)=><g transform={'translate('+evidence.centers[i].join(' ')+')'}><circle r="34" fill={palette[j]} stroke="white" stroke-width="3"/><text text-anchor="middle" dominant-baseline="central" font-size="52" fill="#071624">{j+1}</text></g>)}
           </svg>
@@ -51,7 +51,7 @@ const group = 'retrack-'+crypto.randomUUID();
       <div class="rt-link"><img src={arrow} width="250" height="155" alt="" loading="lazy"/><span>Reference flow</span></div></>}
       {(mode==='warp'?warpPanels:errorPanels).map(([file,label])=><div class="rt-tile">
         <div class="rt-pic"><img {...picture(file)} width="1024" height="512" alt={label+(mode==='warp'?': frame B warped onto frame A.':': angular correspondence error on the panorama.')+' Box a marks the seam and box b marks the region near the pole.'}/>
-          <svg viewBox="0 0 1024 512" aria-hidden="true">
+          <svg viewBox="0 0 1024 512" aria-hidden="true" data-lightbox-overlay>
             {evidence.rois.map(([y,x,h,w],i)=><g><rect x={x+3} y={y+3} width={w-6} height={h-6} fill="none" stroke="black" stroke-width="7"/><rect x={x+3} y={y+3} width={w-6} height={h-6} fill="none" stroke="white" stroke-width="4"/><text x={x+17} y={y+72} class="rt-roi">{i===0?'a':'b'}</text></g>)}
           </svg>
         </div><strong>{label}</strong>

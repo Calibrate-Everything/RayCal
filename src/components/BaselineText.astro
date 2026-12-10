@@ -1,6 +1,7 @@
 ---
+import BrandText from './BrandText.astro';
 import { baselinePapers, baselineParts } from '../lib/baseline-papers.js';
 interface Props { text: string }
 const { text } = Astro.props;
 ---
-{baselineParts(text).map(part => baselinePapers.has(part) ? <a class="baseline-paper" href={baselinePapers.get(part)}>{part}</a> : part)}
+{baselineParts(text).map(part => baselinePapers.has(part) ? <a class="baseline-paper" href={baselinePapers.get(part)}>{part}</a> : <BrandText text={part}/>)}

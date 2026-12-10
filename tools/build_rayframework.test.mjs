@@ -26,6 +26,8 @@ try{
   browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader']});
   const page=await browser.newPage({viewport:{width:1200,height:800},reducedMotion:'reduce'}),root=page.locator('[data-ray-framework]');
   const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(r.url())});
+  const desktopArt=[];
+  page.on('request',r=>{if(r.url().includes('/paper-art'))desktopArt.push(new URL(r.url()).pathname.split('/').at(-1));});
   await page.goto('http://127.0.0.1:'+server.address().port+base);
   await page.getByText('Method navigation').click();
   await root.locator('.rf-art[href]').waitFor({state:'attached'});
@@ -71,7 +73,7 @@ try{
       else {await node.focus();await page.keyboard.press('Enter');}
       const stage=root.locator('[data-detail="'+id+'"]');await stage.waitFor({state:'visible'});
       const geo=await root.evaluate((el,id)=>{
-        const map=el.querySelector('.rf-map'),tf=getComputedStyle(map).transform,t=el.querySelector('[data-stage="'+id+'"]');
+        const scene=el.querySelector('.rf-scene'),tf=getComputedStyle(scene).transform,t=el.querySelector('[data-stage="'+id+'"]');
         return {zoom:tf==='none'?1:new DOMMatrix(tf).a,spot:el.querySelector('[data-hole="'+id+'"]').style.fillOpacity,expanded:t.getAttribute('aria-expanded'),dim:getComputedStyle(el.querySelector('.rf-level')).opacity,overflow:document.documentElement.scrollWidth>innerWidth+1}
       },id);
       assert.ok((width<768?geo.zoom>=1:geo.zoom===1)&&geo.spot==='1'&&geo.dim==='0.25'&&geo.expanded==='true'&&!geo.overflow,JSON.stringify({width,id,...geo}));
@@ -112,6 +114,7 @@ try{
       if(process.env.RF_SCREENSHOTS&&width!==320)await root.screenshot({path:process.env.RF_SCREENSHOTS+'/'+width+'-'+id+'.png'});
     }
     await page.keyboard.press('Escape');assert.equal(await root.locator('[data-detail]:visible').count(),0);
+    assert.deepEqual(desktopArt,['paper-art.webp'],'desktop and low-DPR zoom should not fetch detail tiles');
   }
   await page.setViewportSize({width:1200,height:800});const joint=root.locator('[data-stage=joint]');
   await joint.click({position:{x:5,y:5}});assert.equal(await joint.evaluate(el=>getComputedStyle(el).stroke),'none');
@@ -126,14 +129,42 @@ try{
   const rays=await ita.locator('[data-ray]').evaluateAll(es=>es.map(e=>[Number(e.getAttribute('x2')),Number(e.getAttribute('y2'))]));
   assert.ok(Math.abs(rays[0][0]-250)<.01 && Math.abs(rays[1][0]-250)<.01 && rays[0][1]===rays[1][1]);
   assert.ok(Math.abs(rays[0][1]-(215-80/Math.tan(28.5*Math.PI/180)))<.01,'forward rays must meet at triangulated range');
-  const phone=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
-  await phone.goto(page.url().split('#')[0]);await phone.getByText('Method navigation').tap();
+  const phone=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:3,reducedMotion:'reduce'});
+  const requests=[];
+  phone.on('request',r=>{if(r.url().includes('/paper-art'))requests.push(new URL(r.url()).pathname.split('/').at(-1));});
+  await phone.goto(page.url().split('#')[0]);
+  assert.deepEqual(requests,[],'the diagram should not transfer offscreen');
+  const overviewResponse=phone.waitForResponse(r=>r.url().endsWith('/paper-art-phone.webp')&&r.ok());
+  await phone.getByText('Method navigation').tap();
+  await overviewResponse;
+  assert.deepEqual(requests,['paper-art-phone.webp'],'only the lightweight mobile overview should transfer before selection');
   const phoneY=await phone.evaluate(()=>scrollY);
-  const triggerBox=await phone.locator('text[data-label-stage=admission]').first().boundingBox();
+  const triggerBox=await phone.locator('text[data-label-stage=joint]').first().boundingBox();
   await phone.touchscreen.tap(triggerBox.x+triggerBox.width/2,triggerBox.y+triggerBox.height/2);
+  await phone.locator('.rf-detail-art image:not([opacity])').waitFor({state:'attached'});
+  assert.deepEqual(requests,['paper-art-phone.webp','paper-art-joint-3x.webp']);
+  const asset=JSON.parse(await readFile('public/fig/method/paper-detail.json'));
+  const {box:[,,w,h],file}=asset.tiles.joint;
+  const {width:tileWidth,height:tileHeight}=await sharp('public/fig/method/'+file).metadata();
+  assert.deepEqual([tileWidth,tileHeight],[w*3,h*3],'selected crop should have native pixels');
+  const ctm=await phone.locator('.rf-detail-art image').evaluate(e=>e.getScreenCTM().a);
+  assert.ok(tileWidth/w>ctm*3,'stage raster should cover zoomed device pixels');
+  const shot=await phone.locator('[data-overview]').screenshot(process.env.RF_SCREENSHOTS?{path:process.env.RF_SCREENSHOTS+'/phone-3x-joint-zoom.png'}:{});
+  const pixel=await phone.locator('[data-stage=joint]').evaluate(el=>{
+    const t=el.getBoundingClientRect(),o=el.closest('[data-overview]').getBoundingClientRect(),s=t.width/260;
+    return {left:Math.floor((t.left-o.left+37*s)*3),top:Math.floor((t.top-o.top+51*s)*3)};
+  });
+  const actual=[...await sharp(shot).extract({...pixel,width:1,height:1}).removeAlpha().raw().toBuffer()];
+  assert.ok(actual.every((v,i)=>Math.abs(v-[216,215,247][i])<=4),'the crop should replace, not overpaint, the translucent preview: '+actual);
+  await phone.locator('[data-stage=joint]').focus();
+  await phone.keyboard.press('Escape');
+  assert.equal(await phone.locator('.rf-art').getAttribute('clip-path'),null);
+  const admissionBox=await phone.locator('text[data-label-stage=admission]').first().boundingBox();
+  await phone.touchscreen.tap(admissionBox.x+admissionBox.width/2,admissionBox.y+admissionBox.height/2);
   const b=await phone.locator('[data-overview]').boundingBox(),cdp=await phone.context().newCDPSession(phone),x=Math.floor(b.x+b.width*.7),y=Math.floor(b.y+b.height*.5);
   for(const [type,cx] of [['touchStart',x],['touchMove',x-80],['touchEnd',0]])await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:cx,y}]});
   await phone.locator('[data-detail=joint]:visible').waitFor();
+  await phone.locator('.rf-detail-art image[href$="paper-art-joint-3x.webp"]:not([opacity])').waitFor({state:'attached'});
   assert.equal(await phone.evaluate(()=>scrollY),phoneY,'touch open and swipe must preserve native Method anchor');
   const swipe=async(dx,dy,id)=>{
     const box=await phone.locator('[data-overview]').boundingBox(),px=Math.round(box.x+box.width*.5),py=Math.round(box.y+box.height*.5);
@@ -147,6 +178,8 @@ try{
   await phone.waitForTimeout(420);await phone.locator('text[data-label-stage=joint]').first().tap();
   await phone.locator('[data-detail=joint]').waitFor({state:'hidden'});
   assert.equal(await phone.evaluate(()=>scrollY),phoneY,'touch collapse moved window');
+  // Wait for the compositor to pick up the restored pan-y touch action.
+  await phone.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const bx=await phone.locator('[data-overview]').boundingBox(),px=Math.round(bx.x+bx.width/2),py=Math.round(bx.y+bx.height*.8);
   for(const [type,delta] of [['touchStart',0],['touchMove',-40],['touchMove',-90],['touchEnd',0]])
     await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:px,y:py+delta}]});
@@ -157,6 +190,7 @@ try{
   await rf.locator('[data-detail=ray]:visible').waitFor();
   await motion.waitForFunction(()=>!!document.querySelector('[data-peek]')&&document.querySelector('.rf-accordion').getBoundingClientRect().height>50);
   await motion.waitForFunction(()=>!document.querySelector('[data-peek]')&&document.querySelector('.rf-accordion').getBoundingClientRect().height<1);
+  assert.equal(await rf.locator('.rf-detail-art image').count(),0,'the help peek should not load details');
   const sample=()=>motion.evaluate(()=>({scroll:scrollY,top:document.querySelector('#method').getBoundingClientRect().top,heading:document.querySelector('#method h2').getBoundingClientRect().top,height:document.querySelector('.rf-accordion').getBoundingClientRect().height}));
   const before=await sample();
   const opacity=()=>rf.locator('.rf-caption').evaluate(e=>Number(getComputedStyle(e).opacity));

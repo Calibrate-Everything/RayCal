@@ -27,7 +27,7 @@ export function preview(panel: string, name: string) {
   if (panel === 'standard') {
     const example = standards[name as keyof typeof standards];
     if (!example) throw new Error('Missing Standard calibration: ' + name);
-    return {src:base + example.asset, alt:`Representative ground-truth rays: ${cameraLabel(name)}, ${example.sequence}.`, width:150, height:150, type:'sphere'};
+    return {src:base + example.asset, full:base + example.asset.replace(/-150\.webp$/, '.webp'), alt:`Representative ground-truth rays: ${cameraLabel(name)}, ${example.sequence}.`, width:150, height:150, type:'sphere'};
   }
   if (panel === 'motion') {
     const [file, alt] = motions[name];
@@ -37,5 +37,5 @@ export function preview(panel: string, name: string) {
   const id='dist-c'+String(spheres[name]).padStart(3,'0')+'-0';
   const specimen=gallery.find(item=>item.id===id);
   if(!specimen) throw new Error('Missing quantitative preview: '+name);
-  return {src:base+'gallery/'+id+'/sphere-150.webp', alt:'Example ground-truth rays on the sphere: '+cameraLabel(name)+'.', width:150, height:150, type:'sphere'};
+  return {src:base+'gallery/'+id+'/sphere-150.webp', full:base+'gallery/'+id+'/sphere.webp', alt:'Example ground-truth rays on the sphere: '+cameraLabel(name)+'.', width:150, height:150, type:'sphere'};
 }

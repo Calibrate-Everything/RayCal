@@ -1,49 +1,144 @@
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
-const browser = await chromium.launch();
-try {
-  for (const width of [390,1440]) {
-    const page = await browser.newPage({ viewport: {width,height:844} });
-    const requests = new Set();
-    page.on('request', r => requests.add(r.url()));
-    await page.goto(process.env.SITE_URL || 'http://localhost:8769/RayCal/');
+import { mkdir } from 'node:fs/promises';
+import { chromium, webkit } from 'playwright';
+
+const url = process.env.SITE_URL || 'http://localhost:8769/RayCal/';
+const shots = process.env.SHOTS;
+if (shots) await mkdir(shots, {recursive: true});
+
+function readGeometry() {
+  const root = document.querySelector('[data-hero]');
+  const {top, width, height, bottom} = root.getBoundingClientRect();
+  const nav = document.querySelector('.section-nav').getBoundingClientRect().height;
+  const paper = document.querySelector('#paper').getBoundingClientRect().top;
+  const art = root.querySelector('.opening-art').getBoundingClientRect();
+  const copy = root.querySelector('.opening-copy');
+  const gap = Math.max(10, Math.min(width * .038, height * .032, 34));
+  const span = Math.max(1, height - copy.offsetHeight - 2 * gap);
+  return {start: scrollY + top - nav, span, height, nav, paper, bottom,
+    artTop: art.top, artBottom: art.bottom, copyBottom: copy.getBoundingClientRect().bottom,
+    opacity: +getComputedStyle(copy).opacity};
+}
+
+async function exercise(browser, engine, width, height, aspect) {
+  const page = await browser.newPage({viewport:{width,height}, colorScheme:'light',
+    deviceScaleFactor:width < 500 ? 2 : 1, hasTouch:width < 900});
+  try {
+    const requests = [];
+    page.on('request', r => requests.push(r.url()));
     const video = page.locator('.opening-scrub');
-    await video.waitFor({state:'attached'});
-    assert.equal(await video.getAttribute('src'), null);
-    const hashes = [];
-    for (const p of [.12,.16,.7,.16,.12,1]) {
-      const t = await page.evaluate(p => {
-        const h=document.querySelector('[data-hero]'),s=h.firstElementChild;
-        const base=scrollY+h.getBoundingClientRect().top-parseFloat(getComputedStyle(s).top);
-        const span=h.offsetHeight-s.offsetHeight;
-        scrollTo({top:base+p*span,behavior:'instant'});
-        return Math.round((scrollY-base)/span*148)/30;
-      },p);
-      await page.waitForFunction(t=>{
-        const v=document.querySelector('.opening-scrub');
-        return !v.seeking && v.readyState>=2 && v.hasAttribute('data-drawn') && Math.abs(v.currentTime-t)<.01;
-      },t,{timeout:12000});
-      hashes.push(await video.evaluate(v=>{
-        const c=document.createElement('canvas');c.width=64;c.height=36;
-        c.getContext('2d').drawImage(v,0,0,64,36);return c.toDataURL();
-      }));
-    }
-    assert.notEqual(hashes[0],hashes[1]);assert.notEqual(hashes[1],hashes[2]);
-    assert.equal(hashes[3],hashes[1]);assert.equal(hashes[4],hashes[0]);
-    const movies=[...requests].filter(u=>u.includes('/scroll-sphere-'));
-    assert.equal(movies.length,1);
-    console.log(width, movies[0], 'forward/reverse decoded frames match');
-    const {gap, expected, claimWidth, font}=await page.evaluate(()=>{
-      const h=document.querySelector('[data-hero]'), copy=h.querySelector('figcaption');
-      const measure=document.createElement('i'); measure.style.cssText='position:absolute;width:var(--handoff-gap);';h.append(measure);
-      const expected=measure.getBoundingClientRect().width;measure.remove();
-      const claim=h.querySelector('.opening-claims .current'), range=document.createRange();range.selectNodeContents(claim);
-      return {gap:document.querySelector('#paper').getBoundingClientRect().top-copy.getBoundingClientRect().bottom,
-        expected,claimWidth:range.getBoundingClientRect().width,font:getComputedStyle(claim).fontSize};
+    await page.goto(url);
+    await page.locator('[data-hero][data-scrub]').waitFor();
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await Promise.all([...document.querySelectorAll('.opening-poster,.opening-brand img')].map(img => img.decode()));
+      const video = document.querySelector('.opening-scrub');
+      if (video.requestVideoFrameCallback) {
+        video.requestVideoFrameCallback(function frame(_, {mediaTime}) {
+          video.dataset.testMediaTime = mediaTime;
+          video.requestVideoFrameCallback(frame);
+        });
+      }
     });
-    assert.ok(Math.abs(gap-expected)<2,JSON.stringify({gap,expected}));
-    assert.ok(claimWidth<width);
-    console.log({width,gap,claimWidth,font});
-    await page.close();
+    const shot = name => shots && page.screenshot({path:`${shots}/${engine}-${width}x${height}-${name}.png`});
+    await shot('arrival');
+    assert.equal(await video.getAttribute('src'), null);
+    assert.equal(requests.filter(u => u.includes('/scroll-sphere-')).length, 0);
+    assert.ok((await page.locator('.opening-poster').evaluate(img => img.currentSrc)).endsWith(`hero-first-${aspect}.webp`));
+    const initial = await page.evaluate(readGeometry);
+    async function move(wanted) {
+      const offset = Math.round(wanted);
+      await page.evaluate(top => scrollTo({top,behavior:'instant'}), initial.start + offset);
+      const drift = offset / 2;
+      await page.waitForFunction(drift => Math.abs(parseFloat(document.querySelector('[data-hero]').style.getPropertyValue('--hero-drift')) - drift) < 1, drift);
+      const g = await page.evaluate(readGeometry);
+      assert.ok(Math.abs(g.artTop - (initial.artTop - drift)) < 1.5, JSON.stringify({offset, g, initial}));
+      assert.ok(Math.abs(g.bottom - g.paper) < 1, 'paper touches clipped art in document flow');
+      assert.ok(g.artTop <= g.nav + 1 && g.artBottom >= g.paper - 1, 'no exposed stage background');
+      return g;
+    }
+    await move(6); // first wheel/touch pixels, not just at the old pin release
+    await move(150);
+    const samples = [];
+    for (const p of [.12,.16,.70,.16,.12,.86,1]) {
+      const px = Math.round(initial.span * p);
+      const g = await move(px);
+      const t = (Math.round(Math.min(1, px / initial.span) * 148) + .5) / 30;
+      await page.waitForFunction(t => {
+        const v = document.querySelector('.opening-scrub');
+        return !v.seeking && v.readyState >= 2 && v.hasAttribute('data-drawn') && Math.abs(v.currentTime - t) < .01;
+      }, t, {timeout:12000});
+      const raw = await video.evaluate(async v => {
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const c = document.createElement('canvas');
+        c.width=64; c.height=36;
+        c.getContext('2d').drawImage(v,0,0,64,36);
+        return Array.from(c.getContext('2d').getImageData(0,0,64,36).data);
+      });
+      samples.push(raw);
+      if (p === .70) await shot('mid-scroll');
+      if (p === .86) {
+        assert.ok(g.opacity === 1 && g.copyBottom < g.paper);
+        await shot('handoff');
+      }
+      if (p === 1) {
+        assert.ok(g.opacity === 1 && g.copyBottom < g.paper && g.paper > g.nav);
+        await shot('title-arrives');
+      }
+    }
+    const final = page.locator('.opening-claims .current');
+    assert.equal(await final.textContent(),'Unconstrained Motion');
+    const pushed = await move(initial.height - 4);
+    assert.equal(pushed.opacity,1);
+    assert.equal(await final.evaluate(el=>getComputedStyle(el).opacity),'1');
+    assert.ok(pushed.copyBottom > pushed.paper,'paper clips the final claim instead of fading it');
+    const pixelError = (a,b) => samples[a].reduce((sum,p,i) => sum + Math.abs(p - samples[b][i]),0) / samples[a].length;
+    assert.ok(pixelError(0,1) > 2 && pixelError(1,2) > 2, 'frames change with scroll');
+    // WebKit can round a few decoded pixel channels differently on reverse seeks.
+    assert.ok(pixelError(3,1) < .2 && pixelError(4,0) < .2, 'reverse scrubs return to the same frames');
+    const videoRequests = requests.filter(u => u.includes('/scroll-sphere-'));
+    assert.equal(videoRequests.length, 1);
+    assert.ok(videoRequests[0].endsWith(`scroll-sphere-${aspect}.mp4`));
+    assert.deepEqual(await video.evaluate(v => [v.videoWidth, v.videoHeight]), [aspect === 'wide' ? 1920 : 960, 1080]);
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.waitForFunction(() => !document.querySelector('[data-hero]').hasAttribute('data-scrub'));
+    assert.equal((await page.evaluate(readGeometry)).opacity, 1);
+    assert.equal(await video.getAttribute('src'), null);
+    console.log(`${engine} ${width}×${height}: half-speed, contiguous handoff, ${aspect} native decode, reversible seeks and reduced motion`);
+  } finally { await page.close(); }
+}
+
+const chromiumBrowser = await chromium.launch();
+try {
+  for (const [w,h,aspect] of [[320,568,'tall'],[390,844,'tall'],[844,390,'wide'],[768,1024,'tall'],[1440,900,'wide']]) {
+    await exercise(chromiumBrowser, 'chromium', w, h, aspect);
   }
-}finally{await browser.close()}
+  const page = await chromiumBrowser.newPage({viewport:{width:390,height:844}});
+  await page.addInitScript(() => {
+    const connection = new EventTarget();
+    Object.assign(connection, {effectiveType:'3g', saveData:false});
+    Object.defineProperty(navigator, 'connection', {value:connection});
+  });
+  const requests = [];
+  page.on('request', r => { if (r.url().includes('/scroll-sphere-')) requests.push(r.url()); });
+  await page.goto(url + '#method');
+  await page.waitForFunction(() => scrollY > innerHeight);
+  assert.equal(requests.length, 0, 'deep-link visits should not download hero motion');
+  await page.evaluate(() => scrollTo({top:30,behavior:'instant'}));
+  await page.waitForFunction(() => document.querySelector('.opening-scrub').videoHeight === 540);
+  assert.equal(requests.length, 1);
+  assert.ok(requests[0].endsWith('scroll-sphere-tall-lite.mp4'));
+  await page.setViewportSize({width:844,height:390});
+  await page.waitForFunction(() => document.querySelector('.opening-scrub').videoHeight === 432);
+  assert.equal(requests.length, 2);
+  assert.ok(requests[1].endsWith('scroll-sphere-wide-lite.mp4'));
+  await page.close();
+  console.log('Deep anchor, low-bandwidth selection and re-selection after rotation verified');
+} finally { await chromiumBrowser.close(); }
+
+const safari = await webkit.launch();
+try {
+  for (const [w,h,aspect] of [[390,844,'tall'],[1440,900,'wide']]) {
+    await exercise(safari, 'webkit', w, h, aspect);
+  }
+} finally { await safari.close(); }

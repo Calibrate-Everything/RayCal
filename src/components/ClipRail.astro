@@ -56,7 +56,7 @@ const initial = 0;
   .rail.dragging { scroll-snap-type:none; cursor:grabbing; user-select:none }
 </style>
 <script>
-  import {observePosters} from '../lib/clip-posters';
+  import {loadPoster} from '../lib/clip-posters';
   for (const wrapper of document.querySelectorAll<HTMLElement>('.filmstrip')) {
     const track = wrapper.querySelector<HTMLElement>('.rail')!;
     const slides = Array.from(track.querySelectorAll<HTMLElement>('.slide'));
@@ -87,8 +87,29 @@ const initial = 0;
     const prefix = Array.from({length:guardCount},(_,i)=>guard(i-guardCount));
     const suffix = Array.from({length:guardCount},(_,i)=>guard(n+i));
     track.prepend(...prefix); track.append(...suffix);
-    observePosters(track.querySelectorAll<HTMLImageElement>('img[data-srcset]'));
     const slots = [...prefix,...slides,...suffix];
+    const posters = slides.map(() => [] as HTMLImageElement[]);
+    slots.forEach((slot,j) => posters[logical(j-guardCount)].push(slot.querySelector('img')!));
+    let nearViewport = false;
+    function primePosters(i: number) {
+      if (!nearViewport) return;
+      const prime = (j: number) => {
+        if (cyclic || (j >= 0 && j < n)) posters[logical(j)].forEach(loadPoster);
+      };
+      prime(i);
+      if (n === 1) return;
+      // Cover gutters on both sides, plus one step ahead. A source-less
+      // image's own box can lie entirely outside the clip even if its card peeks in.
+      const first = slides[0].getBoundingClientRect(), second = slides[1].getBoundingClientRect();
+      const pitch = Math.abs(second.left-first.left);
+      if (!pitch) return;
+      const radius = Math.min(n-1, Math.ceil((track.clientWidth + first.width) / (2*pitch)));
+      for (let d = 1; d <= radius; d++) { prime(i-d); prime(i+d) }
+    }
+    new IntersectionObserver(([entry]) => {
+      nearViewport = entry.isIntersecting;
+      if (nearViewport) primePosters(requested ?? nearest());
+    }, {rootMargin:'400px 0px'}).observe(track);
     const offset = (i:number) => {
       const s = slots[i+guardCount].getBoundingClientRect(), t = track.getBoundingClientRect();
       return (s.left + s.right - t.left - t.right) / 2;
@@ -103,7 +124,10 @@ const initial = 0;
       dots.forEach((b, j) => { if (j === active) b.setAttribute('aria-current','true'); else b.removeAttribute('aria-current') });
       prev.disabled = !cyclic && active === 0; next.disabled = !cyclic && active === n - 1;
     }
-    const move = (i:number,smooth=false) => track.scrollTo({left:track.scrollLeft+offset(i),behavior:smooth?'smooth':'instant'});
+    const move = (i:number,smooth=false) => {
+      primePosters(i);
+      track.scrollTo({left:track.scrollLeft+offset(i),behavior:smooth?'smooth':'instant'});
+    };
     function settle() {
       if (track.classList.contains('dragging')) return;
       const i = nearest(); requested = null; mark(i);
@@ -140,7 +164,11 @@ const initial = 0;
     };
     let timer: ReturnType<typeof setTimeout>;
     track.addEventListener('scroll', () => {
-      if (requested === null) mark(nearest());
+      if (requested === null) {
+        const i = nearest();
+        primePosters(i);
+        mark(i);
+      }
       clearTimeout(timer); timer = setTimeout(settle, 160);
     }, {passive:true});
     track.addEventListener('scrollend', settle);

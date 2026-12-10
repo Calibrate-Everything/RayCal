@@ -10,6 +10,7 @@ import Clip from '../components/Clip.astro';
 import Results from '../components/Results.astro';
 import Explorer from '../components/Explorer.astro';
 import ScientificFigures from '../components/ScientificFigures.astro';
+import ImageLightbox from '../components/ImageLightbox.astro';
 import { CLIPS, WILD } from '../lib/clips.js';
 import {bib, description, graph, paper, searchTitle, title} from '../lib/publication.js';
 
@@ -50,6 +51,7 @@ const shareImage = new URL('cover/raycal-share.jpg',canonical).href;
 <Explorer/>
 <section id="citation" class="block"><div class="wrap"><h2>Cite <BrandText/></h2><button id="copy">Copy BibTeX</button><pre><code id="bib"><BrandText text={bib}/></code></pre></div></section>
 </main><footer class="wrap">© 2026 the authors · Web video sources: NASA and Pexels. <a href={base+'credits/media.txt'}>Media credits</a> · <a href={base+'licenses/README.txt'}>Software notices</a> · <a href={base+'results.json'}>Results data</a> · <a href={base+'llms.txt'}>Research guide</a> · <a href={base+'citation.bib'}>BibTeX</a> · <a href="#top">Back to top ↑</a></footer>
+<ImageLightbox/>
 <script>document.querySelector('#copy')?.addEventListener('click',async(e)=>{try{await navigator.clipboard.writeText(document.querySelector('#bib')!.textContent!);(document.querySelector('#copy') as HTMLElement).textContent='Copied'}catch{const s=getSelection(),r=document.createRange();r.selectNodeContents(document.querySelector('#bib')!);s?.removeAllRanges();s?.addRange(r)}})</script>
 <script>
 import {setupHero} from '../lib/hero.js';

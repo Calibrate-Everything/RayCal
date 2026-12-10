@@ -8,7 +8,7 @@ try {
     const page=await browser.newPage({viewport:{width,height:mobile?844:900},isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'});
     const cdp=await page.context().newCDPSession(page);
     const mediaRequests=[];
-    page.on('request',r=>{if(/\.mp4(?:[?#]|$)/.test(r.url()))mediaRequests.push(r.url())});
+    page.on('request',r=>{if(/\.(?:mp4|m3u8|m4s)(?:[?#]|$)|\/_astro\/hls[.-]/.test(r.url()))mediaRequests.push(r.url())});
     await page.goto(url);
     for(const section of ['#demos','#wild']){
       const strip=page.locator(section+' .filmstrip'), track=strip.locator('.rail');
@@ -51,7 +51,7 @@ try {
           await page.mouse.move(x+dx,y,{steps:18}); await page.mouse.up();
         }
       }
-      await centered(1,'initial');
+      await centered(0,'initial');
       await dots.first().click(); await centered(0,'first');
       await gesture(-1); await centered(last,'first to last');
       await gesture(1); await centered(0,'forward across seam');

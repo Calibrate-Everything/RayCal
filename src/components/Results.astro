@@ -54,7 +54,7 @@ function position(n: number, ticks: number[], log = false) {
                   <li class="quant-row" id={rowId(id,name)}>
                     <div class:list={['quant-label',{'with-preview':pic}]}>
                       {pic && <>
-                        <img class={pic.type} data-quant-src={pic.src} alt={pic.alt} width={pic.width} height={pic.height} loading="lazy" decoding="async"/>
+                        <img class={pic.type} data-quant-src={pic.src} data-lightbox-src={pic.full} alt={pic.alt} width={pic.width} height={pic.height} loading="lazy" decoding="async"/>
                         <noscript><img class={pic.type} src={pic.src} alt={pic.alt} width={pic.width} height={pic.height} loading="lazy"/></noscript>
                       </>}
                       <span><strong>{cameraLabel(name)}</strong><small>{returnedMaps != null ? returnedMaps + " maps / " : ""}{attempts} attempts</small>{note && <small>{note}</small>}</span>
@@ -73,7 +73,7 @@ function position(n: number, ticks: number[], log = false) {
                         <div class="quant-value"><span class:list={[{'sr-only':id !== 'ablation'}]}><BrandText text={series[j]}/>: </span><BaselineText text={label}/></div>
                       </div>;
                     })}
-                    {claim && <p class="quant-row-evidence"><strong>{claim.condition}.</strong> <BrandText text={claim.denominator}/></p>}
+                    {claim && <p class="quant-row-evidence"><strong>{claim.condition}.</strong> <BaselineText text={claim.denominator}/></p>}
                   </li>
                 );})}
                 </ul>
@@ -83,7 +83,8 @@ function position(n: number, ticks: number[], log = false) {
           </figure>
         </div>
       )})}
-      <a class="quant-download" href={import.meta.env.BASE_URL.replace(/\/$/,'') + '/results.json'}>Download chart data (JSON)</a>
+      {/* Discovery clients can still fetch results.json; omit the visual download button.
+      <a class="quant-download" href={import.meta.env.BASE_URL.replace(/\/$/,'') + '/results.json'}>Download chart data (JSON)</a> */}
     </div>
   </div>
 </section>

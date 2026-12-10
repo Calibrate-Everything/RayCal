@@ -1,83 +1,130 @@
 export function setupHero(root) {
   if (!root) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const coarse = matchMedia('(max-width:760px)');
+  const tall = matchMedia(root.dataset.tall);
   const net = navigator.connection;
-  const pin = root.querySelector('.opening-scene');
-  const video=pin.querySelector('video');
-  const copy=pin.querySelector('figcaption');
-  const claims=[...pin.querySelectorAll('.opening-claims span')];
-  let active=false, tick=0, lastClaim=-1, target=0, position=0, animator=0, previous=0;
-  function animate(now){
-    animator=0;
-    if(!active||!video.hasAttribute('src')||video.readyState<2)return;
-    // Ease coarse mouse-wheel notches without slowing continuous touch input.
-    const dt=Math.min(60,now-(previous||now-16));previous=now;
-    position+=(target-position)*(1-Math.exp(-dt/48));
-    if(Math.abs(target-position)<.18)position=target;
-    const t=Math.round(position)/30;
-    if(!video.seeking && Math.abs(video.currentTime-t)>1/90)video.currentTime=t;
-    if(position!==target)wake();else previous=0;
+  const video = root.querySelector('.opening-scrub');
+  const copy = root.querySelector('.opening-copy');
+  const claims = [...copy.querySelectorAll('.opening-claims span')];
+  const nav = document.querySelector('.section-nav');
+  const initialAnchor = document.getElementById(location.hash.slice(1));
+  // A direct anchor visit can smooth-scroll through the hero before settling.
+  let pendingAnchor = initialAnchor && (root.compareDocumentPosition(initialAnchor) & Node.DOCUMENT_POSITION_FOLLOWING);
+  let active = false, tick = 0, lastClaim = -1, captionH = 0;
+  let target = 0, position = 0, animator = 0, previous = 0;
+  let clip = '', request = null, objectURL = null, retryAt = 0;
+
+  function animate(now) {
+    animator = 0;
+    if (!active || !video.hasAttribute('src') || video.readyState < 2) return;
+    // Ease video seeks, not the parallax: art position must track the scroll exactly.
+    const dt = Math.min(60, now - (previous || now - 16));
+    previous = now;
+    position += (target - position) * (1 - Math.exp(-dt / 48));
+    if (Math.abs(target - position) < .18) position = target;
+    const frame = Math.round(position);
+    // Aim at the middle of a frame, not the decoder-dependent boundary.
+    const t = frame ? (frame + .5) / 30 : 0;
+    if (!video.seeking && Math.abs(video.currentTime - t) > 1 / 90) video.currentTime = t;
+    if (position !== target) wake();
+    else previous = 0;
   }
-  function wake(){if(!animator)animator=requestAnimationFrame(animate);}
-  video.addEventListener('loadeddata',wake);
-  video.addEventListener('seeked',()=>{if(active){video.toggleAttribute('data-drawn',target>0);wake();}});
-  // One small clip per viewport. Buffer it once: repeated HTTPS range seeks
-  // while dragging can otherwise stall on high-latency connections.
-  let request=null, objectURL=null, retryAt=0;
-  async function loadClip(){
-    if(request || objectURL || performance.now()<retryAt)return;
-    const controller=new AbortController(); request=controller;
-    try {
-      const size=coarse.matches||net?.effectiveType==='3g'?512:960;
-      const response=await fetch(root.dataset.media+'scroll-sphere-'+size+'.mp4',{signal:controller.signal});
-      if(!response.ok)throw Error(response.statusText);
-      const blob=await response.blob();
-      if(!active || controller.signal.aborted)return;
-      objectURL=URL.createObjectURL(blob);
-      video.preload='auto';video.src=objectURL;video.load();
-    } catch {retryAt=performance.now()+1500;}
-    finally {if(request===controller)request=null;}
+  function wake() {
+    if (!animator) animator = requestAnimationFrame(animate);
   }
-  function update() {
-    tick=0;
-    if (!active) return;
-    const sceneH=pin.offsetHeight, span=root.offsetHeight-sceneH;
-    const offset=parseFloat(getComputedStyle(pin).top)-root.getBoundingClientRect().top;
-    // An anchor/deep-page visit shouldn't cause a sequence download.
-    if (offset > root.offsetHeight) {return}
-    const p=Math.min(1,Math.max(0,offset/(span||1)));
-    const i=Math.min(3,Math.floor(p*4.15));
-    if (i!==lastClaim) {
-      claims.forEach((el,j)=>{el.classList.toggle('current',j===i);el.classList.toggle('past',j<i)});
-      lastClaim=i;
+  function showDecodedFrame() {
+    video.toggleAttribute('data-drawn', active && target > 0 && video.currentTime > 0 && video.readyState >= 2);
+  }
+  video.addEventListener('loadeddata', wake);
+  video.addEventListener('seeked', () => { showDecodedFrame(); wake(); });
+
+  function resetClip() {
+    request?.abort();
+    request = null;
+    video.removeAttribute('data-drawn');
+    if (video.hasAttribute('src')) {
+      video.removeAttribute('src');
+      video.load();
     }
-    target=p*148;
-    if(!target)video.removeAttribute('data-drawn');
-    if(target && !video.hasAttribute('src'))void loadClip();
-    if(target && video.currentTime>0 && !video.seeking)video.setAttribute('data-drawn','');
-    wake();
+    if (objectURL) URL.revokeObjectURL(objectURL);
+    objectURL = null;
+    position = previous = retryAt = 0;
   }
-  const schedule=()=>{if(active && !tick) tick=requestAnimationFrame(update)};
+  // Buffer just the chosen five-second clip; no network range seek per wheel notch.
+  async function loadClip() {
+    if (request || objectURL || performance.now() < retryAt) return;
+    const controller = new AbortController();
+    request = controller;
+    try {
+      const response = await fetch(root.dataset.media + 'scroll-sphere-' + clip + '.mp4', {signal: controller.signal});
+      if (!response.ok) throw Error(response.statusText);
+      const blob = await response.blob();
+      if (!active || controller.signal.aborted) return;
+      objectURL = URL.createObjectURL(blob);
+      video.preload = 'auto';
+      video.src = objectURL;
+      video.load();
+    } catch {
+      if (!controller.signal.aborted) retryAt = performance.now() + 1500;
+    } finally {
+      if (request === controller) request = null;
+    }
+  }
+
+  function update() {
+    tick = 0;
+    if (!active) return;
+    const rect = root.getBoundingClientRect();
+    const navH = nav?.getBoundingClientRect().height ?? 0;
+    const offset = Math.min(rect.height, Math.max(0, navH - rect.top));
+    // The figure itself scrolls at -1px/px. Compensating with +.5px/px lets
+    // the picture and caption rise at -.5px/px while the paper closes on them.
+    root.style.setProperty('--hero-drift', offset * .5 + 'px');
+    const gap = Math.max(10, Math.min(rect.width * .038, rect.height * .032, 34));
+    const span = Math.max(1, rect.height - captionH - 2 * gap);
+    const p = Math.min(1, offset / span);
+    const i = Math.min(3, Math.floor(p * 4.15));
+    if (i !== lastClaim) {
+      claims.forEach((el, j) => {
+        el.classList.toggle('current', j === i);
+        el.classList.toggle('past', j < i);
+      });
+      lastClaim = i;
+    }
+    target = p * 148;
+    if (!target) video.removeAttribute('data-drawn');
+    if (rect.bottom <= navH + 1) pendingAnchor = false;
+    if (!pendingAnchor && target && p < 1 && !video.hasAttribute('src')) void loadClip();
+    if (offset < rect.height) {
+      if (!video.seeking) showDecodedFrame();
+      wake();
+    }
+  }
+  const schedule = () => { if (active && !tick) tick = requestAnimationFrame(update); };
   function configure() {
-    active=Boolean(video && !reduce.matches && !net?.saveData && !/^(slow-2g|2g)$/.test(net?.effectiveType||'') && CSS.supports('height','1svh'));
-    root.toggleAttribute('data-scrub',active);
+    active = !reduce.matches && !net?.saveData && !/^(slow-2g|2g)$/.test(net?.effectiveType || '');
+    root.toggleAttribute('data-scrub', active);
+    const next = active ? (tall.matches ? 'tall' : 'wide') + (net?.effectiveType === '3g' ? '-lite' : '') : '';
+    if (clip !== next) {
+      resetClip();
+      clip = next;
+    }
     if (!active) {
-      target=position=previous=0;cancelAnimationFrame(animator);animator=0;video.removeAttribute('data-drawn');
-      request?.abort();
-      if(video.hasAttribute('src')){video.removeAttribute('src');video.load();}
-      if(objectURL){URL.revokeObjectURL(objectURL);objectURL=null;}
-    } else update();
+      root.style.removeProperty('--hero-drift');
+      target = 0;
+      cancelAnimationFrame(animator);
+      animator = 0;
+    } else measureCaption();
   }
-  // The title comes up to the caption before pushing the pinned
-  // scene away. Measure the caption, so font size and translation can't collide.
-  function measureCaption(){
-    root.style.setProperty('--hero-caption-h',copy.offsetHeight+'px');
+  function measureCaption() {
+    captionH = copy.offsetHeight;
     schedule();
   }
-  new ResizeObserver(measureCaption).observe(copy);measureCaption();
-  reduce.addEventListener('change',configure);net?.addEventListener('change',configure);
-  addEventListener('resize',schedule);
-  addEventListener('scroll',schedule,{passive:true});
+  new ResizeObserver(measureCaption).observe(copy);
+  reduce.addEventListener('change', configure);
+  tall.addEventListener('change', configure);
+  net?.addEventListener('change', configure);
+  addEventListener('resize', schedule);
+  addEventListener('scroll', schedule, {passive: true});
   configure();
 }

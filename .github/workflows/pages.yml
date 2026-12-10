@@ -46,6 +46,7 @@ jobs:
         run: |
           python .github/scripts/check-pages.py dist
           python tools/check-discovery.py dist
+          python tools/check-clip-hls.py dist
       - name: Upload checked Pages artifact
         if: github.repository == 'Calibrate-Everything/RayCal' && github.ref == 'refs/heads/website' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

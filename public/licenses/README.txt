@@ -14,6 +14,9 @@ Site-client.txt: Three.js (including TrackballControls), React, React DOM,
 Scheduler, Astro's browser runtime and React integration, Vite preload helper,
 and Mapbox Earcut as vendored in Three.js. Version numbers are for the outer
 site build; the embedded Viser client carries a separate dependency graph.
+Hls-js.txt: hls.js 1.7.5, loaded only for adaptive video on MSE browsers;
+upstream copyright and attribution notices. The full license text is in
+Apache-2.0.txt.
 USF.txt: the upstream BSD notice for the USF website reference.
 NotoSans-OFL.txt: Noto Sans Latin, from src/components/method-assets/OFL.txt.
 Geist-OFL.txt: Geist Latin variable font, version 1.401; license from

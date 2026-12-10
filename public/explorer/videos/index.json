@@ -17,7 +17,8 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "webm": "explorer/videos/table3-c633bcb5866a79bcdc90.webm"
  },
  "table3-9ff4628644e60e62d48f": {
   "src": "explorer/videos/table3-9ff4628644e60e62d48f.mp4",
@@ -267,7 +268,8 @@
   "kind": "full-frame",
   "notes": "Full-frame input video: every 4th of the 600 input frames, 150 frames at 25 fps, uncropped.",
   "frames": 150,
-  "fps": 25
+  "fps": 25,
+  "webm": "explorer/videos/table3-169b7cadfa5f2f1cb460.webm"
  },
  "table3-23fa9fd863b85ab4973f": {
   "src": "explorer/videos/table3-23fa9fd863b85ab4973f.mp4",

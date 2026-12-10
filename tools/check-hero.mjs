@@ -12,7 +12,12 @@ for(const w of [320,375,390,430,760,768,1440]){
  assert.deepEqual(await page.locator('.opening-claims span').allTextContents(),['Any Camera','Unknown Distortion','No Checkerboard','Unconstrained Motion']);
  await page.waitForSelector('[data-hero][data-scrub]'); await shot('arrival');
  for(let i=0;i<4;i++){
-  await page.evaluate(i=>{const root=document.querySelector('[data-hero]'),scene=root.firstElementChild;const range=root.offsetHeight-scene.offsetHeight;scrollTo({top:scrollY+root.getBoundingClientRect().top-parseFloat(getComputedStyle(scene).top)+range*(i+.2)/4,behavior:'instant'})},i);
+  await page.evaluate(i=>{
+   const root=document.querySelector('[data-hero]'), copy=root.querySelector('figcaption'), nav=document.querySelector('.section-nav');
+   const rect=root.getBoundingClientRect(), gap=Math.max(10,Math.min(rect.width*.038,rect.height*.032,34));
+   const range=Math.max(1,rect.height-copy.offsetHeight-2*gap);
+   scrollTo({top:scrollY+rect.top-nav.getBoundingClientRect().height+range*(i+.2)/4,behavior:'instant'});
+  },i);
   await page.waitForFunction(i=>document.querySelectorAll('.opening-claims span')[i].classList.contains('current'),i);
   const geom=await page.locator('.opening-copy').boundingBox();assert.ok(Math.abs(geom.x+geom.width/2-w/2)<2);
   if(i===3){await page.waitForTimeout(180);await shot('scroll');}

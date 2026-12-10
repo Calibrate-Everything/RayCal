@@ -111,12 +111,72 @@
     "figure-mask.webp": {
       "source": "assets/architecture-clear-isolated.pdf",
       "source_sha256": "8962b548b7a0c124b5dd0e7665485b38f69129ba26d231916b24e00c36b5ab5f",
-      "processing": "Lossless 195 \u00d7 195 inset at (2258,744) in the published 2520 \u00d7 1104 art plate. Black mat outside the white valid sensor."
+      "processing": "Lossless 488 \u00d7 488 inset at (5645,1860) in the native 6300 \u00d7 2760 art plate. Black mat outside the white valid sensor."
     },
     "paper-art.webp": {
       "source": "assets/architecture-clear-isolated.pdf",
       "source_sha256": "8962b548b7a0c124b5dd0e7665485b38f69129ba26d231916b24e00c36b5ab5f",
       "processing": "Embedded label-free artwork + native PDF soft mask, downsampled to 2520 \u00d7 1104, lossless WebP. No color remapping."
+    },
+    "paper-art-phone.webp": {
+      "source": "assets/architecture-clear-isolated.pdf",
+      "source_sha256": "8962b548b7a0c124b5dd0e7665485b38f69129ba26d231916b24e00c36b5ab5f",
+      "processing": "Embedded label-free artwork + native PDF soft mask, downsampled to 1680 \u00d7 736, lossless WebP. No color remapping."
+    },
+    "paper-art-input-3x.webp": {
+      "source": "assets/architecture-clear-isolated.pdf",
+      "source_sha256": "8962b548b7a0c124b5dd0e7665485b38f69129ba26d231916b24e00c36b5ab5f",
+      "processing": "WebP quality 92 with lossless alpha crop from the native 6300 \u00d7 2760 optical plate + soft mask, no resampling. Layout box: [0, 0, 339, 920]."
+    },
+    "paper-art-frontend-3x.webp": {
+      "source": "assets/architecture-clear-isolated.pdf",
+      "source_sha256": "8962b548b7a0c124b5dd0e7665485b38f69129ba26d231916b24e00c36b5ab5f",
+      "processing": "WebP quality 92 with lossless alpha crop from the native 6300 \u00d7 2760 optical plate + soft mask, no resampling. Layout box: [325, 72, 670, 480]."
+    },
+    "paper-art-retracking-3x.webp": {
+      "source": "assets/architecture-clear-isolated.pdf",
+      "source_sha256": "8962b548b7a0c124b5dd0e7665485b38f69129ba26d231916b24e00c36b5ab5f",
+      "processing": "Lossless WebP crop from the native 6300 \u00d7 2760 optical plate + soft mask, no resampling. Layout box: [460, 570, 520, 310]."
+    },
+    "paper-art-admission-3x.webp": {
+      "source": "assets/architecture-clear-isolated.pdf",
+      "source_sha256": "8962b548b7a0c124b5dd0e7665485b38f69129ba26d231916b24e00c36b5ab5f",
+      "processing": "Lossless WebP crop from the native 6300 \u00d7 2760 optical plate + soft mask, no resampling. Layout box: [960, 135, 545, 360]."
+    },
+    "paper-art-joint-3x.webp": {
+      "source": "assets/architecture-clear-isolated.pdf",
+      "source_sha256": "8962b548b7a0c124b5dd0e7665485b38f69129ba26d231916b24e00c36b5ab5f",
+      "processing": "Lossless WebP crop from the native 6300 \u00d7 2760 optical plate + soft mask, no resampling. Layout box: [1455, 135, 340, 360]."
+    },
+    "paper-art-initial-3x.webp": {
+      "source": "assets/architecture-clear-isolated.pdf",
+      "source_sha256": "8962b548b7a0c124b5dd0e7665485b38f69129ba26d231916b24e00c36b5ab5f",
+      "processing": "Lossless WebP crop from the native 6300 \u00d7 2760 optical plate + soft mask, no resampling. Layout box: [960, 443, 365, 180]."
+    },
+    "paper-art-state-3x.webp": {
+      "source": "assets/architecture-clear-isolated.pdf",
+      "source_sha256": "8962b548b7a0c124b5dd0e7665485b38f69129ba26d231916b24e00c36b5ab5f",
+      "processing": "Lossless WebP crop from the native 6300 \u00d7 2760 optical plate + soft mask, no resampling. Layout box: [1218, 570, 577, 310]."
+    },
+    "paper-art-ray-3x.webp": {
+      "source": "assets/architecture-clear-isolated.pdf",
+      "source_sha256": "8962b548b7a0c124b5dd0e7665485b38f69129ba26d231916b24e00c36b5ab5f",
+      "processing": "Lossless WebP crop from the native 6300 \u00d7 2760 optical plate + soft mask, no resampling. Layout box: [972, 582, 325, 286]."
+    },
+    "paper-art-output-3x.webp": {
+      "source": "assets/architecture-clear-isolated.pdf",
+      "source_sha256": "8962b548b7a0c124b5dd0e7665485b38f69129ba26d231916b24e00c36b5ab5f",
+      "processing": "Lossless WebP crop from the native 6300 \u00d7 2760 optical plate + soft mask, no resampling. Layout box: [1810, 0, 290, 393]."
+    },
+    "paper-art-support-3x.webp": {
+      "source": "assets/architecture-clear-isolated.pdf",
+      "source_sha256": "8962b548b7a0c124b5dd0e7665485b38f69129ba26d231916b24e00c36b5ab5f",
+      "processing": "Lossless WebP crop from the native 6300 \u00d7 2760 optical plate + soft mask, no resampling. Layout box: [1810, 313, 290, 325]."
+    },
+    "paper-art-mask-3x.webp": {
+      "source": "assets/architecture-clear-isolated.pdf",
+      "source_sha256": "8962b548b7a0c124b5dd0e7665485b38f69129ba26d231916b24e00c36b5ab5f",
+      "processing": "Lossless WebP crop from the native 6300 \u00d7 2760 optical plate + soft mask, no resampling. Layout box: [1810, 558, 290, 362]."
     }
   }
 }

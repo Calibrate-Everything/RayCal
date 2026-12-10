@@ -4,13 +4,17 @@ import BrandLogo from './BrandLogo.astro';
 import '../styles/hero.css';
 const claims = ['Any Camera', 'Unknown Distortion', 'No Checkerboard', 'Unconstrained Motion'];
 const {base} = Astro.props;
+const tall = '(max-aspect-ratio: 3/4)';
 ---
-<figure class="opening" data-hero data-media={base+'media/'}>
-    <div class="opening-scene" style={{backgroundImage: `url("${firstPaint}")`, backgroundPosition:"center", backgroundSize:"cover"}}>
-      <picture><source media="(max-width:760px)" srcset={base+'media/f001-640.webp'}/>
-        <img class="opening-poster" src={base+'media/f001-1280.webp'} width="1280" height="720" fetchpriority="high" alt="A sphere of viewing rays against a wall of camera images."/>
-      </picture>
-      <video class="opening-scrub" aria-hidden="true" preload="none" muted playsinline disablepictureinpicture></video>
+<figure class="opening" data-hero data-media={base+'media/'} data-tall={tall}>
+    <div class="opening-scene">
+      <div class="opening-art" style={{backgroundImage: `url("${firstPaint}")`}}>
+        <picture>
+          <source media={tall} srcset={base+'media/hero-first-tall.webp'} width="960" height="1080"/>
+          <img class="opening-poster" src={base+'media/hero-first-wide.webp'} width="1920" height="1080" fetchpriority="high" alt="A sphere of viewing rays against a wall of camera images."/>
+        </picture>
+        <video class="opening-scrub" aria-hidden="true" preload="none" muted playsinline disablepictureinpicture></video>
+      </div>
       <figcaption class="opening-copy"><p class="opening-brand"><BrandLogo placement="opening"/></p>
         <div class="opening-claims">{claims.map((claim, i)=><span class={i===0?'current':''}>{claim}</span>)}</div>
         <p class="opening-deck">Dense ray map from arbitrary video</p>

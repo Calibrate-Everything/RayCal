@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 const browser=await chromium.launch();
 try{for(const w of [390,1440]){
  const p=await browser.newPage({viewport:{width:w,height:844},hasTouch:w===390});
- const requests=[];p.on('request',r=>{if(/\.mp4(?:\?|$)/.test(r.url()))requests.push(r.url())});
+ const requests=[];p.on('request',r=>{if(/\.(?:mp4|m3u8|m4s)(?:\?|$)|\/_astro\/hls[.-]/.test(r.url()))requests.push(r.url())});
  await p.goto(process.env.SITE_URL||'http://127.0.0.1:8769/RayCal/');
- await p.waitForTimeout(400);assert.ok(!requests.some(x=>/dist-|wild-/.test(x)));
+ await p.waitForTimeout(400);assert.ok(!requests.some(x=>/\/media\/hls\/|\/_astro\/hls[.-]|dist-|wild-/.test(x)));
  for(const s of ['#demos','#wild']){
    const clip=p.locator(s+' .clip').nth(1);await clip.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
    for(const i of [1,2]){

@@ -8,7 +8,9 @@ try {
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(process.env.SITE_URL||'http://127.0.0.1:4397/RayCal/',{waitUntil:'domcontentloaded'});
  await root.scrollIntoViewIfNeeded();
+ await page.waitForFunction(()=>document.querySelector('[data-ex=jump]').length===56);
  await root.getByRole('button',{name:'Pause automatic browsing'}).click();
+ await root.getByRole('button',{name:'Start automatic browsing'}).waitFor();
  const panels=f('panels').locator(':scope > figure'), layout=()=>panels.evaluateAll(els=>els.map(el=>({x:el.offsetLeft,y:el.offsetTop})));
  assert.deepEqual(await panels.locator('h4').allTextContents(),['Input Sequence','Ground-Truth Ray Sphere','Angular Error Comparison','Effective Support']);
  assert.equal(await root.locator('[data-panel=map],.ex-provenance').count(),0);
@@ -48,12 +50,12 @@ try {
  await f('jump').selectOption({index:1});await f('prev').click();
  assert.equal(await f('count').textContent(),'1 / 1098');
  assert.equal(await root.locator('[data-panel=stack] img, [data-panel=stack] video').count(),1);
- assert.equal(await root.locator('[data-panel=base] small').textContent(),'DroidCalib · mean / P90');
+ assert.equal(await root.locator('[data-panel=base] small').textContent(),'Mean / P90');
  await f('query').fill('table3-c633bcb5866a79bcdc90');
  const map=root.locator('[data-layer=base]');assert.equal(await map.locator('mask').count(),1);
  assert.equal(await root.locator('[data-layer=ours] mask').count(),0,'do not transfer a method mask across runs');
  assert.equal(await root.locator('.ex-layer > svg').count(),2,'show the original archive pair');
- assert.equal(await root.locator('.ex-metrics [data-panel] > a[href]').count(),0,'archive metric image links never point to another run');
+ assert.equal(await root.locator('.ex-metrics .ex-map-link[href]').count(),0,'archive metric image links never point to another run');
  const pic=map.locator('image[mask]');const masked=await map.screenshot();
  await pic.evaluate(el=>el.removeAttribute('mask'));assert.ok(!masked.equals(await map.screenshot()),'verified PNG changes the rendered panel');
  await f('query').fill('MH_01_easy');assert.ok((await f('jump').locator('option').count())>0);
