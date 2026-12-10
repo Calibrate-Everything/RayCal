@@ -20,6 +20,13 @@ try{
    });
    assert(geometry.gap>=8);assert.equal(geometry.bg,'rgba(0, 0, 0, 0)');assert.equal(geometry.shadow,'none');
    if(id!=='output')assert(await d.locator('video').evaluate(v=>v.controls));
+   if(id==='frontend'){
+    // RoMa v2 tracks are drawn on a canvas; the switch hides only the video layer.
+    const sw=panel.getByRole('switch',{name:'Video background'}),face=d.locator('[data-front=true] .md-tracks');
+    await face.locator('canvas.md-track-canvas').waitFor();assert.equal(await sw.getAttribute('aria-checked'),'true');
+    await sw.click();assert.equal(await face.getAttribute('data-backdrop'),'none');assert.equal(await sw.getAttribute('aria-checked'),'false');
+    await sw.click();assert.equal(await face.getAttribute('data-backdrop'),'video');
+   }
    const order=()=>d.locator('[data-front=true]').getAttribute('data-sheet');
    const first=await order();
    await d.locator('video').evaluate(v=>{v.currentTime=v.duration-.15;});

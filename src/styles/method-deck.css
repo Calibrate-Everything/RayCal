@@ -31,3 +31,22 @@
 .md-view-controls>.sphere-tools{display:flex;align-items:center}
 .md-view-controls>.sphere-tools button{display:grid;place-items:center;width:28px;height:32px;border:0;border-radius:var(--corner-control);background:transparent;color:var(--fg);font:600 16px/1 system-ui;cursor:pointer;opacity:1}
 .md-view-controls>.sphere-tools button:hover{background:var(--bg2)}
+
+/* Frontend cards: the input movie with RoMa v2 tracks drawn on a canvas above it.
+   Without the video background the tracks sit on a neutral, theme-aware ground. */
+.md-tracks{--md-track-ground:#e9ecf0;position:relative;width:100%;height:100%;background:#101317}
+:root[data-theme=dark] .md-tracks{--md-track-ground:#0d1117}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .md-tracks{--md-track-ground:#0d1117}}
+.md-tracks>video,.md-tracks>img{width:100%;height:100%;display:block;object-fit:contain;background:#101317;transition:opacity .25s}
+.md-tracks[data-backdrop=none]{background:var(--md-track-ground)}
+.md-tracks[data-backdrop=none]>video,.md-tracks[data-backdrop=none]>img{opacity:0}
+.md-track-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.md-switch{display:inline-flex;align-items:center;gap:.45rem;margin:.55rem auto 0;padding:.2rem .5rem;border:0;border-radius:var(--corner-control);background:transparent;color:var(--fg);font:500 .78rem/1.3 var(--sans,system-ui);cursor:pointer}
+.md-switch:hover{background:var(--bg2)}
+.md-switch:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.md-switch-track{position:relative;width:26px;height:15px;border-radius:var(--corner-pill);background:var(--muted);transition:background .2s}
+.md-switch-track i{position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:var(--bg);transition:transform .2s}
+.md-switch[aria-checked=true] .md-switch-track{background:var(--accent)}
+.md-switch[aria-checked=true] .md-switch-track i{transform:translateX(11px)}
+.md-switch-state{min-width:1.7em;text-align:left;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){.md-tracks>video,.md-tracks>img,.md-switch-track,.md-switch-track i{transition:none}}

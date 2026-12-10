@@ -3,14 +3,6 @@
   "panels": "fig/source/architecture/web/index.html + figure.js",
   "sourceBuilderSHA256": "0dc63d14bafefd13fd49c858b1e4521a5bf593ca838b6820c84dcb801783bc00",
   "sourceProvenanceSHA256": "5863c144f52b2d9aac84d70f6b6070a6a81043b187345cd7f58294b31b3d786c",
-  "flow": {
-    "algorithm": "Shi\u2013Tomasi corners + pyramidal Lucas\u2013Kanade on successive decoded input frames",
-    "implementation": "OpenCV 4.14.0",
-    "roundTripMaxPx": 1,
-    "coordinates": "Top-left, integer-centered pixel coordinates at exported clip resolution",
-    "note": "New optical-flow visualization, not the archived RoMa frontend or an optimizer result.",
-    "display": "All live measured IDs; white hollow current-position ring; pale-blue trail through up to 16 consecutive observations (1.5 s), fading with sample age"
-  },
   "cameras": {
     "fisheye": {
       "dataset": "KITTI-360 / 2013_05_28_drive_0000_sync / image_02/data_rgb",
@@ -112,18 +104,9 @@
           "videoMeanAbsoluteDifference": 3.2589
         }
       ],
-      "tracking": {
-        "tracks": 126,
-        "observations": 2930,
-        "minPerFrame": 90,
-        "maxPerFrame": 100
-      },
       "exports": {
         "fisheye-input.mp4": "f89631602e58a5d3b4c23b747c1f9368f2f26d579049d30b5daec6b751a6a2e0",
-        "fisheye-input.webp": "26da69b59da1717ac48639f7d5e4307a8941e862a0510eb1892e167b5a6eab81",
-        "fisheye-observations.npz": "3d7a2aef0a23806184ee63d1a21bce72f111f8349f6e2c1974649eca21b5438a",
-        "fisheye-tracks.mp4": "aeebe1e08f40b7219816435c79e96c1de20c671c8f012803e837ee59f706ce01",
-        "fisheye-tracks.webp": "9e50e9a4bcf4c14889cb1f4399c559ad85b3a10fc4062fcc2f4f9324cab73f97"
+        "fisheye-input.webp": "26da69b59da1717ac48639f7d5e4307a8941e862a0510eb1892e167b5a6eab81"
       }
     },
     "erp": {
@@ -226,18 +209,9 @@
           "videoMeanAbsoluteDifference": 2.1648
         }
       ],
-      "tracking": {
-        "tracks": 418,
-        "observations": 2007,
-        "minPerFrame": 18,
-        "maxPerFrame": 100
-      },
       "exports": {
         "erp-input.mp4": "2a326a2bdea97adc41fe0b03a4be572c11161a0623937a33af010a51b7153268",
-        "erp-input.webp": "46fedff5ee900ac22c0bd96c39ce156926ee6f264ebe7a0b16762a44ed8eb8ae",
-        "erp-observations.npz": "d4d387b6850dcf6f3ae54eceb15ed72054d04efdf30cfeb768e8af2dc7146395",
-        "erp-tracks.mp4": "26848f5687032dae6ec6cfc8b75170de05ec2ee9d3eb4a8bf4c134d5e92bf8f2",
-        "erp-tracks.webp": "ccbe24c151a4fe604797a0fdd2367679423375634483fdb048a46d14fc767621"
+        "erp-input.webp": "46fedff5ee900ac22c0bd96c39ce156926ee6f264ebe7a0b16762a44ed8eb8ae"
       }
     },
     "c019": {
@@ -340,18 +314,181 @@
           "videoMeanAbsoluteDifference": 1.9216
         }
       ],
-      "tracking": {
-        "tracks": 450,
-        "observations": 1784,
-        "minPerFrame": 13,
-        "maxPerFrame": 100
-      },
       "exports": {
         "c019-input.mp4": "f4e15047058913b87a56642bcf23c4f9475b6056d43ab16f72244f5b4b5e5825",
-        "c019-input.webp": "782109dea0411b0fc0f6bedb6724b2b7dd84a1dd8276f3330663b16313afab47",
-        "c019-observations.npz": "dddd1e03521bd51467ab30ae954d81bab42c0ec4a4cbd85af17d339534db29b5",
-        "c019-tracks.mp4": "37c178cd9501ca9a5b0b4d910cb15a6002c196e6ce7552ec4649a80b60049f47",
-        "c019-tracks.webp": "28d22ca3c94dc28f378a381e05fefaedfe2b2dc85580ac768e9259834cfb3b74"
+        "c019-input.webp": "782109dea0411b0fc0f6bedb6724b2b7dd84a1dd8276f3330663b16313afab47"
+      }
+    }
+  },
+  "frontend": {
+    "frontend": "RayCal production feature frontend: RoMa v2 dense matching, chained tracks",
+    "overrides": [
+      "association.device=cuda",
+      "runtime.seed=0",
+      "association.max_frames=30",
+      "association.frame_stride=1",
+      "association.chain_min_distance=12",
+      "association.chain_max_tracks=3000",
+      "association.chain_max_sigma_px=1.0"
+    ],
+    "display": "320 tracks drawn at random (seed 0) among tracks observed in at least 6 frames; tails span the last 14 frames; colour follows the first observation (left to right, then top to bottom)",
+    "format": "<id>-tracks.i16: little-endian int16, shape [tracks, frames, 2], pixel coordinates x16 at the playback raster (top-left origin, integer-centered pixels); -32768 marks a frame where the track is not observed. The page derives each track's colour from its first observation, as the supplementary video does.",
+    "cameras": {
+      "fisheye": {
+        "input": "fisheye-input.mp4",
+        "inputSHA256": "f89631602e58a5d3b4c23b747c1f9368f2f26d579049d30b5daec6b751a6a2e0",
+        "rawSHA256": "3fa884243a9dda76e060f8910a942af2af3c7edc2f187991bb1bcd11b61c0636",
+        "frontendSource": {
+          "commit": "6d74c57ea30f9539ceffee1099a00af4a4029227",
+          "modified": [
+            " M src/spherical_calibration/pipeline.py"
+          ]
+        },
+        "roma": "95c9968145c8906b7b59383258e9f73b02853d89",
+        "horizontalWrap": false,
+        "tracks": 5952,
+        "observations": 87597,
+        "tracksObservedInAtLeast6Frames": 4531,
+        "shown": 320,
+        "seamCrossingSteps": 0,
+        "perFrameShown": [
+          118,
+          132,
+          142,
+          163,
+          173,
+          185,
+          193,
+          197,
+          199,
+          200,
+          202,
+          198,
+          196,
+          207,
+          218,
+          221,
+          225,
+          220,
+          223,
+          225,
+          225,
+          223,
+          221,
+          221,
+          219,
+          218,
+          216,
+          213,
+          207,
+          201
+        ],
+        "export": "fisheye-tracks.i16",
+        "exportSHA256": "af050aab35ed205c562f7a65345bc9be921856521859046f6f160a3db4169178"
+      },
+      "erp": {
+        "input": "erp-input.mp4",
+        "inputSHA256": "2a326a2bdea97adc41fe0b03a4be572c11161a0623937a33af010a51b7153268",
+        "rawSHA256": "28799e67c49ea6c101d506774f041bd4935547d6a4887c63b0bdbc1274a97f45",
+        "frontendSource": {
+          "commit": "6d74c57ea30f9539ceffee1099a00af4a4029227",
+          "modified": [
+            " M src/spherical_calibration/pipeline.py"
+          ]
+        },
+        "roma": "95c9968145c8906b7b59383258e9f73b02853d89",
+        "horizontalWrap": true,
+        "tracks": 19399,
+        "observations": 88626,
+        "tracksObservedInAtLeast6Frames": 5950,
+        "shown": 320,
+        "seamCrossingSteps": 0,
+        "perFrameShown": [
+          63,
+          75,
+          87,
+          92,
+          99,
+          102,
+          107,
+          101,
+          106,
+          102,
+          103,
+          117,
+          121,
+          127,
+          132,
+          135,
+          135,
+          132,
+          121,
+          121,
+          121,
+          105,
+          108,
+          107,
+          103,
+          82,
+          74,
+          65,
+          57,
+          45
+        ],
+        "export": "erp-tracks.i16",
+        "exportSHA256": "044481443b565f32c12887bb92fa28d4b8503e5039d94bd991076ac219044fe3"
+      },
+      "c019": {
+        "input": "c019-input.mp4",
+        "inputSHA256": "f4e15047058913b87a56642bcf23c4f9475b6056d43ab16f72244f5b4b5e5825",
+        "rawSHA256": "adee08a274291c7a599f06966c4d74bbd6ef3f333c79eb2d3fca4cad6678aaef",
+        "frontendSource": {
+          "commit": "6d74c57ea30f9539ceffee1099a00af4a4029227",
+          "modified": [
+            " M src/spherical_calibration/pipeline.py"
+          ]
+        },
+        "roma": "95c9968145c8906b7b59383258e9f73b02853d89",
+        "horizontalWrap": false,
+        "tracks": 3799,
+        "observations": 16551,
+        "tracksObservedInAtLeast6Frames": 855,
+        "shown": 320,
+        "seamCrossingSteps": 0,
+        "perFrameShown": [
+          39,
+          44,
+          45,
+          48,
+          54,
+          61,
+          50,
+          42,
+          56,
+          62,
+          79,
+          99,
+          127,
+          136,
+          150,
+          159,
+          165,
+          176,
+          167,
+          164,
+          163,
+          166,
+          156,
+          155,
+          162,
+          150,
+          139,
+          127,
+          125,
+          113
+        ],
+        "export": "c019-tracks.i16",
+        "exportSHA256": "ae47432ed87b0b71bed1b917dc719ef61f584abfe4e39a38c6c4659eb9474e34"
       }
     }
   }

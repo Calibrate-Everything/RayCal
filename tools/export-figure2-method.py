@@ -1,4 +1,6 @@
-"""Export Figure 2 source videos and optical flow; never edit the paper archive.
+"""Export Figure 2 source videos and posters; never edit the paper archive.
+
+Tracks for the frontend cards come from tools/figure2-roma-tracks.py afterwards.
 
 Usage: python tools/export-figure2-method.py DELIVERABLES_DIR PAPER_DIR KITTI_PROXY_DIR NEW_OUTPUT_DIR
 KITTI_PROXY_DIR contains native.sha256 + source.mp4: see method-figure2.md.
@@ -39,70 +41,6 @@ def decode(p):
     assert len(frames)==30,(p,len(frames))
     return frames
 
-TRAIL_FRAMES = 16
-FLOW_DISPLAY = ('All live measured IDs; white hollow current-position ring; pale-blue trail '
-                'through up to 16 consecutive observations (1.5 s), fading with sample age')
-
-def draw_tracks(frame, histories):
-    """Rasterize measured polylines; masks separate opacity from RGB and preserve hollow centers."""
-    scale=min(frame.shape[:2])
-    lines=[np.rint(np.asarray(h[-TRAIL_FRAMES:])*16).astype(np.int32) for h in histories]
-    mask=np.zeros(frame.shape[:2],np.uint8)
-    stroke=max(1,round(scale/300))
-    for age in reversed(range(TRAIL_FRAMES-1)):
-        alpha=round(235*((TRAIL_FRAMES-1-age)/(TRAIL_FRAMES-1))**1.3)
-        for path in lines:
-            if len(path)>=age+2:
-                cv2.line(mask,tuple(path[-age-2]),tuple(path[-age-1]),alpha,stroke,cv2.LINE_AA,4)
-    # Expose the actual feature inside each marker instead of covering it with ink.
-    radius=round(16*max(2.25,scale/178))
-    for path in lines:
-        cv2.circle(mask,tuple(path[-1]),radius,0,-1,cv2.LINE_AA,4)
-    painted=frame.copy()
-    cv2.blendLinear(frame,np.full_like(frame,(255,203,130)),
-                    1-mask.astype(np.float32)/255,mask.astype(np.float32)/255,painted)
-    for path in lines:
-        cv2.circle(painted,tuple(path[-1]),radius,(255,255,255),max(1,round(scale/460)),cv2.LINE_AA,4)
-    return painted
-
-def export_tracks(frames, out, name):
-    """Sparse optical flow with forward/backward occlusion rejection; no hand paths."""
-    cv2.setNumThreads(1);cv2.setRNGSeed(1)
-    h,w=frames[0].shape[:2]
-    enc=['ffmpeg','-nostdin','-loglevel','error','-f','rawvideo','-s',f'{w}x{h}','-pix_fmt','bgr24','-framerate','10','-i','-','-c:v','libx264','-crf','18','-pix_fmt','yuv420p','-movflags','+faststart']
-    pipe=sp.Popen(enc+[str(out/f'{name}-tracks.mp4')],stdin=sp.PIPE)
-    lk=dict(winSize=(21,21),maxLevel=3,criteria=(cv2.TERM_CRITERIA_EPS|cv2.TERM_CRITERIA_COUNT,30,.01))
-    prev=None;live={};nxt=0;records=[];counts=[]
-    for n,frame in enumerate(frames):
-        gray=cv2.cvtColor(frame,cv2.COLOR_BGR2GRAY)
-        if prev is not None and live:
-            keys=list(live)
-            p=np.float32([live[k][-1] for k in keys]).reshape(-1,1,2)
-            q,st,_=cv2.calcOpticalFlowPyrLK(prev,gray,p,None,**lk)
-            back,ret,_=cv2.calcOpticalFlowPyrLK(gray,prev,q,None,**lk)
-            consistent=(st.ravel()>0)&(ret.ravel()>0)&(np.linalg.norm(back-p,axis=2).ravel()<1)
-            live={k:(live[k]+[xy])[-TRAIL_FRAMES:] for k,xy,ok in zip(keys,q[:,0],consistent)
-                  if ok and 3<=xy[0]<w-3 and 3<=xy[1]<h-3}
-        if n%5==0 and len(live)<100:
-            mask=np.uint8(gray>10)*255
-            min_dist=max(7,min(h,w)//28)
-            for hist in live.values():
-                cv2.circle(mask,tuple(np.rint(hist[-1]).astype(int)),min_dist,0,-1)
-            pts=cv2.goodFeaturesToTrack(gray,100-len(live),.012,min_dist,mask=mask,blockSize=7)
-            if pts is not None:
-                for xy in pts[:,0]:
-                    live[nxt]=[xy];nxt+=1
-        painted=draw_tracks(frame,live.values());counts.append(len(live))
-        for key,hist in live.items():
-            x,y=hist[-1];records.append((n,key,float(x),float(y)))
-
-        pipe.stdin.write(painted.tobytes());prev=gray
-        if n==9: Image.fromarray(painted[:,:,::-1]).save(out/f'{name}-tracks.webp',lossless=True)
-    pipe.stdin.close();assert pipe.wait()==0 and min(counts)>5
-    a=np.array(records)
-    np.savez_compressed(out/f'{name}-observations.npz',frame=a[:,0].astype('u1'),track=a[:,1].astype('<u2'),xy=a[:,2:].astype('<f4'))
-    return dict(tracks=nxt, observations=len(a),minPerFrame=min(counts),maxPerFrame=max(counts))
-
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     for arg in ('archive','paper','proxy','out'): parser.add_argument(arg,type=Path)
@@ -117,7 +55,7 @@ def main():
     proof={'figure':'fig/pipeline.tex → assets/architecture-clear-isolated.pdf',
            'panels':'fig/source/architecture/web/index.html + figure.js',
            'sourceBuilderSHA256':sha(glass/'render_video.py'),'sourceProvenanceSHA256':sha(glass/'video-provenance.json'),
-           'flow':{'algorithm':'Shi–Tomasi corners + pyramidal Lucas–Kanade on successive decoded input frames','implementation':'OpenCV '+cv2.__version__,'roundTripMaxPx':1,'display':FLOW_DISPLAY,'coordinates':'Top-left, integer-centered pixel coordinates at exported clip resolution','note':'New optical-flow visualization, not the archived RoMa frontend or an optimizer result.'},'cameras':{}}
+           'cameras':{}}
     for name in ['fisheye','erp','c019']:
         iskit=name=='fisheye'
         original=a.proxy/'source.mp4' if iskit else glass/'web/assets'/('ERP.mp4' if name=='erp' else 'c019.mp4')
@@ -141,7 +79,6 @@ def main():
             if i==1: im.save(a.out/f'{name}-input.webp',lossless=True)
         video=a.out/f'{name}-input.mp4'
         sp.run(['ffmpeg','-nostdin','-loglevel','error','-i',str(original),'-map','0:v','-c','copy','-movflags','+faststart',str(video)],check=True)
-        tracks=export_tracks(srcframes,a.out,name)
-        proof['cameras'][name]=dict(dataset=('KITTI-360 / 2013_05_28_drive_0000_sync / image_02/data_rgb' if iskit else timeline['source'].split(';')[0]),camera=({'fisheye':'Official KITTI-360 MEI fisheye image_02','erp':'360° × 180° virtual ERP, six synchronized faces','c019':timeline['c019']}[name]),fps=10,sourceIndices=list(range(30)),originalSize=list(im.size),clipSize=list(shape),sourceFramePngSHA256=digests,sourceVideoSHA256=sha(original),paperMatches=matched,tracking=tracks,exports={p.name:sha(p) for p in sorted(a.out.glob(name+'-*'))})
+        proof['cameras'][name]=dict(dataset=('KITTI-360 / 2013_05_28_drive_0000_sync / image_02/data_rgb' if iskit else timeline['source'].split(';')[0]),camera=({'fisheye':'Official KITTI-360 MEI fisheye image_02','erp':'360° × 180° virtual ERP, six synchronized faces','c019':timeline['c019']}[name]),fps=10,sourceIndices=list(range(30)),originalSize=list(im.size),clipSize=list(shape),sourceFramePngSHA256=digests,sourceVideoSHA256=sha(original),paperMatches=matched,exports={p.name:sha(p) for p in sorted(a.out.glob(name+'-*'))})
     (a.out/'provenance.json').write_text(json.dumps(proof,indent=2)+'\n')
 if __name__=='__main__': main()
