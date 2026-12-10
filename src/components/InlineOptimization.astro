@@ -19,13 +19,13 @@ const base=import.meta.env.BASE_URL.replace(/\/$/,'')+'/viser-demo/';
       <div class="opt-read" data-capture-label></div>
       <div class="opt-row">
         <button type="button" data-play="capture" aria-label="Play camera motion" aria-pressed="false">Play</button>
-        <input data-capture type="range" aria-label="Capture frame" min="0" max="31" step="1" value="14"/>
+        <input data-capture type="range" aria-label="Capture frame" min="0" max="29" step="1" value="14"/>
       </div>
       <label class="opt-toggle"><input type="checkbox" data-observations/> Show current frame’s landmark observations</label>
       <div class="opt-read">Active landmarks: <b data-count></b><span data-visible></span></div>
     </div>
     <details><summary>About this recording</summary>
-      <p>This synthetic 6-DoF run started with an ERP-conditioned ray map and did not reach its convergence criterion. Optimization playback shows 96 saved states across 1,000 trials, not elapsed solver time. The capture clock follows 32 source timestamps; poses between the 12 estimated keyframes follow the research viewer’s display spline. Observation lines connect the current pose only to active tracks measured in that frame.</p>
+      <p>A real solve of the non-radial shear-fisheye input clip in the Method figure (30 frames at 320×320), recorded with every solver state saved. The production pipeline ran its fallback settings because the default solve did not fit within the matcher noise. Playback shows 96 of the 581 distinct saved states (646 trials) from two solver calls: the full solve and the re-solve after guided re-matching, which adds tracks. The ray map starts where the cold-start search left it. Over the replay, the rays move by 6° on average and the poses settle. Against the exact reference rays, the final ray map has a mean error of 0.48° (P90 0.72°). Both calls stopped on their step tolerance, and the final data term is 0.99, just inside the acceptance bound of 1.0. All 30 frames are estimated poses. One in two landmark tracks is drawn, and observation lines connect the current pose only to drawn active tracks measured in that frame.</p>
     </details>
   </div>
   <div class="opt-stage">

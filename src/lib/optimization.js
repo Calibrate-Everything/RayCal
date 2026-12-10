@@ -52,7 +52,7 @@ export function mountOptimization(lab){
           for(let j=0,n=0;j<active.length;j++)if(active[j]){xyz.set(landmarks.subarray(3*j,3*j+3),3*n++);}
           geometry('/3D landmarks',xyz);
           seek.value=selected;seek.setAttribute('aria-valuetext','State '+(selected+1)+', trial '+row.trial);
-          q('[data-display]').textContent='Trial '+row.trial.toLocaleString('en-US')+' / 1,000';
+          q('[data-display]').textContent='Trial '+row.trial.toLocaleString('en-US')+' / '+states[states.length-1].trial.toLocaleString('en-US');
           q('[data-outcome]').textContent='State '+(selected+1)+' / '+states.length;
           q('[data-count]').textContent=row.landmarks.toLocaleString('en-US');
           q('[data-back]').disabled=selected===0;q('[data-next]').disabled=selected===states.length-1;

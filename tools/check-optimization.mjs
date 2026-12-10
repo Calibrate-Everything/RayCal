@@ -45,27 +45,30 @@ try{
     };
     return {ray:read('/Ray map',null),center:read('/Camera centers',4),landmark:read('/3D landmarks',0)};
   });
+  // Float32 upload: absolute 1e-5 near the scene, relative 1e-5 for landmarks near infinity.
+  const near=(v,e)=>Math.abs(v-e)<1e-5*Math.max(1,Math.abs(e));
   async function check(n){
     const expected=rows[n], deadline=Date.now()+4500;
     let got;
     while(Date.now()<deadline){
       got=await sample();
-      if(Object.keys(expected.probes).every(k=>got[k]?.every((v,i)=>Math.abs(v-expected.probes[k][i])<1e-5)))break;
+      if(Object.keys(expected.probes).every(k=>got[k]?.every((v,i)=>near(v,expected.probes[k][i]))))break;
       await page.waitForTimeout(100);
     }
-    for(const k of Object.keys(expected.probes))assert(got[k]?.every((v,i)=>Math.abs(v-expected.probes[k][i])<1e-5),JSON.stringify({n,k,got,expected}));
+    for(const k of Object.keys(expected.probes))assert(got[k]?.every((v,i)=>near(v,expected.probes[k][i])),JSON.stringify({n,k,got,expected}));
     assert.equal(await lab.locator('[data-count]').textContent(),expected.landmarks.toLocaleString('en-US'));
   }
   async function step(n){
     await lab.locator('[data-seek]').fill(String(n));
-    await lab.locator('[data-outcome]').getByText('State '+(n+1)+' / 96',{exact:true}).waitFor();
+    await lab.locator('[data-outcome]').getByText('State '+(n+1)+' / '+rows.length,{exact:true}).waitFor();
     await check(n);
   }
   await check(0);await step(1);await lab.locator('[data-next]').click();await check(2);
   const bg=()=>frame.locator('canvas').first().evaluate(el=>{
     for(let p=el;p;p=p.parentElement){const c=getComputedStyle(p).backgroundColor;if(!['transparent','rgba(0, 0, 0, 0)'].includes(c))return c}
   });
-  await step(95);
+  const last=rows.length-1,mid=Math.floor(last/2);
+  await step(last);
   for(const theme of ['dark','light']){
     await page.evaluate(t=>{document.documentElement.dataset.theme=t;document.dispatchEvent(new Event('usf-theme-change'))},theme);
     await frame.waitForFunction(t=>document.documentElement.dataset.mantineColorScheme===t,theme);
@@ -85,11 +88,11 @@ try{
     assert(blended>.4,'Expected page background behind the geometry, measured '+blended);
     if(process.env.POSTER_PNG)await frame.locator('canvas').first().screenshot({path:process.env.POSTER_PNG.replace('.png','-'+theme+'.png'),style:'.mantine-Notification-root{visibility:hidden!important}'});
   }
-  await step(47);await step(95);await step(0);
+  await step(mid);await step(last);await step(0);
   // Golden membership and endpoint values from archive active[state] & observed[frame].
   const capture=lab.locator('[data-capture]'),obs=lab.locator('[data-observations]');
   await obs.check();
-  for(const [state,f,count,end] of [[0,0,1783,[-.38270969,.08625337,-.06505401]],[95,31,2045,[-2.55597121,1.11419622,-2.20698604]]]){
+  for(const [state,f,count,end] of [[0,0,46,[-.15055901,.53217107,.43730953]],[95,29,856,[1.47070253,.46694562,1.26017189]]]){
     await lab.locator('[data-seek]').fill(String(state));await capture.fill(String(f));
     await frame.waitForFunction(({count,end})=>{
       const v=window.__viserMutable,node=v.nodeRefFromName['/Observations'];let match=false;
@@ -115,5 +118,5 @@ try{
   await page.mouse.move(box.x+box.width*.6,box.y+box.height*.55);await page.mouse.down();
   await page.mouse.move(box.x+box.width*.7,box.y+box.height*.63,{steps:12});await page.mouse.up();await page.waitForTimeout(450);
   assert.notDeepEqual(await pos(),start);
-  assert.deepEqual(external,[]);console.log('PASS: 3 geometry layers match source at 0, 1, 2, 47, 95 and rewind; native light/dark viewport, orbit, offline loading, independent clocks, and measured observation edges.');
+  assert.deepEqual(external,[]);console.log('PASS: 3 geometry layers match source at 0, 1, 2, '+mid+', '+last+' and rewind; native light/dark viewport, orbit, offline loading, independent clocks, and measured observation edges.');
 }finally{await browser.close();server.close();}
