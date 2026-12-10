@@ -6,7 +6,7 @@ export const paper = {
   subtitle:'Calibrating Generic Ray Models for Any Camera from Video in the Wild',
   year:2026,
   authors:[
-    ['Mukai','Yu','https://tomnotch.com/',ri,'1,*'],
+    ['Mukai','Yu','https://tomnotch.com/',ri,'1,*','Mukai (Tom Notch) Yu'],
     ['Xiang','Fei','https://edgarfx.github.io/',ri,'1,*,†'],
     ['Anton','Wietzke','https://www.linkedin.com/in/anton-wietzke-82ab98185',starlife,'2'],
     ['Wenshan','Wang','http://www.wangwenshan.com/',ri,'1'],

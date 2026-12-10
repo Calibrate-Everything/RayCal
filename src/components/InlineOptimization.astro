@@ -47,9 +47,11 @@ const base=import.meta.env.BASE_URL.replace(/\/$/,'')+'/viser-demo/';
   .opt-read{font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
   .opt-controls{display:grid;gap:.24rem;margin:1rem 0}
   .opt-row,.opt-toggle{display:flex;align-items:center;gap:.5rem}
-  .opt-row{margin-bottom:.5rem}.opt-row input{flex:1;min-width:0;padding:0;accent-color:var(--accent)}
-  .opt-row button{min-height:2.6rem;background:transparent;font-size:.85rem}
-  .opt-toggle{font-size:.88rem}.opt-toggle input{accent-color:var(--accent)}
+  .opt-row{margin-bottom:.5rem}.opt-row input{flex:1;min-width:0;padding:0;accent-color:var(--fg)}
+  .opt-row button{min-height:2.6rem;border:0;border-radius:var(--corner-control);color:var(--fg);background:var(--ui-fill);font-size:.85rem}
+  .opt-row button:hover{background:var(--ui-hover)}
+  .opt-row button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+  .opt-toggle{font-size:.88rem}.opt-toggle input{accent-color:var(--fg)}
   @media(max-width:720px){.opt-lab{grid-template-columns:1fr;gap:.75rem}}
   .opt-lab [hidden]{display:none!important}
 </style>
