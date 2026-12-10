@@ -52,7 +52,7 @@ export async function setupExplorer(root) {
   updateSplit();
   // Provenance (not a UI panel): featured.json holds each case's mean/P90
   // and its lowest-mean scored baseline. sphere manifests record the GT source
-  // and whether directions came from raw XYZ or a sampled JPEG GT ray map;
+  // (the exact scorer GT rays and support, sampled on the pixel grid);
   // videos/index.json records original source, crop, timing and file hash.
   // Archive crops use only the same run's verified per-panel domains.
   const matched=new Map();
