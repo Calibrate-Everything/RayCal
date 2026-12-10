@@ -35,7 +35,7 @@ try {
   await ready(desktop);
   assert.equal(await modal(desktop).getAttribute('aria-labelledby'), 'image-lightbox-title');
   assert.equal(await modal(desktop).locator('h2').textContent(), await sample.getAttribute('alt'));
-  assert.ok(await modal(desktop).locator('.image-lightbox-media img').evaluate(el => el.naturalWidth > 150));
+  await desktop.waitForFunction(() => document.querySelector('.image-lightbox-media img')?.naturalWidth > 150);
   await desktop.waitForFunction(() => document.activeElement?.classList.contains('image-lightbox-close'));
   await desktop.keyboard.press('Shift+Tab');
   assert.ok(await control(desktop, 'Zoom in').evaluate(el => el === document.activeElement));

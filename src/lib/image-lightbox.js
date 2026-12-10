@@ -104,21 +104,32 @@ export function setupImageLightbox(dialog, content) {
     showMessage('Loading image…');
 
     const themed = getComputedStyle(el).filter;
-    let display;
+    let display, snapshot;
     if (el instanceof HTMLImageElement) {
       display = new Image();
-      // The dialog title already reads the exact text alternative.
       display.alt = '';
       display.draggable = false;
       display.decoding = 'async';
-      // Use the unscaled asset instead of the responsive on-page thumbnail.
-      const src = el.dataset.lightboxSrc || el.getAttribute('src') || el.dataset.quantSrc || el.currentSrc;
-      maxFitScale = /\.svg(?:[?#]|$)/i.test(src) ? Infinity : 1.5;
-      if (src) display.src = src;
-      else {
-        display.srcset = el.srcset;
-        display.sizes = '100vw';
+      display.fetchPriority = 'high';
+      // Our generated srcsets contain one width or density descriptor per URL.
+      const largest = el.srcset.split(',').map(part =>
+        part.trim().match(/^(\S+)\s+([\d.]+)[wx]$/)
+      ).filter(Boolean).sort((a,b)=>Number(b[2])-Number(a[2]))[0]?.[1];
+      const src = el.dataset.lightboxSrc || largest || el.currentSrc || el.src || el.dataset.quantSrc;
+      const upgrading = src && el.currentSrc && new URL(src,document.baseURI).href !== el.currentSrc;
+      if (upgrading && el.complete && el.naturalWidth) {
+        // Paint already-decoded pixels now; no duplicate thumbnail request.
+        snapshot = document.createElement('canvas');
+        snapshot.width = width = el.naturalWidth;
+        snapshot.height = height = el.naturalHeight;
+        snapshot.getContext('2d').drawImage(el,0,0,width,height);
+        snapshot.style.cssText = 'width:100%;height:100%;display:block';
+        snapshot.style.filter = themed;
+        snapshot.setAttribute('aria-hidden','true');
+        showMessage('');
       }
+      maxFitScale = snapshot || /\.svg(?:[?#]|$)/i.test(src) ? Infinity : 1.5;
+      if(src) display.src = src;
     } else {
       display = el.cloneNode(true);
       for (const attr of ['role', 'tabindex', 'aria-label', 'aria-haspopup', 'data-lightbox-trigger']) display.removeAttribute(attr);
@@ -135,7 +146,7 @@ export function setupImageLightbox(dialog, content) {
     }
     display.setAttribute('aria-hidden', 'true');
     display.style.filter = themed;
-    media.replaceChildren(display);
+    media.replaceChildren(snapshot || display);
     const annotation = el.nextElementSibling;
     if (annotation?.matches('svg[data-lightbox-overlay]')) {
       const overlay = annotation.cloneNode(true);
@@ -154,11 +165,13 @@ export function setupImageLightbox(dialog, content) {
           await display.decode();
         } catch {
           if (id !== generation || !dialog.open) return;
+          if (snapshot) return; // Failed upgrade: keep the interactive preview.
           if (!el.currentSrc || el.currentSrc === display.src) throw Error('Image unavailable');
           display.src = el.currentSrc;
           await display.decode();
         }
         if (id !== generation || !dialog.open) return;
+        if (snapshot) snapshot.replaceWith(display);
         width = display.naturalWidth;
         height = display.naturalHeight;
         showMessage('');
