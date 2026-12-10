@@ -136,6 +136,9 @@ if(root){
    halves so transparent/invalid pixels never reveal the opposite method. */
 #explorer .ex-panels{--media-height:clamp(152px,19vw,236px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.3fr) minmax(0,1fr);gap:1rem;align-items:start}
 #explorer .ex-visual{position:relative;display:grid;place-items:center;height:var(--media-height);min-width:0}
+/* Use the comparison map's footprint. Intrinsic raster dimensions must not
+   enlarge the implicit grid tracks and paint over the support caption. */
+#explorer [data-panel=support] .ex-visual{width:min(100%,var(--media-height));height:auto;aspect-ratio:1;margin-inline:auto;grid-template: minmax(0,1fr) / minmax(0,1fr)}
 #explorer .ex-wipe{--split:50%;position:relative;overflow:hidden;isolation:isolate;width:min(100%,var(--media-height));aspect-ratio:1;margin-inline:auto;border-radius:var(--corner-square);background:var(--bg);color:var(--fg)}
 #explorer .ex-layer{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 #explorer .ex-layer img,#explorer .ex-layer svg{width:100%;height:100%;display:block;object-fit:contain}
