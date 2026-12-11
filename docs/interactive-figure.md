@@ -26,7 +26,9 @@ aside. There is no traversal order beyond the normal document Tab order.
 - Use native `<button type="button">` in HTML. For an SVG path, polygon or
   other custom control, supply `role="button"`, `tabindex="0"`, an accessible
   name, a visible focus treatment, and a large enough hit area. The SVG's own
-  paint and pointer-event rules determine where a hit lands. Don't put
+  paint and pointer-event rules determine where a hit lands. Keep oversized hit
+  areas invisible when clicked or tapped; use `:focus-visible` for a keyboard
+  focus cue, not `[aria-expanded]` for a persistent outline. Don't put
   interactive children into a trigger.
 - Mark panels `hidden` before mounting and ensure author CSS respects it.
   Panels may be articles, figures, sidebars, or contain arbitrary authored

@@ -14,7 +14,7 @@ export function mountRayFramework(root: HTMLElement) {
   const diagram = overview.querySelector<SVGSVGElement>('.rf-map')!;
   const scene = diagram.querySelector<SVGGElement>('.rf-scene')!;
   const targets = Array.from(diagram.querySelectorAll<SVGRectElement>('[data-stage]'));
-  const holes = Array.from(diagram.querySelectorAll<SVGRectElement>('[data-hole]'));
+  const holes = Array.from(diagram.querySelectorAll<SVGEllipseElement>('[data-hole]'));
   const mobile = matchMedia('(max-width: 767px)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const preview = diagram.querySelector<SVGImageElement>('.rf-art')!;
