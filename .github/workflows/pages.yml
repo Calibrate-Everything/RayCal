@@ -46,6 +46,7 @@ jobs:
         run: command -v ffprobe || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
       - run: node tools/check-module-boundaries.mjs
       - run: npm run build
+      - run: python tools/trim-legacy-hero.py dist
       - name: Verify static Pages output and project-relative assets
         run: |
           python .github/scripts/check-pages.py dist
@@ -67,7 +68,7 @@ jobs:
     if: github.repository == 'Calibrate-Everything/RayCal' && github.ref == 'refs/heads/website' && github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     concurrency:
       group: github-pages
       cancel-in-progress: false
@@ -80,5 +81,3 @@ jobs:
     steps:
       - id: pages
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
-        with:
-          timeout: 1500000 # milliseconds; allow a full-site sync before the job deadline
