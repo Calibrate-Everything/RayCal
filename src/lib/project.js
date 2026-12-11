@@ -3,6 +3,9 @@ const ri = {name:'Robotics Institute, Carnegie Mellon University', url:'https://
 const cmu = {name:'Carnegie Mellon University', url:'https://www.cmu.edu/'};
 const starlife = {name:'Starlife Technologies, Inc.', url:'https://starlife.ai/'};
 
+const arxiv = {id:'2612.16551', primaryClass:'cs.CV'};
+const paperURL = 'https://arxiv.org/abs/' + arxiv.id;
+
 export const project = {
   name: 'RayCal',
   site: 'https://calibrate-everything.github.io',
@@ -16,7 +19,8 @@ export const project = {
   paper: {
     subtitle: 'Calibrating Generic Ray Models for Any Camera from Video in the Wild',
     year: 2026,
-    citationKey: 'yu2026raycal',
+    citationKey: 'yu2026raycalcalibratinggenericray',
+    arxiv, url:paperURL,
     authors: [
       {given:'Mukai', family:'Yu', display:'Mukai (Tom Notch) Yu', url:'https://tomnotch.com/', affiliation:ri, mark:'1,*'},
       {given:'Xiang', family:'Fei', url:'https://edgarfx.github.io/', affiliation:ri, mark:'1,*,†'},
@@ -52,7 +56,7 @@ export const project = {
       {...starlife, src:'organizations/starlife.png'},
     ],
     actions: [
-      {label:'Paper', href:'https://arxiv.org/abs/2612.16551'},
+      {label:'Paper', href:paperURL},
       {label:'Code', status:'Coming soon'},
       {label:'BibTeX', href:'#citation'},
     ],

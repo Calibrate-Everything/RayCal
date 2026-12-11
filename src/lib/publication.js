@@ -16,8 +16,11 @@ export function createPublication(project) {
   const bibDisplay = `@misc{${citationKey},
   title  = {${bibTitle}},
   author = {${authors.map(a => [a.family, a.given].filter(Boolean).join(', ')).join(' and ')}},
-  year   = {${year}},
-  url    = {${pageURL}}
+  year   = {${year}},${paper.arxiv ? `
+  eprint = {${paper.arxiv.id}},
+  archivePrefix = {arXiv},
+  primaryClass = {${paper.arxiv.primaryClass}},` : ''}
+  url    = {${paper.url || pageURL}}
 }`;
   // Keep reader-facing names in Unicode; export classic BibTeX acute accent groups.
   const bib = bibDisplay.normalize('NFD').replace(/(\p{L})\u0301/gu, "{\\'$1}").normalize('NFC');

@@ -57,9 +57,10 @@ assert {'llms.txt','citation.bib','results.json'} <= files
 guide = read('llms.txt').decode()
 bib = read('citation.bib').decode()
 assert 'camera prior' in guide and all(canonical+f in guide for f in ['results.json','citation.bib'])
-assert canonical in bib and all(a['familyName'] in bib for a in article['author'])
-if 'citation_arxiv_id' not in head.meta:
-    assert 'arxiv preprint' not in bib.lower()
+assert all(a['familyName'] in bib for a in article['author'])
+arxiv_id, = head.meta['citation_arxiv_id']
+assert f'eprint = {{{arxiv_id}}}' in bib and 'archivePrefix = {arXiv}' in bib and 'primaryClass = {cs.CV}' in bib
+assert f'https://arxiv.org/abs/{arxiv_id}' in bib
 assert read(urlsplit(head.meta['og:image'][0]).path.split('/RayCal/',1)[1]).startswith(b'\xff\xd8')
 results = json.loads(read('results.json'))
 assert results['claims'] and 'PRaDA' in json.dumps(results) and '7.5' in json.dumps(results)
