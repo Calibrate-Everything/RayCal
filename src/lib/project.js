@@ -52,7 +52,7 @@ export const project = {
       {...starlife, src:'organizations/starlife.png'},
     ],
     actions: [
-      {label:'Paper', status:'Coming soon'},
+      {label:'Paper', href:'https://arxiv.org/abs/2612.16551'},
       {label:'Code', status:'Coming soon'},
       {label:'BibTeX', href:'#citation'},
     ],
