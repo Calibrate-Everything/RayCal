@@ -121,6 +121,11 @@ try{
   }
   await page.setViewportSize({width:1200,height:800});const joint=root.locator('[data-stage=joint]');
   await joint.click({position:{x:5,y:5}});assert.equal(await joint.evaluate(el=>getComputedStyle(el).stroke),'none');
+  assert.equal(await joint.evaluate(el=>getComputedStyle(el).outlineStyle),'none','pointer focus must not paint the native SVG outline');
+  const clickedScreenshot=await root.locator('.rf-map').screenshot();
+  const noOutline=await page.addStyleTag({content:'svg [data-figure-trigger]:focus { outline:none !important; }'});
+  assert.deepEqual(await root.locator('.rf-map').screenshot(),clickedScreenshot,'real pointer selection paints no native outline');
+  await noOutline.evaluate(el=>el.remove());
   await page.keyboard.press('Escape');await joint.focus();await page.keyboard.press('Enter');assert.equal(await root.locator('[data-detail=joint]').isVisible(),true);
   // Test the explicit playback path (including when automatic motion is reduced).
   await root.locator('[data-stage=admission]').click({position:{x:8,y:8}});

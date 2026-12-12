@@ -10,6 +10,7 @@
   @media (max-width: 35rem) {.layout {grid-template-columns: 1fr}}
   svg {display: block; width: 100%; background: #eff6f6}
   [data-figure-trigger] {cursor: pointer}
+  svg [data-figure-trigger]:focus:not(:focus-visible){outline:none}
   svg [data-figure-trigger]:focus-visible {stroke: #18303b; stroke-width: 3; outline: none}
   svg text {pointer-events: none; fill: #122830}
   aside {background: #eff6f6; padding: .25rem 1rem}

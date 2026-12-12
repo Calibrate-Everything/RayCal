@@ -119,7 +119,7 @@ const labelStage=(cx:number,cy:number,text:string)=>['Updated','Geometry'].inclu
 .rf-detail-art{pointer-events:none}
 .rf-map.rf-near text{font-family:RayMethodNoto,var(--sans,sans-serif)}
 .rf-map text{font-family:var(--sans,sans-serif);text-anchor:middle;font-weight:650;fill:#172a3c;letter-spacing:0;user-select:text;-webkit-user-select:text;cursor:text}.rf-note{font-size:24px}
-.rf-level{opacity:var(--level,1);transition:opacity .35s ease}[data-hole]{fill-opacity:0;transition:fill-opacity .35s}.rf-target{fill:transparent;stroke:none;cursor:pointer;-webkit-tap-highlight-color:transparent}.rf-target:focus-visible{stroke:var(--accent);stroke-width:4;outline:none}
+.rf-level{opacity:var(--level,1);transition:opacity .35s ease}[data-hole]{fill-opacity:0;transition:fill-opacity .35s}.rf-target{fill:transparent;stroke:none;cursor:pointer;-webkit-tap-highlight-color:transparent}.rf-target:focus:not(:focus-visible){outline:none}.rf-target:focus-visible{stroke:var(--accent);stroke-width:4;outline:none}
 .rf-pulse{fill:var(--accent);pointer-events:none;transform-box:fill-box;transform-origin:center;animation:rf-pulse 3s ease-out infinite}[data-explored] .rf-pulse{display:none}
 @keyframes rf-pulse{0%{transform:scale(.7);opacity:.5}50%,100%{transform:scale(3);opacity:0}}
 .rf-caption{text-align:center;margin:.6rem auto}.rf-caption p{line-height:1.55}

@@ -71,3 +71,5 @@ text cards, responsive still, zoom dialog and adaptive video. Its synthetic
 test media is generated locally with FFmpeg, never copied from the paper.
 See [image treatment](image-treatment.md), [loop content rails](loop-content-rail.md)
 and [media delivery](media-delivery.md) for the individual contracts.
+
+The shared SiteShellHead sets the native document link target to a new tab. This covers external URLs, local resources, fragment links and dynamically inserted anchors without click interception or per-link attributes. Use buttons for in-page actions such as Back to top.

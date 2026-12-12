@@ -1,3 +1,5 @@
+svg [data-figure-trigger]:focus:not(:focus-visible){outline:none}
+
 /* The native hash offset matches the sticky navigation, including its border. */
 :root{--nav-h:55px}
 @media(max-width:760px){:root{--nav-h:49px}}

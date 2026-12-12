@@ -89,7 +89,7 @@ try {
         const nav = page.getByRole('navigation', {name: 'Field notes sections'});
         const home = nav.getByRole('link', {name: 'Field Notes, back to top'});
         const menu = nav.getByRole('button', {name: 'Browse'});
-        const back = page.getByRole('link', {name: 'Back to top', exact: true});
+        const back = page.getByRole('button', {name: 'Back to top', exact: true});
         const journal = nav.locator('a[href="#journal"]');
         const rootStyle = () => page.locator('html').evaluate(el => getComputedStyle(el).scrollBehavior);
 
@@ -121,7 +121,12 @@ try {
           assert.ok(!await journal.isVisible());
           await menu.click();
         } else assert.ok(!await menu.isVisible());
-        await journal.click();
+        const [linked] = await Promise.all([page.waitForEvent('popup'), journal.click()]);
+        await linked.waitForURL(url+'#journal');
+        assert.equal(page.url(),url);
+        await linked.close();
+        // Exercise arrival and back-to-top on the original document.
+        await page.evaluate(()=>{location.hash='journal'});
         await page.waitForFunction(() => location.hash === '#journal' && Math.abs(document.querySelector('#journal').getBoundingClientRect().top - document.querySelector('nav').getBoundingClientRect().bottom) < 2);
         await page.waitForFunction(() => document.querySelector('a[href="#journal"]').getAttribute('aria-current') === 'location');
         assert.equal(await nav.evaluate(el => Math.round(el.getBoundingClientRect().top)), 0);

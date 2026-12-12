@@ -5,6 +5,8 @@ import type { ThemeConfig } from '../lib/site/theme';
 interface Props { theme: ThemeConfig }
 const { storageKey, defaultTheme = 'device' } = Astro.props.theme;
 ---
+<!-- Default for static and dynamically inserted links, including fragments. -->
+<base target="_blank" />
 <script is:inline data-theme-initializer define:vars={{ storageKey, defaultTheme }}>
   // Run before paint, without waiting for the interactive toggle bundle.
   let theme = defaultTheme;
