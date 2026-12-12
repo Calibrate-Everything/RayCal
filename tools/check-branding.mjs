@@ -7,12 +7,13 @@ import {readFile} from 'node:fs/promises';
 const url=process.env.SITE_URL||'http://localhost:8769/RayCal/';
 const font=process.env.WIN_FONT&&await readFile(process.env.WIN_FONT);
 const browser=await chromium.launch();
+// The BibTeX block (#bib) is plain citation text by design.
 const audit=async page=>{
   const bare=await page.evaluate(()=>{
     const bare=[],walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
     while(walker.nextNode()){
       const n=walker.currentNode,p=n.parentElement;
-      if(/\bRayCal\b/.test(n.nodeValue)&&!p.closest('script,noscript,style,.raycal-word,.raycal-label,template'))bare.push([p.tagName,n.nodeValue.slice(0,120)]);
+      if(/\bRayCal\b/.test(n.nodeValue)&&!p.closest('script,noscript,style,.raycal-word,.raycal-label,template,#bib'))bare.push([p.tagName,n.nodeValue.slice(0,120)]);
     }
     return bare;
   });
@@ -35,7 +36,8 @@ try{
   assert.equal(await page.getByRole('heading',{level:1,name:'RayCal: Calibrating Generic Ray Models for Any Camera from Video in the Wild',exact:true}).count(),1);
   assert.equal(await page.getByRole('link',{name:'RayCal, back to top'}).count(),1);
   const bib=await page.locator('#bib').textContent();
-  assert.match(bib,/title\s+= \{\{RayCal\}: Calibrating Generic/);
+  assert.match(bib,/title=\{RayCal: Calibrating Generic/);
+  assert.equal(await page.locator('#bib *').count(),0,'BibTeX is plain text');
   await page.locator('#copy').click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),bib);
   const sort=page.locator('[data-ex=sort]');
   await sort.scrollIntoViewIfNeeded();await page.waitForSelector('[data-ex=split]:not([disabled])');

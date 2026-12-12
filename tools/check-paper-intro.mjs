@@ -20,9 +20,9 @@ assert.equal(pageEntity.mainEntity['@id'], article['@id']);
 assert.equal(article.description, project.description);
 assert.deepEqual(article.author.map(author => author.name), ['Éva North', 'Sam West']);
 assert.doesNotMatch(JSON.stringify(publication.graph), /RayCal|affiliation|North \(editor\)/);
-assert.match(publication.bibDisplay, /North, Éva and West, Sam/);
-assert.match(publication.bib, /North, \{\\'E\}va and West, Sam/);
-assert.match(publication.bib, /\{\{Tide Notes\}: Recording Coastal Changes\}/);
+assert.match(publication.bib, /author=\{Éva North and Sam West\}/);
+assert.match(publication.bib, /title=\{Tide Notes: Recording Coastal Changes\}/);
+assert.equal(publication.bibDisplay, publication.bib);
 
 const scratch = path.join(root,'test-results');
 await mkdir(scratch, {recursive:true});

@@ -24,7 +24,7 @@ export default function MethodCameraClips({stage}){
       <button type="button" className="md-switch" role="switch" aria-checked={backdrop} onClick={()=>setBackdrop(x=>!x)}>
         <span className="md-switch-track" aria-hidden="true"><i/></span>Video background<span className="md-switch-state" aria-hidden="true">{backdrop?'On':'Off'}</span>
       </button>
-      <small className="md-note">Real tracks from RayCal’s RoMa v2 frontend on these frames. A dot marks a track’s pixel in the current frame; its tail traces up to 14 earlier frames. Color shows where the track was first seen, from cyan at the left to violet at the right.</small>
+      <small className="md-note">Real tracks from <span className="raycal-word">RayCal</span>’s RoMa v2 frontend on these frames. A dot marks a track’s pixel in the current frame; its tail traces up to 14 earlier frames. Color shows where the track was first seen, from cyan at the left to violet at the right.</small>
     </>}
   </div>;
 }

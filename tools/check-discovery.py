@@ -59,7 +59,7 @@ bib = read('citation.bib').decode()
 assert 'camera prior' in guide and all(canonical+f in guide for f in ['results.json','citation.bib'])
 assert all(a['familyName'] in bib for a in article['author'])
 arxiv_id, = head.meta['citation_arxiv_id']
-assert f'eprint = {{{arxiv_id}}}' in bib and 'archivePrefix = {arXiv}' in bib and 'primaryClass = {cs.CV}' in bib
+assert f'eprint={{{arxiv_id}}}' in bib and 'archivePrefix={arXiv}' in bib and 'primaryClass={cs.CV}' in bib
 assert f'https://arxiv.org/abs/{arxiv_id}' in bib
 assert read(urlsplit(head.meta['og:image'][0]).path.split('/RayCal/',1)[1]).startswith(b'\xff\xd8')
 results = json.loads(read('results.json'))
