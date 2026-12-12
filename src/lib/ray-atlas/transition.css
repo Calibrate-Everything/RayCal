@@ -83,3 +83,11 @@
 .atlas-stage [data-kind="rim"] .atlas-marker-label {
   display: block;
 }
+
+/* Transparent foreground; never use backdrop-filter here. */
+.atlas-aperture-spill {
+  display:none; position:fixed; inset:0; margin:0; padding:0; border:0;
+  width:100vw; height:100dvh; max-width:none; max-height:none;
+  background:transparent; pointer-events:none; z-index:2147483647;
+}
+.atlas-aperture-spill::backdrop { pointer-events:none; background:transparent }
