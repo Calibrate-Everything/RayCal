@@ -1,0 +1,101 @@
+import * as T from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { installLoopContentRail } from '../site/loop-content-rail';
+import { field } from './surface.js';
+import { loadCameraModels } from './optics.js';
+import { sensor,worldMap } from './capture.js';
+import { sphereReferenceVelocity } from './surface-velocity.js';
+import { createParticleBrush } from './particle-brush.js';
+import { bodyDissolve } from './body-dissolve.js';
+import { createTransition, transitionDuration } from './transition.js';
+import { installAtlasInteraction } from './interaction.js';
+const families=[
+ ['Pinhole','50 mm on 36 × 24 mm film: an ideal pinhole keeps straight scene lines straight.'],
+ ['Fisheye','This ideal 180° equidistant lens fits a hemisphere into a complete circle. Its rim looks sideways.'],
+ ['Panoramic','An upright equirectangular panorama spans 360° by 180°. Its equator runs through the middle row.'],
+ ['Catadioptric','The mirror puts downward directions towards the outside of the image, not the central hole.']];
+const idle='Point to the Ray Map or Captured Image to inspect the same pixel in both views.';
+const dwell=8, duration=transitionDuration, TAU=2*Math.PI;
+const dragRestMs=2000, rampSeconds=.55;
+export async function mount(root){
+ const $=s=>root.querySelector(s),base=root.dataset.base,zone=$('.atlas-world'),ctl=installLoopContentRail($('[data-loop-content-rail]')),play=$('[data-play]'),read=$('[data-readout]');
+ const reduced=matchMedia('(prefers-reduced-motion:reduce)'), motion=()=>!reduced.matches;
+ // The viewer is stationary. Camera body, directional field, and captured
+ // ray directions share precisely one object-to-world rotation.
+ const worlds=[...zone.querySelectorAll('[data-viewport]')].map((el,i)=>{
+ const r=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});r.setClearColor(0,0);r.setPixelRatio(Math.min(devicePixelRatio,1.65));el.append(r.domElement);
+ const scene=new T.Scene(),spin=new T.Group(),cam=new T.PerspectiveCamera(35,1,.1,50);scene.add(spin);let focus=createTransition(r);
+ function size(){let w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;focus.resize(w,h);cam.aspect=w/h;let dist=Math.max(i===2?4.1:4.12,(i===2?4.42:3.9)/cam.aspect);cam.position.set(0,i===2?0:.23*dist,dist);cam.lookAt(0,0,0);cam.updateProjectionMatrix();cam.updateMatrixWorld()}
+ size();new ResizeObserver(size).observe(el);return {el,r,scene,spin,cam,focus}});
+ const brushes=worlds.map(w=>createParticleBrush(w.el,w.cam,zone));
+ const [left,center,right]=worlds,pm=new T.PMREMGenerator(center.r),room=new RoomEnvironment(),env=pm.fromScene(room,.04);center.scene.environment=env.texture;room.dispose();pm.dispose();
+ center.scene.add(new T.HemisphereLight(0xfffbf4,0x5f6984,1.8));
+ for(const [x,y,z,c,p] of [[-2,3,4,0xfff4e1,3],[3,1,1,0xd7e3ff,2],[1,1,-3,0xffffff,2.5]]){let l=new T.DirectionalLight(c,p);l.position.set(x,y,z);center.scene.add(l)}
+ read.textContent='Loading ray directions and camera geometry…';
+ const [fields,models,cube]=await Promise.all([Promise.all(families.map((_,i)=>field(base,i,brushes[0].uniforms))),loadCameraModels(),worldMap(base)]);
+ // Reflection on the fisheye front element comes from the very scene it is viewing.
+ const outdoor=new T.PMREMGenerator(center.r),worldLight=outdoor.fromCubemap(cube);outdoor.dispose();
+ for(const id of [1,3])models[id].traverse(o=>{if(!o.isMesh)return;for(const mat of Array.isArray(o.material)?o.material:[o.material])if(mat?.userData?.rayAtlasOptical){mat.envMap=worldLight.texture;mat.needsUpdate=true}});
+ const caps=fields.map(f=>sensor(f,cube,brushes[2].uniforms)),bodies=models.map(m=>bodyDissolve(m,brushes[1].uniforms));left.spin.add(...fields.map(f=>f.group));bodies[3].group.scale.setScalar(.84);center.spin.add(...bodies.map(b=>b.group));right.spin.add(...caps.map(c=>c.group));
+ // Give the capture a full-width row on phones. Fit the sensor, not the
+ // particle overscan canvas; preserve its optical aspect and allow a soft rim.
+ function fitCaptureRow(){
+   const mobile=matchMedia('(max-width:680px)').matches;
+   const planeH=2*right.cam.position.z*Math.tan(right.cam.fov*Math.PI/360);
+   for(let i=0;i<caps.length;i++){const aspect=fields[i].w/fields[i].h;
+     const span=mobile?Math.min(.88*planeH*right.cam.aspect,.86*planeH*aspect):2.18;
+     caps[i].group.scale.set(span,span/aspect,1)}
+ }
+ fitCaptureRow();new ResizeObserver(fitCaptureRow).observe(right.el);
+ let auto=motion(),k=ctl.active,from=k,to=k,phase=1,age=0,nowSec=0,flowTime=0,visible=false,raf=0,last=0,gesturing=false,gestureEdited=false,resumeAt=0,softStart=false,orbitTime=0,frameCost=.016,interactive;
+ const rot=new T.Quaternion().setFromEuler(new T.Euler(.025,-.37,0,'YXZ')),basePose=rot.clone(),sweep=new T.Quaternion(),eu=new T.Euler(),m4=new T.Matrix4();
+ const previousPose=rot.clone(),reference=sphereReferenceVelocity(left.cam);brushes[0].setRelativeMotion(reference.at);
+ const marker=$('[data-ray-marker]');let pick=null,firstFrame=true;
+ function clearPick(){pick=null;marker.hidden=true;delete root.dataset.probed;delete root.dataset.pickSource;read.textContent=idle}
+ function applyPose(q){rot.copy(q);left.spin.quaternion.copy(q);center.spin.quaternion.copy(q);let m=m4.makeRotationFromQuaternion(q);for(let c of caps)c.u.pose.value.setFromMatrix4(m)}
+ function showPick(p){pick=p;root.dataset.probed=String(k);root.dataset.pickSource=p.source;const {pixel,direction:d,marker:mk}=p;
+ fields[k].uniforms.hit.value.copy(d);caps[k].u.sel.value.copy(p.uv);marker.hidden=!mk.ndc||mk.kind==='hidden';
+ if(!marker.hidden){marker.dataset.kind=mk.kind;marker.style.left=(50+50*mk.ndc.x)+'%';marker.style.top=(50-50*mk.ndc.y)+'%'}
+ read.textContent='Pixel ('+pixel.x+', '+pixel.y+')  →  Viewing Direction (F, L, U) = ('+[d.z,d.x,d.y].map(n=>n.toFixed(2)).join(', ')+')'+(mk.kind==='rim'?' · Far Side of Sphere':'')}
+ function controls(){play.textContent=auto?'Ⅱ Pause':'▷ Play';play.setAttribute('aria-label',auto?'Pause automatic camera cycle':'Play automatic camera cycle');root.dataset.auto=String(auto)}
+ play.onclick=()=>{auto=!auto;basePose.copy(rot);orbitTime=0;age=0;resumeAt=0;softStart=true;controls()};
+ const laneGroups=[fields.map(f=>f.group),bodies.map(b=>b.group),caps.map(c=>c.group)];
+ function lane(i,active){laneGroups[i].forEach((g,j)=>g.visible=j===active)}
+ function title(i){k=i;root.dataset.current=String(i);$('[data-family]').textContent=families[i][0];$('[data-copy]').textContent=families[i][1]}
+ const changers=[...root.querySelectorAll('[data-changing]')];
+ function start(next){for(const world of worlds)world.cam.userData.atlasBudget=frameCost>.030?4:12;brushes.forEach(b=>b.clear());from=k;to=next;phase=motion()?0:1;age=0;interactive?.clear();clearPick();if(!motion())title(next)}
+ function frame(now){raf=0;if(!visible||document.hidden)return;const dt=Math.min(.4,Math.max(0,(now-last)*.001));last=now;nowSec+=dt;flowTime=now*.001;if(dt>0&&phase>=1)frameCost+=.12*(Math.min(.15,dt)-frameCost);
+ // Orbit and paging use independent clocks. Neither the blur midpoint nor a
+ // manual tab switch resets the shared world rotation or freezes the sweep.
+ const walking=auto&&!gesturing&&now>=resumeAt;
+ const step=walking?Math.min(dt,(now-resumeAt)*.001):0;
+ if(walking&&motion()){orbitTime+=step;
+ const ramp=softStart?T.MathUtils.smoothstep(orbitTime,0,rampSeconds):1;
+ applyPose(rot.multiplyQuaternions(basePose,sweep.setFromEuler(eu.set(.048*ramp*(1-Math.cos(orbitTime/dwell*TAU)),-.53*ramp*Math.sin(orbitTime/dwell*TAU),0,'YXZ'))));}
+ if(phase>=1&&ctl.active!==k)start(ctl.active);
+ if(phase<1){phase=Math.min(1,phase+dt/duration);if(phase>=.5&&k!==to)title(to);if(phase===1){age=0;from=to}}
+ else if(walking){age=Math.min(dwell,age+step);if(age>=dwell){age=0;ctl.step(1)}}
+ root.dataset.phase=phase<1?'transition':'steady';root.dataset.progress=String(Math.round(age/dwell*100));
+ ctl.dots.forEach((d,j)=>d.style.setProperty('--loop-rail-progress',String(j===k?.06+.94*age/dwell:0)));
+ const blur=phase<1?Math.sin(Math.PI*phase)**1.35:0;
+ for(const el of changers){el.style.filter=blur>.025?'blur('+Math.round(blur*14)+'px)':'';el.style.opacity=String(Math.max(0,1-1.03*blur))}
+ if(phase>=1)interactive.refresh();
+ reference.step(previousPose,rot,dt);previousPose.copy(rot);
+ for(const brush of brushes)brush.update(dt,motion()&&phase>=1,now);
+ const dis=blur**1.6;for(let j of new Set(phase<1?[from,to]:[k])){let f=fields[j],cp=caps[j];f.flow.update(flowTime);f.uniforms.power.value=j===k&&pick&&pick.marker.kind==='surface'?1:0;f.uniforms.clock.value=motion()?nowSec:0;f.uniforms.dissolve.value=dis;f.uniforms.dpr.value=left.r.getPixelRatio();cp.u.pin.value=j===k&&pick?1:0;cp.u.time.value=motion()?nowSec:0;cp.u.dis.value=dis;bodies[j].update(dis,motion()?nowSec:0)}
+ for(let i=0;i<worlds.length;i++){let w=worlds[i];w.focus.render(w.scene,w.cam,phase,nowSec,j=>lane(i,j),phase<1?from:k,phase<1?to:k)}
+ if(firstFrame){firstFrame=false;$('.atlas-stage').setAttribute('data-arrival-ready','true')}
+ raf=requestAnimationFrame(frame)}
+ interactive=installAtlasInteraction({zone,left,right,getField:()=>fields[k],getCapture:()=>caps[k],getPose:()=>rot,canPick:()=>phase>=1,
+ // setPose is reached only for a real user rotation (past drag slop, or keyboard),
+ // not for hover, picking, a simple click, or the automatic orbit itself.
+ setPose:q=>{orbitTime=0;basePose.copy(q);applyPose(q);age=0;softStart=true;
+ if(gesturing)gestureEdited=true;else if(auto)resumeAt=performance.now()+dragRestMs},onPick:showPick,onClear:clearPick,
+ onSphereMotion:d=>{if(motion()){fields[k].flow.move(d,flowTime)}},
+ onSphereLeave:()=>fields[k].flow.leave?.(performance.now()*.001),onGesture:active=>{if(active)gestureEdited=false;
+ else if(gestureEdited&&auto)resumeAt=performance.now()+dragRestMs;
+ gesturing=active}});
+ function wake(){if(visible&&!document.hidden&&!raf){last=performance.now();raf=requestAnimationFrame(frame)}else if(!visible||document.hidden){cancelAnimationFrame(raf);raf=0}}
+ controls();title(k);clearPick();applyPose(rot);for(let n=0;n<3;n++)lane(n,k);
+ new IntersectionObserver(es=>{visible=es.at(-1).isIntersecting;wake()}).observe(root);document.addEventListener('visibilitychange',wake);root.dataset.ready='true';
+}

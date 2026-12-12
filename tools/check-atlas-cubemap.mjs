@@ -1,0 +1,18 @@
+import {createServer} from 'node:http';import {readFile} from 'node:fs/promises';import {resolve} from 'node:path';import assert from 'node:assert/strict';import {chromium} from 'playwright';
+const root=resolve(import.meta.dirname,'..');
+const server=createServer(async(req,res)=>{let p=new URL(req.url,'http://localhost').pathname;try{let html='<body style="margin:0"><script type="importmap">'+JSON.stringify({imports:{three:'/node_modules/three/build/three.module.js'}})+'</script></body>';
+res.setHeader('Content-Type',p==='/'?'text/html':p.endsWith('.js')?'text/javascript':p.endsWith('.jpg')?'image/jpeg':'application/octet-stream');res.end(p==='/'?html:await readFile(root+p))}catch{res.statusCode=404;res.end()}});await new Promise(r=>server.listen(0,'127.0.0.1',r));
+let b=await chromium.launch({args:['--enable-unsafe-swiftshader']});try{let p=await b.newPage();await p.goto('http://127.0.0.1:'+server.address().port);let results=await p.evaluate(async()=>{
+let T=await import('three'),{field}=await import('/src/lib/ray-atlas/surface.js'),{worldMap,sensor}=await import('/src/lib/ray-atlas/capture.js');
+let tex=await worldMap('/public/'),render=new T.WebGLRenderer({alpha:true,antialias:false,preserveDrawingBuffer:true});render.setSize(512,512);render.setClearColor(0,0);
+const decoded=await Promise.all(tex.images.map(async im=>{let c=document.createElement('canvas');c.width=im.width;c.height=im.height;let ctx=c.getContext('2d');ctx.drawImage(im,0,0);return ctx.getImageData(0,0,c.width,c.height)}));
+let f=await field('/public/',1),s=sensor(f,tex),scene=new T.Scene();scene.add(s.group);s.group.scale.set(1,1,1);s.group.children.at(-1).visible=false;let cam=new T.OrthographicCamera(-.5,.5,.5,-.5,.1,10);cam.position.z=3;let gl=render.getContext();
+const out=[];for(let [theta,face] of [[0,4],[Math.PI/2,0],[-Math.PI/2,1],[Math.PI,5]]){s.u.pose.value.setFromMatrix4(new T.Matrix4().makeRotationY(theta));render.render(scene,cam);
+let errors=[];for(let u=200;u<315;u+=7)for(let y=200;y<315;y+=7){let px=new Uint8Array(4);gl.readPixels(u,511-y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);let dx=255.5-u,dy=255.5-y,r=Math.hypot(dx,dy),ang=Math.PI/2*r/240;let x=dx/r*Math.sin(ang),Y=dy/r*Math.sin(ang),z=Math.cos(ang),X=x*Math.cos(theta)+z*Math.sin(theta),Z=-x*Math.sin(theta)+z*Math.cos(theta);let S=face===4?X/Z:face===5?X/Z:-Z/X,Tc=-Y/Math.max(Math.abs(Z),Math.abs(X));let im=decoded[face],min=Infinity;
+let cX=Math.round(((S+1)/2)*im.width-.5),cY=Math.round(((1+Tc)/2)*im.height-.5);for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){let k=((cY+j)*im.width+cX+i)*4;min=Math.min(min,Math.max(...[0,1,2].map(n=>Math.abs(im.data[k+n]-px[n]))))}errors.push(min)}
+errors.sort((a,b)=>a-b);out.push({face,median:errors[Math.floor(errors.length/2)],p90:errors[Math.floor(.9*errors.length)]})}
+ let buf=new Uint8Array(512*512*4);gl.readPixels(0,0,512,512,gl.RGBA,gl.UNSIGNED_BYTE,buf);
+ let sums=Array(5).fill(0),counts=Array(5).fill(0);for(let y=0;y<512;y++)for(let x=0;x<512;x++){let depth=240-Math.hypot(x-255.5,y-255.5);
+ let i=depth<0?-1:depth<4?0:depth<10?1:depth<20?2:depth<32?3:depth<50?4:-1;if(i<0)continue;sums[i]+=buf[(y*512+x)*4+3]/255;counts[i]++}
+ return {out,coverage:sums.map((s,i)=>s/counts[i])}});console.log(results);assert(results.coverage[0]<.1&&results.coverage[4]>.95&&results.coverage.every((v,i,a)=>!i||v>a[i-1]),'inward erosion should taper through several distinct densities');assert(results.out.every(r=>r.median<12&&r.p90<40),'independent camera equations should agree with the actual captured cubemap colors');
+}finally{await b.close();server.close()}

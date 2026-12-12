@@ -13,6 +13,12 @@ build. Keep section IDs stable: inbound paper and result links use them.
 
 The page chooses which reading units reveal together. The observer, first-paint
 guard and reduced-motion behavior live in `src/lib/site/section-arrival.ts`.
+For a new section, mark its reading units with `data-arrival`; these markers
+are additive even when the project registers its own legacy selectors. For an
+asynchronous display, set `data-arrival-ready="false"` on that unit in HTML
+and set it to `true` after the first rendered frame (or a readable fallback).
+It reveals once when both ready and in view. Do not create another observer or
+animate individual canvases as well.
 
 ## What stays with the paper
 
@@ -73,3 +79,12 @@ See [image treatment](image-treatment.md), [loop content rails](loop-content-rai
 and [media delivery](media-delivery.md) for the individual contracts.
 
 The shared SiteShellHead opens external HTTP(S) links in a new tab with noopener. Fragment links scroll this page; same-origin pages and resources use the current tab. Links inserted by widgets inherit the same policy. Download links, non-web schemes and explicit targets retain native behavior.
+
+## Linked three-panel exhibits
+
+Use `ThreePanelStage.astro` for three peer views on desktop and a full-width
+result below two views on mobile. Pass one element per named slot: `left`,
+`middle`, `result`. No Three.js or research assets are required. Compose with
+the shared loop rail and arrival markers where useful. RayAtlas is the live
+example. Its projection laws, sensor picking, relative surface flow and camera
+poses belong to the exhibit, not the site template.

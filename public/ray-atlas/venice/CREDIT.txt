@@ -1,0 +1,4 @@
+Venice Sunset by Greg Zaal / Poly Haven, CC0.
+https://polyhaven.com/a/venice_sunset
+https://polyhaven.com/license
+Derived cubemap faces from tonemapped JPG (MD5 a94465af83fd4c9c2be08cca0389e33a).

@@ -16,6 +16,7 @@ import PaperIntro from '../components/PaperIntro.astro';
 import ResultHighlights from '../components/ResultHighlights.astro';
 import HeroFigure from '../components/HeroFigure.astro';
 import ClipRail from '../components/ClipRail.astro';
+import RayAtlas from '../components/RayAtlas.astro';
 import Clip from '../components/Clip.astro';
 import Results from '../components/Results.astro';
 import Explorer from '../components/Explorer.astro';
@@ -56,6 +57,7 @@ const schemaText = JSON.stringify(graph).replace(/</g,'\\u003c');
 <main><ResultHighlights/>
 <OrderedSections sections={sections}>
 <section slot="video" id="video" class="block" aria-label="Narrated overview"><div class="wrap"><Clip media={rayCalClip("raycal-video")} title="RayCal narrated overview" sizes="min(96vw, 1440px)" quality/></div></section>
+<RayAtlas slot="ray-map"/>
 <section slot="demos" id="demos" class="block"><div class="wrap"><h2>Calibration Example</h2><p class="lede">Follow the tracks in the input video and the recovered viewing rays on the sphere. Orange tracks are added after retracking in virtual pinhole views.</p>
 <ClipRail label="calibration results" clips={rayCalRail([...CLIPS.distorted,...CLIPS.real])}/></div></section>
 <section slot="wild" id="wild" class="block"><div class="wrap"><h2>Web Videos</h2><p class="lede">No checkerboard, camera prior, or prescribed motion. Each clip ends with lines undistorted using the recovered rays. Errors are independent two-view reprojection errors.</p><ClipRail label="web videos" clips={rayCalRail(WILD)}/></div></section>

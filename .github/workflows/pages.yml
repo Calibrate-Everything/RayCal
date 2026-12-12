@@ -56,6 +56,7 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           python tools/check-site-smoke.py dist
+          node tools/check-ray-atlas-interaction.mjs
           node tools/check-paper-intro.mjs
           node tools/check-interactive-figure.mjs
       - name: Upload checked Pages artifact

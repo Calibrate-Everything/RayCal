@@ -1,0 +1,11 @@
+---
+// Layout only. Each slot accepts an ordinary figure, a canvas host or custom HTML.
+import type { HTMLAttributes } from 'astro/types';
+interface Props extends HTMLAttributes<'div'> {}
+const {class: cls, ...attrs}=Astro.props;
+---
+<div {...attrs} class:list={['three-panel-stage',cls]}><slot name="left"/><slot name="middle"/><slot name="result"/></div>
+<style>
+.three-panel-stage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+@media(max-width:680px){.three-panel-stage{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:.3rem;row-gap:.3rem}.three-panel-stage>:global(:last-child){grid-column:1/-1}}
+</style>
