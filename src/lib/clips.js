@@ -16,11 +16,25 @@ export const CLIPS = {
     ],
   };
 export const WILD = [
-    ['wv-commons-07-n06-syn', 'International Space Station', 'NASA · 0.13 px · FoV 150°', true],
-    ['web-drone', 'FPV Drone over Fields', 'Pexels · 0.15 px · 127°'],
-    ['wv-pexels-4913623-s0-syn', 'FPV along a River', 'Pexels · 0.18 px · 113°'],
-    ['wv-pexels-15528796-s1-syn', 'FPV past a Castle Wall', 'Pexels · 0.15 px · 114°'],
-    ['wv-pexels-20492686-s0-real', 'FPV through a Ruin', 'Pexels · 0.29 px · 105°'],
-    ['wv-nm-5772739-s1-syn', 'Zipline', 'Pexels · 0.14 px · 114°'],
-    ['web-ski', 'Ski Run in a Forest', 'Pexels · 0.14 px · 101°'],
+    ['wv-commons-07-n06-syn', 'International Space Station', '0.13 px · FoV 150°', true],
+    ['web-drone', 'FPV Drone over Fields', '0.15 px · 127°'],
+    ['wv-pexels-4913623-s0-syn', 'FPV along a River', '0.18 px · 113°'],
+    ['wv-pexels-15528796-s1-syn', 'FPV past a Castle Wall', '0.15 px · 114°'],
+    ['wv-pexels-20492686-s0-real', 'FPV through a Ruin', '0.29 px · 105°'],
+    ['wv-nm-5772739-s1-syn', 'Zipline', '0.14 px · 114°'],
+    ['web-ski', 'Ski Run in a Forest', '0.14 px · 101°'],
   ];
+
+// RayCal supplementary video package README + clips.tsv resolve the aliased
+// ISS/drone/ski filenames; the other source IDs appear in the clip keys.
+const pexels = id => ({label: 'Pexels', href: 'https://www.pexels.com/video/' + id + '/'});
+export const WEB_SOURCES = {
+  'wv-commons-07-n06-syn': {label: 'NASA',
+    href: 'https://commons.wikimedia.org/wiki/File:Space_Station_Fisheye_Fly-Through_4K_(Ultra_HD).webm'},
+  'web-drone': pexels(17263380),
+  'wv-pexels-4913623-s0-syn': pexels(4913623),
+  'wv-pexels-15528796-s1-syn': pexels(15528796),
+  'wv-pexels-20492686-s0-real': pexels(20492686),
+  'wv-nm-5772739-s1-syn': pexels(5772739),
+  'web-ski': pexels(15092109),
+};

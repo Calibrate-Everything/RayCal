@@ -14,11 +14,12 @@ export function rayCalClip(id: string) {
   }, path => base + path);
 }
 
-export function rayCalRail(clips: readonly (readonly (string | boolean)[])[]) {
+export function rayCalRail(clips: readonly (readonly (string | boolean)[])[], sources?: Record<string, {label:string; href:string}>) {
   return clips.map(([id, title, caption]) => {
     if (typeof id !== 'string' || typeof title !== 'string' || typeof caption !== 'string') {
       throw new Error('Expected a RayCal rail item with an asset ID, title and caption');
     }
-    return { media: rayCalClip(id), title, caption };
+    if (sources && !sources[id]) throw new Error('Missing source for '+id);
+    return { media: rayCalClip(id), title, caption, source:sources?.[id] };
   });
 }

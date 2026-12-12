@@ -22,7 +22,7 @@ import Results from '../components/Results.astro';
 import Explorer from '../components/Explorer.astro';
 import ScientificFigures from '../components/ScientificFigures.astro';
 import ImageLightbox from '../components/ImageLightbox.astro';
-import { CLIPS, WILD } from '../lib/clips.js';
+import { CLIPS, WILD, WEB_SOURCES } from '../lib/clips.js';
 import { rayCalClip, rayCalRail } from '../project/clip-media';
 import {publication} from '../lib/publication.js';
 
@@ -60,7 +60,7 @@ const schemaText = JSON.stringify(graph).replace(/</g,'\\u003c');
 <RayAtlas slot="ray-map"/>
 <section slot="demos" id="demos" class="block"><div class="wrap"><h2>Calibration Example</h2><p class="lede">Follow the tracks in the input video and the recovered viewing rays on the sphere. Orange tracks are added after retracking in virtual pinhole views.</p>
 <ClipRail label="calibration results" clips={rayCalRail([...CLIPS.distorted,...CLIPS.real])}/></div></section>
-<section slot="wild" id="wild" class="block"><div class="wrap"><h2>Web Videos</h2><p class="lede">No checkerboard, camera prior, or prescribed motion. Each clip ends with lines undistorted using the recovered rays. Errors are independent two-view reprojection errors.</p><ClipRail label="web videos" clips={rayCalRail(WILD)}/></div></section>
+<section slot="wild" id="wild" class="block"><div class="wrap"><h2>Web Videos</h2><p class="lede">No checkerboard, camera prior, or prescribed motion. Each clip ends with lines undistorted using the recovered rays. Errors are independent two-view reprojection errors.</p><ClipRail label="web videos" clips={rayCalRail(WILD, WEB_SOURCES)}/></div></section>
 <section slot="method" id="method" class="block"><div class="wrap"><h2>How <BrandText/> Works</h2><p class="method-summary"><BrandText/> tracks points across video frames to jointly estimate per-pixel viewing directions, camera poses, and 3D landmarks.</p><ScientificFigures kind="method"/></div></section>
 <Results slot="results"/>
 <Explorer slot="explorer"/>

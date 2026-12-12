@@ -5,7 +5,7 @@ import LoopContentCard from './LoopContentCard.astro';
 import type { ClipMedia } from '../lib/media-manifest';
 
 interface Props {
-  clips: readonly { title: string; caption?: string; media: ClipMedia }[];
+  clips: readonly { title: string; caption?: string; source?: {label:string;href:string}; media: ClipMedia }[];
   label: string;
   cyclic?: boolean;
   autoPreview?: boolean;
@@ -16,18 +16,18 @@ const sizes = '(max-width: 760px) calc(100vw - 48px), min(960px, calc(100vw - 48
 ---
 <LoopContentRail class="filmstrip" {label} labels={clips.map(({title}) => title)} {cyclic}
   data-clip-rail="" data-auto-advance={String(autoAdvance)} trackData={{'data-clip-preview-region': ''}}>
-  {clips.map(({media, title, caption}, index) => {
+  {clips.map(({media, title, caption, source}, index) => {
     const {poster, hls, mp4} = media;
     return <LoopContentCard label={title} {index} total={clips.length}>
       <Clip {media} {title} preview={autoPreview} posterLoading="rail" {sizes}/>
-      <div class="caption"><strong>{title}</strong>{caption && <span>{caption}</span>}</div>
+      <div class="caption"><strong>{title}</strong>{caption && <span>{caption}</span>}{source && <span><a aria-label={title + " — source: " + source.label} href={source.href} target="_blank" rel="noopener noreferrer">{source.label}</a></span>}</div>
       <Fragment slot="mirror">
         <div class="guard-media">
           {poster && <img data-src={poster.src} data-srcset={poster.srcset} sizes={poster.srcset ? sizes : undefined}
             width={poster.width} height={poster.height} decoding="async" alt=""/>}
           {(hls || (typeof mp4 === 'string' ? mp4 : mp4?.length)) ? <span>▶</span> : null}
         </div>
-        <div class="caption"><strong>{title}</strong>{caption && <span>{caption}</span>}</div>
+        <div class="caption"><strong>{title}</strong>{caption && <span>{caption}</span>}{source && <span>{source.label}</span>}</div>
       </Fragment>
     </LoopContentCard>;
   })}
