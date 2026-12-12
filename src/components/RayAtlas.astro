@@ -8,7 +8,7 @@ const base=import.meta.env.BASE_URL.replace(/\/?$/,'/');
 ---
 <section id="ray-map" class="block"><div class="atlas" data-base={base}>
 <div data-arrival data-atlas-intro><header><h2>What is a ray map?</h2><p class="lede">One pixel, one viewing direction. Each camera’s ray map samples the same scene.</p>
-<p class="atlas-hint"><span class="mouse-hint">Drag the sphere or camera to change the shot. Right-drag to orbit without changing the shot, or scroll to zoom.</span><span class="touch-hint">Drag the sphere or camera with one finger to change the shot. Use two fingers to orbit without changing the shot, or pinch to zoom.</span></p></header>
+<p class="atlas-hint"><span class="mouse-hint">Drag the sphere or camera to change the shot. Right-drag to orbit the view; scroll to zoom.</span><span class="touch-hint">Drag the sphere or camera with one finger to change the shot. Use two fingers to orbit without changing the shot, or pinch to zoom.</span></p></header>
 <LoopContentRail label="camera ray maps" labels={names}>{names.map((n,i)=><LoopContentCard label={n} index={i} total={4}><span>{n}</span><span slot="mirror">{n}</span></LoopContentCard>)}</LoopContentRail></div>
 <div class="atlas-stage" data-arrival data-arrival-ready="false">
   <h3 class="atlas-family" data-changing data-family>Pinhole</h3>
@@ -50,6 +50,7 @@ if (el) {
 <style>
 .atlas .atlas-hint{max-width:70ch;color:var(--muted);font-size:.875rem;line-height:1.45;margin:.35rem auto .65rem;text-wrap:pretty}
 .atlas .touch-hint{display:none}
+@media(min-width:681px){.atlas .atlas-hint,.atlas .lede{max-width:none}}
 @media(pointer:coarse){.atlas .mouse-hint{display:none}.atlas .touch-hint{display:inline}}
 
 #ray-map{scroll-margin-top:60px}.atlas{width:min(calc(100% - 1.4rem),max(1560px,93vw));margin:auto;text-align:center}.atlas header,.atlas h2,.atlas h3{text-align:center}.atlas .lede{margin:.5rem auto 0;text-wrap:balance}.atlas :global(.loop-content-rail){max-width:42rem;margin:auto}.atlas :global(.loop-content-rail .rail){--card:100%;--gap:0px;height:1px;opacity:0;pointer-events:none}.atlas :global(.paging){margin:0}.atlas :global(.dot[aria-current=true] span)::after{transition:none}.atlas .atlas-family{font:600 clamp(1.25rem,2vw,1.6rem)/1.3 var(--sans);margin:.15rem 0}
