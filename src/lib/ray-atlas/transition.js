@@ -3,7 +3,12 @@ import { createFocus } from './focus.js';
 import './transition.css';
 
 export const transitionDuration = 1.56; // seconds
-export const transitionBlur = phase => Math.sin(Math.PI * T.MathUtils.clamp(phase, 0, 1)) ** 1.35;
+export const transitionBlur = phase => {
+  const p=T.MathUtils.clamp(phase,0,1);
+  // Soft shoulder at peak defocus; preserve the native-frame ease at the ends.
+  const wave=Math.sin(Math.PI*p)**1.35;
+  return wave+.48*wave*wave*(1-wave);
+};
 
 /**
  * One per column: after setting renderer DPR call resize(el.clientWidth, el.clientHeight)
@@ -64,6 +69,7 @@ export function createTransition(renderer) {
     expanded.near = camera.near;
     expanded.far = camera.far;
     expanded.coordinateSystem = camera.coordinateSystem;
+    expanded.userData.atlasRasterScale = camera.userData.atlasRasterScale;
     expanded.userData.atlasBudget = camera.userData.atlasBudget;
     expanded.userData.focusDistance = camera.userData.focusDistance;
     expanded.userData.atlasNominalScaleX = sx;
@@ -82,7 +88,7 @@ export function createTransition(renderer) {
       renderer.render(scene, expanded);
       return;
     }
-    const mix = T.MathUtils.smoothstep(phase, .34, .66);
+    const mix = T.MathUtils.smootherstep(phase, .30, .70);
     const dominant = phase < .5 ? from : to;
     if (mix === 0 || mix === 1) {
       selectCase(dominant);

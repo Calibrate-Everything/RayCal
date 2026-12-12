@@ -3,7 +3,10 @@
 // stacking contexts without changing the DOM ancestry or pointer geometry.
 export function installOpticalLayer(atlas) {
   if (!HTMLElement.prototype.showPopover) return;
-  const canvases = [...atlas.querySelectorAll('canvas[data-ray-atlas-overdraw]')];
+  // Popovers paint in opening order, ignoring z-index. Keep the body last,
+  // matching its foreground position during ordinary (non-popover) frames.
+  const canvases = ['map', 'capture', 'body'].map(lane =>
+    atlas.querySelector('[data-viewport="' + lane + '"] canvas[data-ray-atlas-overdraw]')).filter(Boolean);
   if (!canvases.length) return;
 
   let visible = false, raf = 0;

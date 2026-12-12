@@ -208,18 +208,12 @@ function surfaceMaterial(uniforms, skirtSide) {
         vec3 d=normalize(D);
         #ifdef DECORATIVE_SKIRT
           // Evaluate derivatives before any divergent discard.
-          float alpha=skirtAlpha(d,exterior)*(1.-.8*dissolve);
+          float alpha=skirtAlpha(d,exterior);
           if(alpha<.5/255.)discard;
         #else
           float alpha=1.;
         #endif
-        // The calibrated mesh alone defines support at rest and under hover. Stipple only
-        // while changing cases, without shifting the mesh or its UVs.
-        if(dissolve>0.){
-          float noise=fract(dot(floor(d*2048.),vec3(.06711056,.00583715,.0647619)));
-          noise=fract(52.9829189*noise);
-          if(noise>=1.-dissolve*.95)discard;
-        }
+        // Defocus integrates a complete surface; only its static skirt is porous.
         gl_FragColor=vec4(C,alpha);
         #include <colorspace_fragment>
         // Backtrace the continuous native FLU coordinate field. Add its
@@ -254,7 +248,7 @@ function shell(uniforms) {
         float bounce=pow(max(dot(h,normalize(vec3(.6,-.45,1.))),0.),8.);
         vec3 rgb=mix(vec3(.80,.82,.85),vec3(.96,.97,.98),.54*facing+.34*key+.08*bounce);
         rgb=mix(rgb,vec3(.96,.98,1.),fresnel*.65);
-        gl_FragColor=vec4(rgb,mix(.79,.94,fresnel)*(1.-dissolve*.9));
+        gl_FragColor=vec4(rgb,mix(.79,.94,fresnel));
       }
     `,
   }));
@@ -454,7 +448,7 @@ function dustCloud(uniforms, id) {
         gl_Position=projectionMatrix*mv;
         // Screen-space sizing matches the harder-edged capture grains after
         // the softer bloom below, independent of the pane dimensions.
-        gl_PointSize=dpr*(1.85+trait.y*2.12);
+        gl_PointSize=atlasRasterScale*dpr*(1.85+trait.y*2.12);
       }
     `,
     fragmentShader: `

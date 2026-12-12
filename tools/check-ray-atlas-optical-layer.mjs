@@ -2,6 +2,7 @@
 // Bright swatches force deterministic, genuine overlap (including above the
 // nominal viewport) without pinning the test to the shader's current colors.
 import assert from 'node:assert/strict';
+import sharp from 'sharp';
 import {createReadStream} from 'node:fs';
 import {stat} from 'node:fs/promises';
 import {createServer} from 'node:http';
@@ -100,7 +101,27 @@ try {
         el.style.opacity = '.97';
       });
       const play = stage.locator('[data-play]');
-      await play.evaluate(el => {if (el.textContent.includes('Pause')) el.click()});
+      await play.evaluate(el => {if (el.getAttribute('aria-checked')==='true') el.click()});
+      // Use the real overscan intersection, including the second row on
+      // phones. Only test backgrounds are opaque; do not move either lane.
+      async function bodyInFront(){
+        const body=stage.locator('[data-viewport=body] canvas'), capture=stage.locator('[data-viewport=capture] canvas');
+        const [a,b]=await Promise.all([body.boundingBox(),capture.boundingBox()]);
+        const x=(Math.max(a.x,b.x,0)+Math.min(a.x+a.width,b.x+b.width,page.viewportSize().width))/2;
+        const y=(Math.max(a.y,b.y,0)+Math.min(a.y+a.height,b.y+b.height,page.viewportSize().height))/2;
+        assert([a,b].every(r=>x>r.x&&x<r.x+r.width&&y>r.y&&y<r.y+r.height));
+        const colors=await page.addStyleTag({content:'.atlas-stage [data-viewport=body] canvas{background:#eb0aca !important}.atlas-stage [data-viewport=capture] canvas{background:#2aee10 !important}'});
+        const points=[[x,y],[x+2,y],[x,y+2]];
+        const both=await pixels(page,points);
+        const hide=await page.addStyleTag({content:'.atlas-stage [data-viewport=capture] canvas{visibility:hidden}'});
+        const bodyOnly=await pixels(page,points);
+        await hide.evaluate(el=>el.remove());
+        const hideBody=await page.addStyleTag({content:'.atlas-stage [data-viewport=body] canvas{visibility:hidden}'});
+        const captureOnly=await pixels(page,points);
+        await hideBody.evaluate(el=>el.remove());await colors.evaluate(el=>el.remove());
+        assert.deepEqual(both,bodyOnly,'camera paints in front of capture');
+        assert.notDeepEqual(both,captureOnly,'negative control exposes the capture');
+      }
       const dot = atlas.getByRole('button', {name:'Show 2: Fisheye'});
       const current = Number(await atlas.getAttribute('data-current'));
       const target = current === 1 ? 2 : 1;
@@ -177,79 +198,54 @@ try {
       // test the sticky home link without the dropdown masking other probes.
       const navLink = page.locator(mobile ? '[data-section-home]' : '[data-section-links] a[href="#ray-map"]');
       const crossingUI = [atlas.locator('header'), dot, page.locator('#video .clip'), navLink];
-      // Freeze arrival offsets on the UI fixtures and isolate the video chip:
-      // the large clip itself would otherwise cover other probes on phones.
-      const overlay = await page.addStyleTag({
-        content:`
-          #ray-map [data-atlas-intro], #video {position:relative; z-index:10}
-          #ray-map [data-atlas-intro] {opacity:1 !important; translate:none !important}
-          #video .clip {opacity:1 !important; clip-path:circle(13px at center)}
-          .atlas-stage canvas[data-ray-atlas-overdraw] {background:#ef10a4 !important}
-        `,
-      });
-      const canvasBox = await lanes.first().boundingBox(), mapBox = await map.boundingBox();
-      assert(canvasBox && mapBox && canvasBox.y < mapBox.y - 20);
-      const x = Math.max(24, Math.floor(mapBox.x + mapBox.width * .42));
-      const points = crossingUI.map((_, i) => [x + i * 32, Math.max(24, Math.floor(mapBox.y - 28))]);
-      assert(points.every(([x,y]) => x > canvasBox.x && x < canvasBox.x + canvasBox.width &&
-        y > canvasBox.y && y < mapBox.y), 'every probe is inside the above-stage overscan');
-      for (const [i, locator] of crossingUI.entries()) {
-        await locator.evaluate((el, [x,y]) => {
-          if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
-          const b = el.getBoundingClientRect();
-          el.style.setProperty('translate', (x - b.left - b.width / 2) + 'px ' + (y - b.top - b.height / 2) + 'px', 'important');
-          const chip = document.createElement('span');
-          Object.assign(chip.style, {
-            position:'absolute', inset:'calc(50% - 9px) auto auto calc(50% - 9px)',
-            display:'block', width:'18px', height:'18px', zIndex:9000, background:'#00ff39',
-            pointerEvents:'none', opacity:1,
-          });
-          chip.dataset.paintProbe = '';
-          el.append(chip);
-        }, points[i]);
+      // Probe one real stacking context at a time. Moving all four whole
+      // sections while measuring them made mobile scroll anchoring, clipping
+      // and translated ancestors interfere with the negative control.
+      // Geometry and real bitmap alpha were independently verified above.
+      const green=([r,g,b,a])=>r<55&&g>220&&b<105&&a===255;
+      const testStyle=await page.addStyleTag({content:`
+        html,body{overflow-anchor:none!important;scroll-behavior:auto!important}
+        #ray-map [data-atlas-intro],#video{position:relative;z-index:10}
+        .atlas-stage canvas[data-ray-atlas-overdraw]:popover-open{
+          position:fixed!important;inset:0!important;margin:0!important;
+          translate:none!important;width:100vw!important;height:100dvh!important;
+          background-color:#ef10a4!important
+        }
+        [data-paint-probe]{position:absolute;display:block;top:50%;left:50%;width:16px;height:16px;
+          transform:translate(-50%,-50%);background:#00ff39;pointer-events:none;z-index:9999}
+      `});
+      for(const locator of crossingUI){
+        // Do not scroll away and stop the running exhibit. Align only this
+        // particular component with the visible, above-stage test point.
+        const point=[Math.floor(page.viewportSize().width/2),Math.floor(page.viewportSize().height*.40)];
+        const original=await locator.evaluate((el,[x,y])=>{
+          const saved=el.getAttribute('style');
+          if(getComputedStyle(el).position==='static')el.style.position='relative';
+          const chip=document.createElement('span');chip.dataset.paintProbe='';el.append(chip);
+          const rect=chip.getBoundingClientRect();
+          el.style.setProperty('translate', (x-rect.x-rect.width/2)+'px '+(y-rect.y-rect.height/2)+'px','important');
+          return saved;
+        },point);
+        // Mobile screenshot coordinates can differ from DOM client rects
+        // after focus scroll. Locate the unique contiguous sentinel in the
+        // screenshot, then sample exactly the same screenshot pixel in front.
+        await lanes.evaluateAll(cs=>cs.forEach(c=>{c.hidePopover();c.removeAttribute('popover')}));
+        const {data,info}=await sharp(await page.screenshot({scale:'css'})).removeAlpha().raw().toBuffer({resolveWithObject:true});
+        const isChip=(x,y)=>{const j=(y*info.width+x)*3;return green([data[j],data[j+1],data[j+2],255])};
+        let center;
+        for(let y=5;!center&&y<info.height-5;y++)for(let x=5;x<info.width-5;x++){
+          if(isChip(x,y)&&isChip(x-4,y)&&isChip(x+4,y)&&isChip(x,y-4)&&isChip(x,y+4)){center=[x,y];break;}
+        }
+        assert(center,'uncovered UI sentinel must be visible: '+await locator.evaluate(el=>el.tagName));
+        await page.clock.runFor(17);
+        assert.equal(await stage.locator('canvas:popover-open').count(),3);
+        const [front]=await pixels(page,[center]);
+        assert(!green(front),'promoted canvas must cover '+await locator.getAttribute('class')+': '+front);
+        if(locator===navLink)assert(await navLink.evaluate(el=>{const r=el.querySelector('[data-paint-probe]').getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}),'optical overlay must not intercept navigation');
+        await locator.evaluate((el,saved)=>{el.querySelector('[data-paint-probe]').remove();if(saved===null)el.removeAttribute('style');else el.setAttribute('style',saved)},original);
       }
-      // Descendants are independently ordered (containment/opacity/sticky
-      // stacking contexts). Test the two real overlay states, not computed z.
-      const clear = await lanes.evaluateAll(canvases => {
-        const boxes = canvases.map(canvas => canvas.getBoundingClientRect());
-        return [10, innerHeight - 10].flatMap(y => [3, innerWidth - 3].map(x => [x,y])).find(([x,y]) =>
-          boxes.every(b => x < b.left - 1 || x > b.right + 1 || y < b.top - 1 || y > b.bottom + 1));
-      });
-      assert(clear, 'there is a visible point outside the promoted canvas bounds');
-      const probePoints = () => Promise.all(crossingUI.map(locator => locator.evaluate(el => {
-        const rect = el.querySelector('[data-paint-probe]').getBoundingClientRect();
-        return [rect.left + rect.width / 2, rect.top + rect.height / 2];
-      })));
-      const painted = await probePoints();
-      const frontBox = await lanes.first().boundingBox();
-      const nominal = await map.boundingBox();
-      assert(painted.every(([x,y]) => x > frontBox.x && x < frontBox.x + frontBox.width &&
-        y > frontBox.y && y < nominal.y), 'swatches really overlap the painted overscan above the stage');
-      const inFront = await pixels(page, [...painted, clear]);
-      // Negative control: return the very same bitmap and geometry to its
-      // normal stacking context, where the sentinel UI paints over it.
-      await lanes.evaluateAll(canvases => canvases.forEach(canvas => {
-        canvas.hidePopover();
-        canvas.removeAttribute('popover');
-      }));
-      // The selectors above use the original responsive layout, so ask for
-      // the actual chip coordinates again after a top-layer relayout.
-      const behind = await pixels(page, [...await probePoints(), clear]);
-      const green = ([r,g,b,a]) => r < 55 && g > 220 && b < 105 && a === 255;
-      assert(behind.slice(0,4).every(green), 'negative control: all four UI surfaces paint their swatches: ' + JSON.stringify(behind));
-      assert(inFront.slice(0,4).every(p => !green(p)), 'effect paints above heading, rail, nearby clip, and sticky nav: ' + JSON.stringify(inFront));
-      assert.deepEqual(inFront[4], behind[4], 'top-layer backdrop does not tint pixels outside the canvases');
-      await overlay.evaluate(el => el.remove());
+      await testStyle.evaluate(el=>el.remove());
       await page.clock.runFor(34);
-      assert.equal(await stage.locator('canvas:popover-open').count(), 3);
-      // The visible paint order must not reorder pointer dispatch.
-      assert(await navLink.evaluate((el, [x,y]) => el.contains(document.elementFromPoint(x,y)), painted[3]),
-        'a sticky navigation link under the effect remains hit-testable');
-      // Restore surrounding geometry before testing native modal and clicks.
-      for (const locator of crossingUI) await locator.evaluate(el => {
-        el.querySelector('[data-paint-probe]').remove();
-        el.style.removeProperty('translate');
-      });
       const dialog = page.locator('#image-lightbox');
       await dialog.evaluate(el => el.showModal());
       await page.clock.runFor(34);
@@ -294,6 +290,14 @@ try {
         assert.equal(await atlas.locator('[data-family]').evaluate(el=>el.style.filter),'');
         if(gesture!=='wheel')await page.mouse.up({button:gesture});
       }
+      await stage.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      await page.clock.runFor(34);
+      await bodyInFront();
+      await atlas.locator('.dot').nth((Number(await atlas.getAttribute('data-current'))+1)%4).evaluate(el=>el.click());
+      await page.clock.fastForward(250);await page.clock.fastForward(350);
+      assert.equal(await atlas.getAttribute('data-phase'),'transition');
+      await bodyInFront();
+      await finish();
       await stage.locator('[data-credits]').click();
       await page.waitForURL('**/ray-atlas/credits.txt');
       assert.deepEqual(errors, []);

@@ -225,6 +225,7 @@ export function particleBrushUniforms() {
   return {
     atlasBrushPointer:{value:new Vector4(0,0,0,0)}, // CSS xy (centered y-up), filtered displacement px zw
     atlasBrushProjection:{value:new Vector4(1,1,0,0)},
+    atlasRasterScale:{value:1},
     atlasBrushRadius:{value:56},
   };
 }
@@ -234,7 +235,7 @@ export function particleBrushUniforms() {
 // lookup ray attribute, or CPU pick geometry.
 export const particleBrushGLSL = `
 uniform vec4 atlasBrushPointer,atlasBrushProjection;
-uniform float atlasBrushRadius;
+uniform float atlasBrushRadius, atlasRasterScale;
 vec4 atlasDeflectParticle(vec4 mv,float seed){
   vec2 kick=atlasBrushPointer.zw;
   if(dot(kick,kick)==0. || mv.z>=0.)return mv;

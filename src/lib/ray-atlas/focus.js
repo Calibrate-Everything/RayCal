@@ -31,7 +31,7 @@ function disk(inner, outer) {
   ];
 }
 
-const SMALL = disk(0, 4);
+const CENTER = [[0,0]];
 const MOBILE = disk(3, 5);
 const FULL = disk(4, 8);
 
@@ -148,7 +148,9 @@ export function createFocus(renderer, {dual = false} = {}) {
     // Budget the two crossfade banks together, rather than silently doubling
     // the heaviest geometry pass count right at the change of camera.
     const tight = camera.userData.atlasBudget <= 4;
-    const samples = tight ? [[0,0]] : strength < .22 ? SMALL : viewport.z * (camera.userData.atlasNominalScaleX ?? 1) < 360 ? MOBILE : sources ? MOBILE : FULL;
+    // Do not change the pupil pattern when a crossfade bank drops out or
+    // focus nears its endpoint: individual highlights would relocate in one frame.
+    const samples = tight ? CENTER : dual || viewport.z * (camera.userData.atlasNominalScaleX ?? 1) < 360 ? MOBILE : FULL;
     const pixelsWide = viewport.z * ratio;
     const pixelsHigh = viewport.w * ratio;
     const maxSide = renderer.capabilities.maxTextureSize;
@@ -205,6 +207,8 @@ export function createFocus(renderer, {dual = false} = {}) {
     const autoClear = renderer.autoClear;
     const autoClearColor = renderer.autoClearColor;
     const autoClearDepth = renderer.autoClearDepth;
+    const pointScale=camera.userData.atlasRasterScale;
+    if(pointScale)pointScale.value=h/pixelsHigh;
     try {
       renderer.autoClear = renderer.autoClearColor = renderer.autoClearDepth = true;
       for (let bank = 0; bank < (blending ? 2 : 1); ++bank) {
@@ -231,6 +235,7 @@ export function createFocus(renderer, {dual = false} = {}) {
         }
       }
     } finally {
+      if(pointScale)pointScale.value=1;
       renderer.autoClear = autoClear;
       renderer.autoClearColor = autoClearColor;
       renderer.autoClearDepth = autoClearDepth;
@@ -238,7 +243,20 @@ export function createFocus(renderer, {dual = false} = {}) {
     }
     // Use original clear policy on the destination. The triangle then replaces
     // its color, including empty alpha, without blending against a previous frame.
-    renderer.render(screen, screenCamera);
+    // Within the near-focus band, converge to a *native* sample of the
+    // same live pose. The low-resolution atlas cannot resolve a tiny grain
+    // even when its pupil has shrunk to a fraction of a pixel.
+    const weight=T.MathUtils.smoothstep(strength,.025,.50);
+    if(weight<1 && !sources){
+      renderer.render(scene,camera);
+      material.blending=T.CustomBlending;
+      material.blendSrc=T.ConstantAlphaFactor;
+      material.blendDst=T.OneMinusConstantAlphaFactor;
+      material.blendAlpha=weight;
+      renderer.autoClear=false;
+    }
+    try{renderer.render(screen, screenCamera);}
+    finally{renderer.autoClear=autoClear;material.blending=T.NoBlending;}
   }
 
   return {

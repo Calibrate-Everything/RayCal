@@ -1,5 +1,4 @@
 import * as T from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { installLoopContentRail } from '../site/loop-content-rail';
 import { field } from './surface.js';
 import { loadCameraModels } from './optics.js';
@@ -8,7 +7,7 @@ import { sensor,worldMap } from './capture.js';
 import { sphereReferenceVelocity } from './surface-velocity.js';
 import { createParticleBrush } from './particle-brush.js';
 import { bodyDissolve } from './body-dissolve.js';
-import { createTransition, transitionDuration } from './transition.js';
+import { createTransition, transitionDuration, transitionBlur } from './transition.js';
 import { installAtlasInteraction } from './interaction.js';
 import { createAtlasObserver } from './observer.js';
 const families=[
@@ -31,16 +30,23 @@ export async function mount(root){
  function size(){let w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;focus.resize(w,h);cam.aspect=w/h;let dist=Math.max(i===2?4.1:4.12,(i===2?4.42:3.9)/cam.aspect);cam.updateProjectionMatrix();if(i===2){observer.linkSensor(cam);cam.position.set(0,0,dist);cam.updateMatrixWorld()}else observer.resize(cam,dist)}
  size();new ResizeObserver(size).observe(el);return {el,r,scene,spin,cam,focus}});
  const brushes=worlds.map(w=>createParticleBrush(w.el,w.cam,zone));
- const [left,center,right]=worlds,pm=new T.PMREMGenerator(center.r),room=new RoomEnvironment(),env=pm.fromScene(room,.04);center.scene.environment=env.texture;room.dispose();pm.dispose();
- center.scene.add(new T.HemisphereLight(0xfffbf4,0x5f6984,1.8));
- for(const [x,y,z,c,p] of [[-2,3,4,0xfff4e1,3],[3,1,1,0xd7e3ff,2],[1,1,-3,0xffffff,2.5]]){let l=new T.DirectionalLight(c,p);l.position.set(x,y,z);center.scene.add(l)}
+ worlds.forEach((w,i)=>w.cam.userData.atlasRasterScale=brushes[i].uniforms.atlasRasterScale);
+ const [left,center,right]=worlds;
+ center.scene.add(new T.AmbientLight(0xffffff,1.15));
  read.textContent='Loading ray directions and camera geometry…';
  const [fields,models,cube]=await Promise.all([Promise.all(families.map((_,i)=>field(base,i,brushes[0].uniforms))),loadCameraModels(),worldMap(base)]);
  center.scene.add(sceneBackdrop(cube));
- // Reflection on the fisheye front element comes from the very scene it is viewing.
- const outdoor=new T.PMREMGenerator(center.r),worldLight=outdoor.fromCubemap(cube);outdoor.dispose();
- for(const id of [1,3])models[id].traverse(o=>{if(!o.isMesh)return;for(const mat of Array.isArray(o.material)?o.material:[o.material])if(mat?.userData?.rayAtlasOptical){mat.envMap=worldLight.texture;mat.needsUpdate=true}});
- const caps=fields.map(f=>sensor(f,cube,brushes[2].uniforms)),bodies=models.map(m=>bodyDissolve(m,brushes[1].uniforms));left.spin.add(...fields.map(f=>f.group));bodies[3].group.scale.setScalar(.84);center.spin.add(...bodies.map(b=>b.group));right.spin.add(...caps.map(c=>c.group));
+ // Filter the *same raw world-space lookup* used by the sensor/backdrop.
+ // CubeTexture backgrounds normally mirror X for authored skyboxes. Baking
+ // the raw lookup avoids reflecting the sunset on the wrong side of a lens.
+ const skyMat=new T.ShaderMaterial({side:T.BackSide,uniforms:{sky:{value:cube}},
+ vertexShader:'varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'uniform samplerCube sky;varying vec3 dir;void main(){gl_FragColor=textureCube(sky,normalize(dir));}'});
+ const skyGeo=new T.BoxGeometry(20,20,20),radiance=new T.Scene();radiance.add(new T.Mesh(skyGeo,skyMat));
+ const pm=new T.PMREMGenerator(center.r),worldLight=pm.fromScene(radiance,0,.1,50);
+ center.scene.environment=worldLight.texture;center.scene.environmentIntensity=1;
+ pm.dispose();skyGeo.dispose();skyMat.dispose();
+ const caps=fields.map(f=>sensor(f,cube,brushes[2].uniforms)),bodies=models.map(m=>bodyDissolve(m,brushes[1].uniforms));left.spin.add(...fields.map(f=>f.group));bodies[1].group.scale.setScalar(2/3);bodies[1].dust.geometry.setDrawRange(0,1500);bodies[3].group.scale.setScalar(.84);center.spin.add(...bodies.map(b=>b.group));right.spin.add(...caps.map(c=>c.group));center.scene.add(...bodies.map(b=>b.dust));
  // Give the capture a full-width row on phones. Fit the sensor, not the
  // particle overscan canvas; preserve its optical aspect and allow a soft rim.
  function fitCaptureRow(){
@@ -61,10 +67,10 @@ export async function mount(root){
  fields[k].uniforms.hit.value.copy(d);caps[k].u.sel.value.copy(p.uv);marker.hidden=!mk.ndc||mk.kind==='hidden';
  if(!marker.hidden){marker.dataset.kind=mk.kind;marker.style.left=(50+50*mk.ndc.x)+'%';marker.style.top=(50-50*mk.ndc.y)+'%'}
  read.textContent='Pixel ('+pixel.x+', '+pixel.y+')  →  Viewing Direction (F, L, U) = ('+[d.z,d.x,d.y].map(n=>n.toFixed(2)).join(', ')+')'+(mk.kind==='rim'?' · Far Side of Sphere':'')}
- function controls(){play.textContent=auto?'Ⅱ Pause':'▷ Play';play.setAttribute('aria-label',auto?'Pause automatic camera cycle':'Play automatic camera cycle');root.dataset.auto=String(auto)}
+ function controls(){play.setAttribute('aria-checked',String(auto));play.querySelector('.md-switch-state').textContent=auto?'On':'Off';root.dataset.auto=String(auto)}
  play.onclick=()=>{auto=!auto;basePose.copy(rot);orbitTime=0;age=0;resumeAt=observerHoldUntil=0;softStart=true;controls()};
  const laneGroups=[fields.map(f=>f.group),bodies.map(b=>b.group),caps.map(c=>c.group)];
- function lane(i,active){laneGroups[i].forEach((g,j)=>g.visible=j===active)}
+ function lane(i,active){laneGroups[i].forEach((g,j)=>g.visible=j===active);if(i===1)bodies.forEach((b,j)=>b.dust.visible=j===active)}
  function title(i){k=i;root.dataset.current=String(i);$('[data-family]').textContent=families[i][0];$('[data-copy]').textContent=families[i][1]}
  const changers=[...root.querySelectorAll('[data-changing]')];
  function start(next){for(const world of worlds)world.cam.userData.atlasBudget=frameCost>.030?4:12;brushes.forEach(b=>b.clear());from=k;to=next;phase=motion()?0:1;age=0;interactive?.clear();clearPick();if(!motion())title(next)}
@@ -84,12 +90,12 @@ export async function mount(root){
  else if(walking&&!starting){age=Math.min(dwell,age+step);if(age>=dwell){age=0;ctl.step(1)}}
  root.dataset.phase=phase<1?'transition':'steady';root.dataset.progress=String(Math.round(age/dwell*100));
  ctl.dots.forEach((d,j)=>d.style.setProperty('--loop-rail-progress',String(j===k?.06+.94*age/dwell:0)));
- const blur=phase<1?Math.sin(Math.PI*phase)**1.35:0;
+ const blur=phase<1?transitionBlur(phase):0;
  for(const el of changers){el.style.filter=blur>.025?'blur('+Math.round(blur*14)+'px)':'';el.style.opacity=String(Math.max(0,1-1.03*blur))}
  if(phase>=1)interactive.refresh();
  reference.step(previousPose,rot,dt);previousPose.copy(rot);
  for(let i=0;i<brushes.length;i++)if(i!==2||!frozenCapture)brushes[i].update(dt,motion()&&phase>=1,now);
- const dis=blur**1.6;for(let j of new Set(phase<1?[from,to]:[k])){let f=fields[j],cp=caps[j];f.flow.update(flowTime);f.uniforms.power.value=j===k&&pick&&pick.marker.kind==='surface'?1:0;f.uniforms.clock.value=motion()?nowSec:0;f.uniforms.dissolve.value=dis;f.uniforms.dpr.value=left.r.getPixelRatio();cp.u.pin.value=j===k&&pick?1:0;cp.u.time.value=motion()?captureTime:0;cp.u.dis.value=dis;bodies[j].update(dis,motion()?nowSec:0)}
+ const dis=blur**1.6;for(let j of new Set(phase<1?[from,to]:[k])){let f=fields[j],cp=caps[j];f.flow.update(flowTime);f.uniforms.power.value=j===k&&pick&&pick.marker.kind==='surface'?1:0;f.uniforms.clock.value=motion()?nowSec:0;f.uniforms.dissolve.value=dis;f.uniforms.dpr.value=left.r.getPixelRatio();cp.u.pin.value=j===k&&pick?1:0;cp.u.time.value=motion()?captureTime:0;cp.u.dis.value=dis;bodies[j].update(dis,motion()?nowSec:0,rot,dt)}
  for(let i=0;i<worlds.length;i++){let w=worlds[i];w.focus.render(w.scene,w.cam,phase,i===2?captureTime:nowSec,j=>lane(i,j),phase<1?from:k,phase<1?to:k)}
  if(firstFrame){firstFrame=false;$('.atlas-stage').setAttribute('data-arrival-ready','true')}
  raf=requestAnimationFrame(frame)}

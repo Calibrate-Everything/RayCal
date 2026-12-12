@@ -46,6 +46,10 @@
   pointer-events: none;
 }
 
+.atlas-stage [data-viewport="body"] canvas {
+  z-index: 3;
+}
+
 /* Only the probe ring sits above the scene, never its text badge. The marker
    itself must not become a stacking context: its two parts straddle the scene. */
 .atlas-stage [data-ray-marker] {
