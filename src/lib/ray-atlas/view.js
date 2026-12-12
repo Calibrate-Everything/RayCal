@@ -85,7 +85,6 @@ export async function mount(root){
  root.dataset.phase=phase<1?'transition':'steady';root.dataset.progress=String(Math.round(age/dwell*100));
  ctl.dots.forEach((d,j)=>d.style.setProperty('--loop-rail-progress',String(j===k?.06+.94*age/dwell:0)));
  const blur=phase<1?Math.sin(Math.PI*phase)**1.35:0;
- if(phase<1)root.style.setProperty('--atlas-view-blur',(blur*5).toFixed(2)+'px');
  for(const el of changers){el.style.filter=blur>.025?'blur('+Math.round(blur*14)+'px)':'';el.style.opacity=String(Math.max(0,1-1.03*blur))}
  if(phase>=1)interactive.refresh();
  reference.step(previousPose,rot,dt);previousPose.copy(rot);

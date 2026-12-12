@@ -115,8 +115,7 @@ try {
       await atlas.locator('header').evaluate(el=>window.scrollBy({top:el.getBoundingClientRect().top-85,behavior:'instant'}));
       await page.clock.fastForward(240);
       await page.clock.runFor(34);
-      const lens = page.locator('html[data-atlas-defocus]');
-      assert.equal(await lens.count(),1);
+
       const boxes = await page.evaluate(()=>['[data-section-home]','.atlas h2','.atlas .paging'].map(sel=>{
         const r=document.querySelector(sel).getBoundingClientRect();
         const x=Math.max(0,Math.ceil(r.left)), y=Math.max(0,Math.ceil(r.top));
@@ -124,11 +123,11 @@ try {
       }));
       assert(boxes.every(b=>b.width>10&&b.height>6),JSON.stringify(boxes));
       const on=await sharpness(page,boxes);
-      const disable=await page.addStyleTag({content:'html[data-atlas-defocus] {filter:none !important}'});
+      const disable=await page.addStyleTag({content:'html,body,#ray-map,.atlas,[data-atlas-intro],[data-atlas-intro] *,[data-section-home],[data-section-nav] {filter:none !important}'});
       const off=await sharpness(page,boxes);
       await disable.evaluate(el=>el.remove());
-      console.log('UI edge energy (with lens / same frame without)',on.energies,off.energies);
-      for(let i=0;i<boxes.length;i++)assert(on.energies[i]<off.energies[i]*.65,'lens must soften real UI region '+i);
+      console.log('UI edge energy (during transition / unfiltered reference)',on.energies,off.energies);
+      for(let i=0;i<boxes.length;i++)assert(off.energies[i]>80 && on.energies[i]>=off.energies[i]*.9,'section heading, selector and nav must stay sharp: region '+i);
       if(process.env.ATLAS_SCREEN_DIR) {
         const {writeFile,mkdir}=await import('node:fs/promises'), dir=process.env.ATLAS_SCREEN_DIR;
         await mkdir(dir,{recursive:true});
@@ -178,8 +177,6 @@ try {
       // the large clip itself would otherwise cover other probes on phones.
       const overlay = await page.addStyleTag({
         content:`
-          /* Isolate depth ordering from the final lens tested above. */
-          html[data-atlas-defocus] {filter:none !important}
           #ray-map [data-atlas-intro], #video {position:relative; z-index:10}
           #ray-map [data-atlas-intro] {opacity:1 !important; translate:none !important}
           #video .clip {opacity:1 !important; clip-path:circle(13px at center)}
@@ -252,7 +249,7 @@ try {
       const dialog = page.locator('#image-lightbox');
       await dialog.evaluate(el => el.showModal());
       await page.clock.runFor(34);
-      assert.equal(await lens.count(), 1, 'lens persists above modal without taking input');
+      assert.equal(await stage.locator('canvas:popover-open').count(), 0, 'native modal keeps priority');
       await dialog.getByRole('button', {name:'Close image viewer'}).click();
       await page.clock.runFor(34);
       assert.equal(await stage.locator('canvas:popover-open').count(), 3, 'still-active effect resumes when modal closes');
@@ -261,7 +258,6 @@ try {
       const finish = async () => { for (let i = 0; i < 5; i++) await page.clock.fastForward(400); };
       await finish();
       assert.equal(await atlas.getAttribute('data-phase'), 'steady');
-      assert.equal(await lens.count(),0,'full-viewport defocus cleared');
       assert.equal(await stage.locator('canvas[popover]').count(), 0,
         'steady frames no longer occupy the top layer');
       assert(await locationError() < 1, 'ordinary canvas position returns unchanged');

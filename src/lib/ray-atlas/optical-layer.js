@@ -6,16 +6,10 @@ export function installOpticalLayer(atlas) {
   const canvases = [...atlas.querySelectorAll('canvas[data-ray-atlas-overdraw]')];
   if (!canvases.length) return;
 
-  // The three optical bitmaps are mostly transparent. Promoting them alone
-  // cannot defocus HTML between or above the viewports. Composite a final,
-  // input-transparent lens over the real viewport, on the same phase clock.
-  const page = document.documentElement;
   let visible = false, raf = 0;
   function release() {
     cancelAnimationFrame(raf);
     raf = 0;
-    page.removeAttribute('data-atlas-defocus');
-    page.style.removeProperty('--atlas-view-blur');
     for (const canvas of canvases) {
       if (!canvas.hasAttribute('popover')) continue;
       canvas.hidePopover();
@@ -30,8 +24,10 @@ export function installOpticalLayer(atlas) {
   function frame() {
     raf = 0;
     if (!active()) { release(); return; }
-
-    {
+    // A native modal retains both interaction and visual precedence, even
+    // when its opening precedes the start of the camera transition.
+    if (document.querySelector('dialog:modal')) release();
+    else {
       // Sample all anchors before writing styles. Scroll, responsive relayout,
       // and an in-flight section arrival can move them even without a resize.
       const anchors = canvases.map(canvas => canvas.parentElement.getBoundingClientRect());
@@ -47,8 +43,6 @@ export function installOpticalLayer(atlas) {
         }
       });
     }
-    page.setAttribute('data-atlas-defocus', '');
-    page.style.setProperty('--atlas-view-blur', atlas.style.getPropertyValue('--atlas-view-blur'));
     raf = requestAnimationFrame(frame);
   }
   function sync() {
