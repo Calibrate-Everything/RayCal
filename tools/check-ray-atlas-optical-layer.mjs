@@ -105,6 +105,7 @@ try {
       const current = Number(await atlas.getAttribute('data-current'));
       const target = current === 1 ? 2 : 1;
       const change = atlas.locator('.dot').nth(target);
+      const originalCanvases = await page.locator('canvas').evaluateAll(cs=>{window.__atlasCanvasBaseline=new Set(cs);return cs.length});
       const now = await page.evaluate(() => Date.now());
       await page.clock.pauseAt(now + 2000);
       await change.evaluate(el => el.click());
@@ -122,6 +123,9 @@ try {
         return {x,y,width:Math.floor(Math.min(innerWidth,r.right))-x,height:Math.floor(Math.min(innerHeight,r.bottom))-y};
       }));
       assert(boxes.every(b=>b.width>10&&b.height>6),JSON.stringify(boxes));
+      assert.equal(await page.locator('canvas').evaluateAll(cs=>cs.filter(c=>window.__atlasCanvasBaseline.has(c)).length),originalCanvases);
+      assert.equal(await page.locator('canvas').count(),originalCanvases,'no extra decorative canvas during defocus');
+      assert.equal(await page.locator('canvas:popover-open').count(),3,'only original WebGL surfaces are promoted');
       const on=await sharpness(page,boxes);
       const disable=await page.addStyleTag({content:'html,body,#ray-map,.atlas,[data-atlas-intro],[data-atlas-intro] *,[data-section-home],[data-section-nav] {filter:none !important}'});
       const off=await sharpness(page,boxes);
@@ -134,43 +138,6 @@ try {
         const prefix=dir+'/'+(useWebKit?'webkit':'chromium')+'-'+(mobile?'phone':'desktop');
         await writeFile(prefix+'-on.png',on.png);await writeFile(prefix+'-off.png',off.png);
       }
-      // At the same frozen optical frame, remove only the foreground pass.
-      // Probe the actual arrow glyphs and progress marks, not the rail box.
-      const marks=await atlas.locator('.paging button').evaluateAll(bs=>bs.filter(b=>b.getBoundingClientRect().width).map(b=>{
-        let r;
-        if(b.matches('.dot'))r=b.querySelector('span').getBoundingClientRect();
-        else {const range=document.createRange();range.selectNodeContents(b);r=range.getBoundingClientRect();}
-        return {label:b.getAttribute('aria-label'),x:Math.ceil(r.left),y:Math.ceil(r.top),w:Math.max(1,Math.floor(r.width)),h:Math.max(1,Math.floor(r.height))};
-      }));
-      const peaks=marks.map(()=>0);
-      for(let step=0;step<5;step++){
-        const painted=await page.screenshot({scale:'css'});
-        const hide=await page.addStyleTag({content:'.atlas-aperture-spill{visibility:hidden!important}'});
-        const raw=await page.screenshot({scale:'css'});
-        await hide.evaluate(el=>el.remove());
-        const delta=await page.evaluate(async ({marks,a,b})=>{
-          async function read(v){
-            const im=new Image(); im.src='data:image/png;base64,'+v;await im.decode();
-            const c=document.createElement('canvas');c.width=im.width;c.height=im.height;
-            const ctx=c.getContext('2d');ctx.drawImage(im,0,0);return ctx;
-          }
-          const [on,off]=await Promise.all([read(a),read(b)]);
-          return marks.map(({x,y,w,h})=>{
-            const p=on.getImageData(x,y,w,h).data,q=off.getImageData(x,y,w,h).data;let count=0;
-            for(let i=0;i<p.length;i+=4)if(Math.max(...[0,1,2].map(k=>Math.abs(p[i+k]-q[i+k])))>=7)count++;
-            return count;
-          });
-        },{marks,a:painted.toString('base64'),b:raw.toString('base64')});
-        delta.forEach((v,i)=>peaks[i]=Math.max(peaks[i],v));
-        if(process.env.ATLAS_SCREEN_DIR&&step===2){
-          const {writeFile}=await import('node:fs/promises');
-          const prefix=process.env.ATLAS_SCREEN_DIR+'/'+(useWebKit?'webkit':'chromium')+'-'+(mobile?'phone':'desktop');
-          await writeFile(prefix+'-front.png',painted); await writeFile(prefix+'-without-spill.png',raw);
-        }
-        if(step<4)await page.clock.fastForward(80);
-      }
-      console.log('real foreground pixels over switching controls',peaks);
-      assert(peaks.every(v=>v>=4),'missing optical foreground over native switching UI: '+JSON.stringify(marks.map((m,i)=>[m.label,peaks[i]])));
       await stage.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
       await page.clock.runFor(34);
       const locationError = async () => lanes.evaluateAll(canvases => Math.max(...canvases.map(canvas => {
@@ -214,8 +181,6 @@ try {
       // the large clip itself would otherwise cover other probes on phones.
       const overlay = await page.addStyleTag({
         content:`
-          /* Isolate the underlying three optical bitmaps for their separate depth test. */
-          .atlas-aperture-spill {visibility:hidden !important}
           #ray-map [data-atlas-intro], #video {position:relative; z-index:10}
           #ray-map [data-atlas-intro] {opacity:1 !important; translate:none !important}
           #video .clip {opacity:1 !important; clip-path:circle(13px at center)}

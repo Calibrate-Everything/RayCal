@@ -1,4 +1,3 @@
-import { apertureSpill } from './aperture-spill.js';
 import * as T from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { installLoopContentRail } from '../site/loop-content-rail';
@@ -31,7 +30,6 @@ export async function mount(root){
  const scene=new T.Scene(),spin=new T.Group(),cam=new T.PerspectiveCamera(35,1,.1,50);scene.add(spin);let focus=createTransition(r);
  function size(){let w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;focus.resize(w,h);cam.aspect=w/h;let dist=Math.max(i===2?4.1:4.12,(i===2?4.42:3.9)/cam.aspect);cam.updateProjectionMatrix();if(i===2){cam.position.set(0,0,dist);cam.updateMatrixWorld()}else observer.resize(cam,dist)}
  size();new ResizeObserver(size).observe(el);return {el,r,scene,spin,cam,focus}});
- const spill=apertureSpill(root,worlds);
  const brushes=worlds.map(w=>createParticleBrush(w.el,w.cam,zone));
  const [left,center,right]=worlds,pm=new T.PMREMGenerator(center.r),room=new RoomEnvironment(),env=pm.fromScene(room,.04);center.scene.environment=env.texture;room.dispose();pm.dispose();
  center.scene.add(new T.HemisphereLight(0xfffbf4,0x5f6984,1.8));
@@ -93,7 +91,6 @@ export async function mount(root){
  for(let i=0;i<brushes.length;i++)if(i!==2||!frozenCapture)brushes[i].update(dt,motion()&&phase>=1,now);
  const dis=blur**1.6;for(let j of new Set(phase<1?[from,to]:[k])){let f=fields[j],cp=caps[j];f.flow.update(flowTime);f.uniforms.power.value=j===k&&pick&&pick.marker.kind==='surface'?1:0;f.uniforms.clock.value=motion()?nowSec:0;f.uniforms.dissolve.value=dis;f.uniforms.dpr.value=left.r.getPixelRatio();cp.u.pin.value=j===k&&pick?1:0;cp.u.time.value=motion()?captureTime:0;cp.u.dis.value=dis;bodies[j].update(dis,motion()?nowSec:0)}
  for(let i=0;i<worlds.length;i++){let w=worlds[i];w.focus.render(w.scene,w.cam,phase,i===2?captureTime:nowSec,j=>lane(i,j),phase<1?from:k,phase<1?to:k)}
- spill.draw(blur);
  if(firstFrame){firstFrame=false;$('.atlas-stage').setAttribute('data-arrival-ready','true')}
  raf=requestAnimationFrame(frame)}
  function restAfterEdit(inspected){
@@ -111,7 +108,7 @@ export async function mount(root){
  // Keep orbit phase and family age intact for inspection; only optical edits reset them.
  else if(gestureEdited||inspected)restAfterEdit(inspected);
  gesturing=active}});
- function wake(){if(visible&&!document.hidden&&!raf){last=performance.now();raf=requestAnimationFrame(frame)}else if(!visible||document.hidden){cancelAnimationFrame(raf);raf=0;spill.hide()}}
+ function wake(){if(visible&&!document.hidden&&!raf){last=performance.now();raf=requestAnimationFrame(frame)}else if(!visible||document.hidden){cancelAnimationFrame(raf);raf=0}}
  controls();title(k);clearPick();applyPose(rot);for(let n=0;n<3;n++)lane(n,k);
  new IntersectionObserver(es=>{visible=es.at(-1).isIntersecting;wake()}).observe(root);document.addEventListener('visibilitychange',wake);root.dataset.ready='true';
 }
