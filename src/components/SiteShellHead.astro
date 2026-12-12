@@ -5,8 +5,26 @@ import type { ThemeConfig } from '../lib/site/theme';
 interface Props { theme: ThemeConfig }
 const { storageKey, defaultTheme = 'device' } = Astro.props.theme;
 ---
-<!-- Default for static and dynamically inserted links, including fragments. -->
-<base target="_blank" />
+<script is:inline>
+  // Resolve the destination at activation time, including links added by widgets.
+  // Use the browser's native navigation; never intercept fragments or modifier keys.
+  (() => {
+    const managed = new WeakSet();
+    function prepare(event) {
+      const a = event.composedPath().find(el => el instanceof HTMLAnchorElement);
+      if (!a || !a.hasAttribute('href') || (a.hasAttribute('target') && !managed.has(a))) return;
+      if (/^https?:$/.test(a.protocol) && a.origin !== location.origin && !a.hasAttribute('download')) {
+        a.target = '_blank';
+        a.relList.add('noopener');
+        managed.add(a);
+      } else if (managed.delete(a)) {
+        a.removeAttribute('target');
+      }
+    }
+    for (const type of ['focusin', 'contextmenu', 'click', 'auxclick'])
+      document.addEventListener(type, prepare, true);
+  })();
+</script>
 <script is:inline data-theme-initializer define:vars={{ storageKey, defaultTheme }}>
   // Run before paint, without waiting for the interactive toggle bundle.
   let theme = defaultTheme;

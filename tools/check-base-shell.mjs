@@ -121,12 +121,8 @@ try {
           assert.ok(!await journal.isVisible());
           await menu.click();
         } else assert.ok(!await menu.isVisible());
-        const [linked] = await Promise.all([page.waitForEvent('popup'), journal.click()]);
-        await linked.waitForURL(url+'#journal');
-        assert.equal(page.url(),url);
-        await linked.close();
-        // Exercise arrival and back-to-top on the original document.
-        await page.evaluate(()=>{location.hash='journal'});
+        await journal.click();
+        assert.equal(page.context().pages().length,1);
         await page.waitForFunction(() => location.hash === '#journal' && Math.abs(document.querySelector('#journal').getBoundingClientRect().top - document.querySelector('nav').getBoundingClientRect().bottom) < 2);
         await page.waitForFunction(() => document.querySelector('a[href="#journal"]').getAttribute('aria-current') === 'location');
         assert.equal(await nav.evaluate(el => Math.round(el.getBoundingClientRect().top)), 0);

@@ -72,4 +72,4 @@ test media is generated locally with FFmpeg, never copied from the paper.
 See [image treatment](image-treatment.md), [loop content rails](loop-content-rail.md)
 and [media delivery](media-delivery.md) for the individual contracts.
 
-The shared SiteShellHead sets the native document link target to a new tab. This covers external URLs, local resources, fragment links and dynamically inserted anchors without click interception or per-link attributes. Use buttons for in-page actions such as Back to top.
+The shared SiteShellHead opens external HTTP(S) links in a new tab with noopener. Fragment links scroll this page; same-origin pages and resources use the current tab. Links inserted by widgets inherit the same policy. Download links, non-web schemes and explicit targets retain native behavior.
