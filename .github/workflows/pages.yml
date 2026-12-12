@@ -54,10 +54,11 @@ jobs:
           python tools/check-clip-hls.py dist
       - name: Verify mobile/desktop navigation, theme and cold-load behavior
         run: |
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium webkit
           python tools/check-site-smoke.py dist
           node tools/check-ray-atlas-interaction.mjs
           node tools/check-ray-atlas-optical-layer.mjs dist
+          ATLAS_ENGINE=webkit node tools/check-ray-atlas-optical-layer.mjs dist
           node tools/check-atlas-backdrop.mjs
           node tools/check-paper-intro.mjs
           node tools/check-interactive-figure.mjs

@@ -83,3 +83,9 @@
 .atlas-stage [data-kind="rim"] .atlas-marker-label {
   display: block;
 }
+
+/* The final focal pass spans the visual viewport, not the Atlas canvases.
+   The underlying multi-aperture scene renderer still supplies actual bokeh. */
+html[data-atlas-defocus] {
+  filter: blur(var(--atlas-view-blur, 0px));
+}

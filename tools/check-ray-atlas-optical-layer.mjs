@@ -31,6 +31,27 @@ const server = createServer(async (req, res) => {
   }
 });
 
+// Read real UI in its normal position, including pixels with no canvas
+// behind them. Laplacian energy measures sharp edges in text/icons.
+async function sharpness(page, boxes) {
+  const png = await page.screenshot({scale:'css'});
+  const energies = await page.evaluate(async ({data,boxes}) => {
+    const img = new Image(); img.src='data:image/png;base64,'+data; await img.decode();
+    const c=document.createElement('canvas'); c.width=img.width; c.height=img.height;
+    const ctx=c.getContext('2d'); ctx.drawImage(img,0,0);
+    return boxes.map(({x,y,width,height})=>{
+      const {data:w}=ctx.getImageData(x,y,width,height);
+      let sum=0;
+      for(let j=1;j<height-1;j++)for(let i=1;i<width-1;i++){
+        const k=4*(j*width+i);
+        const d=4*w[k]-w[k-4]-w[k+4]-w[k-width*4]-w[k+width*4]; sum+=d*d;
+      }
+      return sum/(width*height);
+    });
+  }, {data:png.toString('base64'),boxes});
+  return {energies,png};
+}
+
 async function pixels(page, points) {
   const png = await page.screenshot({scale:'css'});
   return page.evaluate(async ({png, points}) => {
@@ -47,7 +68,7 @@ async function pixels(page, points) {
 }
 
 await new Promise(ok => server.listen(0, '127.0.0.1', ok));
-const url = 'http://127.0.0.1:' + server.address().port + base;
+const url = process.env.ATLAS_REVIEW_URL || 'http://127.0.0.1:' + server.address().port + base;
 const useWebKit = process.env.ATLAS_ENGINE === 'webkit';
 let browser;
 try {
@@ -91,6 +112,31 @@ try {
       assert.equal(await atlas.getAttribute('data-phase'), 'transition');
       assert.equal(await lanes.count(), 3);
       assert.equal(await stage.locator('canvas:popover-open').count(), 3);
+      await atlas.locator('header').evaluate(el=>window.scrollBy({top:el.getBoundingClientRect().top-85,behavior:'instant'}));
+      await page.clock.fastForward(240);
+      await page.clock.runFor(34);
+      const lens = page.locator('html[data-atlas-defocus]');
+      assert.equal(await lens.count(),1);
+      const boxes = await page.evaluate(()=>['[data-section-home]','.atlas h2','.atlas .paging'].map(sel=>{
+        const r=document.querySelector(sel).getBoundingClientRect();
+        const x=Math.max(0,Math.ceil(r.left)), y=Math.max(0,Math.ceil(r.top));
+        return {x,y,width:Math.floor(Math.min(innerWidth,r.right))-x,height:Math.floor(Math.min(innerHeight,r.bottom))-y};
+      }));
+      assert(boxes.every(b=>b.width>10&&b.height>6),JSON.stringify(boxes));
+      const on=await sharpness(page,boxes);
+      const disable=await page.addStyleTag({content:'html[data-atlas-defocus] {filter:none !important}'});
+      const off=await sharpness(page,boxes);
+      await disable.evaluate(el=>el.remove());
+      console.log('UI edge energy (with lens / same frame without)',on.energies,off.energies);
+      for(let i=0;i<boxes.length;i++)assert(on.energies[i]<off.energies[i]*.65,'lens must soften real UI region '+i);
+      if(process.env.ATLAS_SCREEN_DIR) {
+        const {writeFile,mkdir}=await import('node:fs/promises'), dir=process.env.ATLAS_SCREEN_DIR;
+        await mkdir(dir,{recursive:true});
+        const prefix=dir+'/'+(useWebKit?'webkit':'chromium')+'-'+(mobile?'phone':'desktop');
+        await writeFile(prefix+'-on.png',on.png);await writeFile(prefix+'-off.png',off.png);
+      }
+      await stage.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      await page.clock.runFor(34);
       const locationError = async () => lanes.evaluateAll(canvases => Math.max(...canvases.map(canvas => {
         const box = canvas.getBoundingClientRect(), host = canvas.parentElement.getBoundingClientRect();
         return Math.max(Math.abs(box.left - host.left - parseFloat(canvas.style.left)),
@@ -132,6 +178,8 @@ try {
       // the large clip itself would otherwise cover other probes on phones.
       const overlay = await page.addStyleTag({
         content:`
+          /* Isolate depth ordering from the final lens tested above. */
+          html[data-atlas-defocus] {filter:none !important}
           #ray-map [data-atlas-intro], #video {position:relative; z-index:10}
           #ray-map [data-atlas-intro] {opacity:1 !important; translate:none !important}
           #video .clip {opacity:1 !important; clip-path:circle(13px at center)}
@@ -204,7 +252,7 @@ try {
       const dialog = page.locator('#image-lightbox');
       await dialog.evaluate(el => el.showModal());
       await page.clock.runFor(34);
-      assert.equal(await stage.locator('canvas:popover-open').count(), 0, 'a modal takes precedence');
+      assert.equal(await lens.count(), 1, 'lens persists above modal without taking input');
       await dialog.getByRole('button', {name:'Close image viewer'}).click();
       await page.clock.runFor(34);
       assert.equal(await stage.locator('canvas:popover-open').count(), 3, 'still-active effect resumes when modal closes');
@@ -213,6 +261,7 @@ try {
       const finish = async () => { for (let i = 0; i < 5; i++) await page.clock.fastForward(400); };
       await finish();
       assert.equal(await atlas.getAttribute('data-phase'), 'steady');
+      assert.equal(await lens.count(),0,'full-viewport defocus cleared');
       assert.equal(await stage.locator('canvas[popover]').count(), 0,
         'steady frames no longer occupy the top layer');
       assert(await locationError() < 1, 'ordinary canvas position returns unchanged');
