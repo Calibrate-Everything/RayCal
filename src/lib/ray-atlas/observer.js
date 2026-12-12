@@ -16,7 +16,10 @@ export function createAtlasObserver() {
   const rotation = new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), -Math.atan(ELEVATION));
   const delta = new T.Quaternion();
   const cameras = new Map();
-  let zoom = 1;
+  let zoom = 1, sensorCamera;
+  function syncSensor() {
+    if (sensorCamera && sensorCamera.zoom !== zoom) {sensorCamera.zoom=zoom;sensorCamera.updateProjectionMatrix();}
+  }
 
   function frame(camera, distance) {
     camera.position.set(0, 0, distance).applyQuaternion(rotation);
@@ -29,6 +32,7 @@ export function createAtlasObserver() {
   }
 
   return {
+    linkSensor(camera) {sensorCamera=camera;syncSensor();},
     resize(camera, distance) {
       const radius = distance * Math.hypot(1, ELEVATION);
       cameras.set(camera, radius);
@@ -37,20 +41,20 @@ export function createAtlasObserver() {
     zoomBy(ratio) {
       const next = T.MathUtils.clamp(zoom * ratio, MIN_ZOOM, MAX_ZOOM);
       if (next === zoom) return false;
-      zoom = next;
+      zoom = next;syncSensor();
       for (const [camera, radius] of cameras) frame(camera, radius);
       return true;
     },
-    begin(x, y, bounds, span) {
+    begin(x, y, bounds, span, zoomOnly=false) {
       const start = trackballPoint(x, y, bounds);
       const initial = rotation.clone(), initialZoom = zoom;
       return (nextX, nextY, nextSpan) => {
         // Retain the grab point: the camera orbits opposite to the ball's
         // screen-space rotation. Derive every sample from the gesture start.
         delta.setFromUnitVectors(trackballPoint(nextX, nextY, bounds), start);
-        rotation.multiplyQuaternions(initial, delta).normalize();
+        if (!zoomOnly) rotation.multiplyQuaternions(initial, delta).normalize();
         if (span !== undefined && nextSpan !== undefined) {
-          zoom = T.MathUtils.clamp(initialZoom * nextSpan / span, MIN_ZOOM, MAX_ZOOM);
+          zoom = T.MathUtils.clamp(initialZoom * nextSpan / span, MIN_ZOOM, MAX_ZOOM);syncSensor();
         }
         for (const [camera, radius] of cameras) frame(camera, radius);
       };

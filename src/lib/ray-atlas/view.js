@@ -28,7 +28,7 @@ export async function mount(root){
  const worlds=[...zone.querySelectorAll('[data-viewport]')].map((el,i)=>{
  const r=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});r.setClearColor(0,0);r.setPixelRatio(Math.min(devicePixelRatio,1.65));el.append(r.domElement);
  const scene=new T.Scene(),spin=new T.Group(),cam=new T.PerspectiveCamera(35,1,.1,50);scene.add(spin);let focus=createTransition(r);
- function size(){let w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;focus.resize(w,h);cam.aspect=w/h;let dist=Math.max(i===2?4.1:4.12,(i===2?4.42:3.9)/cam.aspect);cam.updateProjectionMatrix();if(i===2){cam.position.set(0,0,dist);cam.updateMatrixWorld()}else observer.resize(cam,dist)}
+ function size(){let w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;focus.resize(w,h);cam.aspect=w/h;let dist=Math.max(i===2?4.1:4.12,(i===2?4.42:3.9)/cam.aspect);cam.updateProjectionMatrix();if(i===2){observer.linkSensor(cam);cam.position.set(0,0,dist);cam.updateMatrixWorld()}else observer.resize(cam,dist)}
  size();new ResizeObserver(size).observe(el);return {el,r,scene,spin,cam,focus}});
  const brushes=worlds.map(w=>createParticleBrush(w.el,w.cam,zone));
  const [left,center,right]=worlds,pm=new T.PMREMGenerator(center.r),room=new RoomEnvironment(),env=pm.fromScene(room,.04);center.scene.environment=env.texture;room.dispose();pm.dispose();

@@ -8,11 +8,11 @@ const base=import.meta.env.BASE_URL.replace(/\/?$/,'/');
 ---
 <section id="ray-map" class="block"><div class="atlas" data-base={base}>
 <div data-arrival data-atlas-intro><header><h2>What is a ray map?</h2><p class="lede">One pixel, one viewing direction. Each camera’s ray map samples the same scene.</p>
-<p class="atlas-hint"><span class="mouse-hint">Drag the sphere or camera to change the shot. Right-drag to orbit the view; scroll to zoom.</span><span class="touch-hint">Drag the sphere or camera with one finger to change the shot. Use two fingers to orbit without changing the shot, or pinch to zoom.</span></p></header>
+<p class="atlas-hint"><span class="mouse-hint">Drag the sphere or camera to change the shot. Right-drag to orbit the view; scroll in any view to zoom.</span><span class="touch-hint">Drag the sphere or camera with one finger to change the shot. Use two fingers to orbit without changing the shot, or pinch in any view to zoom.</span></p></header>
 <LoopContentRail label="camera ray maps" labels={names}>{names.map((n,i)=><LoopContentCard label={n} index={i} total={4}><span>{n}</span><span slot="mirror">{n}</span></LoopContentCard>)}</LoopContentRail></div>
 <div class="atlas-stage" data-arrival data-arrival-ready="false">
   <h3 class="atlas-family" data-changing data-family>Pinhole</h3>
-  <ThreePanelStage class="atlas-world" tabindex="0" aria-label="Three linked views. Drag the captured image to move a scene feature; drag the sphere or body to tumble freely; arrow keys rotate the optical pose, Q and E roll, Home resets it. On the ray map or camera body, right-drag or drag with two fingers to inspect; scroll or pinch to zoom. Inspection does not rotate the captured image.">
+  <ThreePanelStage class="atlas-world" tabindex="0" aria-label="Three linked views. Drag the captured image to move a scene feature; drag the sphere or body to tumble freely; arrow keys rotate the optical pose, Q and E roll, Home resets it. On the ray map or camera body, right-drag or drag with two fingers to inspect; scroll or pinch in any view to zoom. Inspection does not rotate the captured image.">
     <figure slot="left"><div data-viewport="map"><span data-ray-marker hidden aria-hidden="true"><span class="atlas-marker-ring" data-changing></span><span class="atlas-marker-label" data-changing>Far Side</span></span></div><figcaption data-changing>Ray Map</figcaption></figure>
     <figure slot="middle"><div data-viewport="body"></div><figcaption data-changing>Camera</figcaption></figure>
     <figure slot="result"><div data-viewport="capture"></div><figcaption data-changing>Captured Image</figcaption></figure>

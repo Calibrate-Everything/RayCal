@@ -124,8 +124,9 @@ async function desktop() {
   await page.mouse.move(capture.x+39,capture.y-13,{steps:3});
   await page.mouse.up({button:'right'});
   assert.equal(await pane('capture').evaluate(el=>el.dispatchEvent(new WheelEvent('wheel',{
-    bubbles:true,cancelable:true,deltaY:-140,
-  }))),true,'wheel must not be canceled on capture');
+    bubbles:true,cancelable:true,deltaY:30,
+  }))),false,'capture wheel controls zoom');
+  await page.waitForFunction(z=>window.atlasObserverGL.zoom.capture<z-.02,before.zoom.capture);
   await page.waitForTimeout(80);
   max((await snapshot(page)).views.map,before.views.map);
   const p = await center(pane('map'));
@@ -153,14 +154,14 @@ async function desktop() {
   max(zoomed.views.map,after.views.map);
   max(zoomed.pose,before.pose);
   assert(Math.abs(zoomed.zoom.map-zoomed.zoom.body)<1e-5);
-  assert(Math.abs(zoomed.zoom.capture-before.zoom.capture)<1e-5);
+  assert(Math.abs(zoomed.zoom.capture-zoomed.zoom.map)<1e-5);
   const body = await center(pane('body'));
   await page.mouse.move(body.x,body.y);
   await page.mouse.wheel(0,45);
   await page.waitForFunction(z=>window.atlasObserverGL.zoom.map<z-.04,zoomed.zoom.map);
   const expected = (await snapshot(page)).zoom;
   assert(Math.abs(expected.map-expected.body)<1e-5);
-  assert(Math.abs(expected.capture-before.zoom.capture)<1e-5);
+  assert(Math.abs(expected.capture-expected.map)<1e-5);
 
   await page.evaluate(()=>{
     window.atlasTransitionZoom=Object.fromEntries(['map','body','capture'].map(p=>[p,{count:0,min:Infinity,max:-Infinity}]));
@@ -247,7 +248,7 @@ async function mobile() {
   max(after.sensor,before.sensor);
   assert(after.zoom.map>before.zoom.map+.08,'pinch must zoom with centroid orbit');
   assert(Math.abs(after.zoom.body-after.zoom.map)<1e-5);
-  assert(Math.abs(after.zoom.capture-before.zoom.capture)<1e-5);
+  assert(Math.abs(after.zoom.capture-after.zoom.map)<1e-5);
   await touch('touchEnd',point(2,c.x+42,c.y-20));
   await touch('touchMove',point(2,c.x+45,c.y+10));
   await touch('touchEnd');
@@ -286,7 +287,8 @@ async function mobile() {
   const unchanged = await snapshot(page);
   max(unchanged.views.map,original.views.map);
   max(unchanged.pose,original.pose);
-  assert.deepEqual(unchanged.zoom,original.zoom);
+  assert(unchanged.zoom.capture>original.zoom.capture);
+  assert(Math.abs(unchanged.zoom.capture-unchanged.zoom.map)<1e-5);
   await page.touchscreen.tap(sensor.x,sensor.y);
   await page.waitForSelector('.atlas[data-pick-source=capture]');
   assert.equal(await atlas.locator('.atlas-world').evaluate(el=>getComputedStyle(el).touchAction),'auto');

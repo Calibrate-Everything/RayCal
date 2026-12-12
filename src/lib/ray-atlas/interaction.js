@@ -206,11 +206,11 @@ export function installAtlasInteraction({
     return true;
   }
 
-  function beginInspection(ids, panel, x, y, span) {
+  function beginInspection(ids, panel, x, y, span, zoomOnly=false) {
     const hadOptical = pointer !== null;
     pointer = null; // The first touch is promoted without releasing capture or firing a tap.
     inspection = {ids, isTouch:span !== undefined, x, y, span, lastX:x, lastY:y, lastSpan:span, moved:false,
-      update:observer.begin(x, y, dragBounds(panel), span)};
+      update:observer.begin(x, y, dragBounds(panel), span, zoomOnly)};
     if (!hadOptical) onGesture(true);
   }
 
@@ -224,14 +224,8 @@ export function installAtlasInteraction({
       if (drainTouches || inspection) return;
       if (touches.size === 2 && observer) {
         const ids = [...touches.keys()], [a,b] = touches.values();
-        if (inspectionPanel(a.panel) && inspectionPanel(b.panel)) {
-          beginInspection(ids, a.panel, (a.x+b.x)/2, (a.y+b.y)/2, separation(a,b));
-        } else {
-          // A pair involving capture is not an inspection gesture and must
-          // not keep driving the primary optical drag as a side effect.
-          drainTouches = true;
-          if (pointer) {pointer = null;onGesture(false);}
-        }
+        beginInspection(ids, a.panel, (a.x+b.x)/2, (a.y+b.y)/2, separation(a,b),
+          !inspectionPanel(a.panel) || !inspectionPanel(b.panel));
       } else if (touches.size === 1) {
         stopMotion();hoverCursor=null;
         startOptical(e,panel);
@@ -334,7 +328,7 @@ export function installAtlasInteraction({
   });
   if (observer) zone.addEventListener('wheel', e => {
     const panel = panelAt(e);
-    if (!inspectionPanel(panel) || !e.deltaY) return;
+    if (!panel || !e.deltaY) return;
     e.preventDefault();
     if (pointer || inspection || touches.size) return;
     const px = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? panel.clientHeight : 1);
