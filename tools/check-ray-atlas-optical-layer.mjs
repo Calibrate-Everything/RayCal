@@ -273,6 +273,27 @@ try {
         assert.equal(await atlas.locator('.dot').nth(next).getAttribute('aria-current'), 'true');
         await finish();
       }
+      // An orbit, repeated wheel inspection, or optical drag may hold the
+      // pose, but never hold the aperture open. Finish before pointerup.
+      for (const gesture of (mobile ? ['left','right'] : ['right','wheel','left'])) {
+        const n=(Number(await atlas.getAttribute('data-current'))+1)%4;
+        await atlas.locator('.dot').nth(n).evaluate(el=>el.click());
+        await page.clock.fastForward(250);await page.clock.fastForward(350);
+        assert.equal(await atlas.getAttribute('data-phase'),'transition');
+        const body=await stage.locator('[data-viewport=body]').boundingBox();
+        const x=body.x+body.width/2,y=body.y+body.height/2;
+        await page.mouse.move(x,y);
+        if(gesture!=='wheel')await page.mouse.down({button:gesture});
+        for(let i=0;i<4;i++){
+          if(gesture==='wheel')await page.mouse.wheel(0,-18);
+          else await page.mouse.move(x+5*(i+1),y+2*i);
+          await page.clock.fastForward(350);
+        }
+        assert.equal(await atlas.getAttribute('data-phase'),'steady',gesture+' must not stall the transition');
+        assert.equal(Number(await atlas.getAttribute('data-current')),n);
+        assert.equal(await atlas.locator('[data-family]').evaluate(el=>el.style.filter),'');
+        if(gesture!=='wheel')await page.mouse.up({button:gesture});
+      }
       await stage.locator('[data-credits]').click();
       await page.waitForURL('**/ray-atlas/credits.txt');
       assert.deepEqual(errors, []);

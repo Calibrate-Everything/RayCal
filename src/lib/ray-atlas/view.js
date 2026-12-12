@@ -68,7 +68,7 @@ export async function mount(root){
  function title(i){k=i;root.dataset.current=String(i);$('[data-family]').textContent=families[i][0];$('[data-copy]').textContent=families[i][1]}
  const changers=[...root.querySelectorAll('[data-changing]')];
  function start(next){for(const world of worlds)world.cam.userData.atlasBudget=frameCost>.030?4:12;brushes.forEach(b=>b.clear());from=k;to=next;phase=motion()?0:1;age=0;interactive?.clear();clearPick();if(!motion())title(next)}
- function frame(now){raf=0;if(!visible||document.hidden)return;const dt=Math.min(.4,Math.max(0,(now-last)*.001));last=now;nowSec+=dt;const frozenCapture=interactive.inspecting||now<observerHoldUntil;if(!frozenCapture)captureTime+=dt;flowTime=now*.001;if(dt>0&&phase>=1)frameCost+=.12*(Math.min(.15,dt)-frameCost);
+ function frame(now){raf=0;if(!visible||document.hidden)return;const elapsed=Math.max(0,(now-last)*.001),dt=Math.min(.4,elapsed);last=now;nowSec+=dt;const frozenCapture=interactive.inspecting||now<observerHoldUntil;if(!frozenCapture)captureTime+=dt;flowTime=now*.001;if(dt>0&&phase>=1)frameCost+=.12*(Math.min(.15,dt)-frameCost);
  // Orbit and paging use independent clocks. Neither the blur midpoint nor a
  // manual tab switch resets the shared world rotation or freezes the sweep.
  const walking=auto&&!gesturing&&now>=resumeAt;
@@ -76,12 +76,12 @@ export async function mount(root){
  if(walking&&motion()){orbitTime+=step;
  const ramp=softStart?T.MathUtils.smoothstep(orbitTime,0,rampSeconds):1;
  applyPose(rot.multiplyQuaternions(basePose,sweep.setFromEuler(eu.set(.048*ramp*(1-Math.cos(orbitTime/dwell*TAU)),-.53*ramp*Math.sin(orbitTime/dwell*TAU),0,'YXZ'))));}
- // Hold even an in-flight dissolve so it cannot change the capture mid-drag.
- if(!frozenCapture){
- if(phase>=1&&ctl.active!==k)start(ctl.active);
- if(phase<1){phase=Math.min(1,phase+dt/duration);if(phase>=.5&&k!==to)title(to);if(phase===1){age=0;from=to}}
- else if(walking){age=Math.min(dwell,age+step);if(age>=dwell){age=0;ctl.step(1)}}
- }
+ // The optical crossfade has its own visible-time clock. A gesture can
+ // hold optical pose or auto advance, never a partly defocused frame.
+ const starting=phase>=1&&ctl.active!==k;
+ if(starting)start(ctl.active);
+ if(phase<1){phase=Math.min(1,phase+(starting?0:elapsed)/duration);if(phase>=.5&&k!==to)title(to);if(phase===1){age=0;from=to}}
+ else if(walking&&!starting){age=Math.min(dwell,age+step);if(age>=dwell){age=0;ctl.step(1)}}
  root.dataset.phase=phase<1?'transition':'steady';root.dataset.progress=String(Math.round(age/dwell*100));
  ctl.dots.forEach((d,j)=>d.style.setProperty('--loop-rail-progress',String(j===k?.06+.94*age/dwell:0)));
  const blur=phase<1?Math.sin(Math.PI*phase)**1.35:0;

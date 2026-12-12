@@ -210,22 +210,19 @@ async function desktop() {
   const resumedAfter = Date.now()-released;
   assert(resumedAfter>=1900 && resumedAfter<3500,'auto resumed after '+resumedAfter+' ms');
   max((await snapshot(page)).views.map,afterDrag.views.map);
-  // A family change in progress must not advance underneath the observer.
+  // An in-flight family change must finish even while the observer is held.
   await play.evaluate(el=>el.click());
   await atlas.locator('.dot').nth(2).evaluate(el=>el.click());
   await page.waitForSelector('.atlas[data-phase=transition]');
   await page.mouse.move(q.x,q.y);
   await page.mouse.down({button:'right'});
-  const transition = await atlas.locator('[data-family]').evaluate(el=>[el.textContent,el.style.opacity]);
-  await page.waitForSelector('.atlas[data-phase=transition]');
   await page.mouse.move(q.x+27,q.y-16,{steps:3});
-  await page.waitForTimeout(300);
-  assert.deepEqual(await atlas.locator('[data-family]').evaluate(el=>[el.textContent,el.style.opacity]),transition);
+  await page.waitForSelector('.atlas[data-current="2"][data-phase=steady]',{timeout:3500});
+  assert.equal(await atlas.locator('[data-family]').evaluate(el=>el.style.filter),'');
   await page.mouse.up({button:'right'});
-  await page.waitForSelector('.atlas[data-current="2"][data-phase=steady]');
   assert.deepEqual(errors,[]);
   await page.close();
-  console.log('PASS desktop: right-drag and wheel zoom synchronize viewers, capture input not hijacked, family/resize persistence, mid-transition capture hold, Pause and Auto dwell ('+resumedAfter+' ms)');
+  console.log('PASS desktop: right-drag and wheel zoom synchronize viewers, capture input not hijacked, family/resize persistence, uninterrupted crossfade, Pause and Auto dwell ('+resumedAfter+' ms)');
 }
 
 async function mobile() {
@@ -259,10 +256,19 @@ async function mobile() {
   max(released.views.map,after.views.map);
   max(released.pose,before.pose);
   assert(Math.abs(released.zoom.map-after.zoom.map)<1e-5);
+  await page.emulateMedia({reducedMotion:'no-preference'});
   await atlas.locator('.dot').nth(1).evaluate(el=>el.click());
+  await page.waitForSelector('.atlas[data-phase=transition]');
+  await touch('touchStart',a);
+  await touch('touchStart',a,c);
+  await touch('touchMove',point(1,a.x-10,a.y),point(2,c.x+10,c.y));
+  await page.waitForSelector('.atlas[data-current="1"][data-phase=steady]',{timeout:3500});
+  await touch('touchEnd');
+  const pinched=await snapshot(page);
+  assert(pinched.zoom.map>released.zoom.map,'pinch during transition updates zoom');
   await page.waitForSelector('.atlas[data-current="1"][data-phase=steady]');
   max((await snapshot(page)).views.map,after.views.map);
-  assert(Math.abs((await snapshot(page)).zoom.map-after.zoom.map)<1e-5);
+  assert(Math.abs((await snapshot(page)).zoom.map-pinched.zoom.map)<1e-5);
 
   await touch('touchStart',point(3,p.x,p.y));
   await touch('touchMove',point(3,p.x+25,p.y+25));

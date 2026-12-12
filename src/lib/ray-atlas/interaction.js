@@ -189,7 +189,7 @@ export function installAtlasInteraction({
   }
 
   function startOptical(e, panel) {
-    if (e.isPrimary === false || e.button !== 0 || !canPick()) return false;
+    if (e.isPrimary === false || e.button !== 0 || (panel===right.el && !canPick())) return false;
     // The same interpolated ray the capture fragment shader uses. Grab a
     // fixed world direction, not a screen-space trackball point.
     const sensor=panel===right.el?getCapture()?.surf:null;
