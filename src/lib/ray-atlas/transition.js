@@ -46,9 +46,11 @@ export function createTransition(renderer) {
     // scatter fade *before* either that limit or the buffer perimeter; never
     // window it to an interior column edge.
     const outer = canvas.closest('#ray-map')?.getBoundingClientRect();
-    const box = canvas.getBoundingClientRect();
-    const left = outer ? Math.max(0, (outer.left - box.left) / w) : 0;
-    const right = outer ? Math.min(1, (outer.right - box.left) / w) : 1;
+    // Base the guard on the nominal host, not a canvas whose fixed top-layer
+    // location may still reflect the layout before this resize.
+    const canvasLeft = canvas.parentElement.getBoundingClientRect().left - x;
+    const left = outer ? Math.max(0, (outer.left - canvasLeft) / w) : 0;
+    const right = outer ? Math.min(1, (outer.right - canvasLeft) / w) : 1;
     guard.set(left + 8 / w, 8 / h, right - 8 / w, 1 - 8 / h);
     const ramp = Math.max(28, Math.min(54, Math.min(width, height) * .14));
     feather.set(ramp / w, ramp / h);

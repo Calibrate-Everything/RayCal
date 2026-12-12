@@ -57,6 +57,8 @@ jobs:
           npx playwright install --with-deps chromium
           python tools/check-site-smoke.py dist
           node tools/check-ray-atlas-interaction.mjs
+          node tools/check-ray-atlas-optical-layer.mjs dist
+          node tools/check-atlas-backdrop.mjs
           node tools/check-paper-intro.mjs
           node tools/check-interactive-figure.mjs
       - name: Upload checked Pages artifact
