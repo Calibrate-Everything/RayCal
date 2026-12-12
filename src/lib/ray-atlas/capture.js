@@ -48,9 +48,9 @@ export function sensor(field,cube,brushUniforms=particleBrushUniforms()){
  vec2 cell=floor(v*vec2(420.,420./aspect));
  float noise=hash(cell), fleck=hash(floor(cell/5.));
  float depth=dist+(fleck-.5)*2.6;
- float density=smoothstep(-1.5,18.+14.*dis,depth);
+ float density=smoothstep(-1.5,18.,depth);
  // Opacity and coverage both decay. No solid bright rim at the support edge.
- float probability=mix(.07,1.,pow(density,.70))*(1.-.74*dis);
+ float probability=mix(.07,1.,pow(density,.70));
  float alpha=smoothstep(noise-.079,noise+.079,probability*1.16-.08)*(1.-(1.-density)*.82);
  if(alpha<.01)discard;
  vec3 c=textureCube(sky,normalize(pose*D)).rgb;float r=length((v-sel)*vec2(aspect,1.));
@@ -63,7 +63,7 @@ export function sensor(field,cube,brushUniforms=particleBrushUniforms()){
  const edgePoints=new T.Points(grains,new T.ShaderMaterial({uniforms:{...u,...brushUniforms},depthWrite:false,transparent:true,
  vertexShader:`attribute vec4 scatter;attribute vec3 ray;uniform float time,dis,dpr;varying vec3 D;varying float a;
  ${particleBrushGLSL}
- void main(){float life=fract(scatter.z+.07*time);vec2 ofs=scatter.xy*(.2+life)*(1.+dis*2.8);vec3 p=position+vec3(ofs,0.002);D=ray;a=(.16+.68*scatter.w)*sin(3.14159*life)*(1.-life*.65);gl_Position=projectionMatrix*atlasDeflectParticle(modelViewMatrix*vec4(p,1.),scatter.z);gl_PointSize=dpr*(1.+2.8*scatter.w)*(1.-.35*life);}`,
+ void main(){float life=fract(scatter.z+.07*time);vec2 ofs=scatter.xy*(.2+life)*(1.+dis*2.8);vec3 p=position+vec3(ofs,0.002);D=ray;a=(.16+.68*scatter.w)*sin(3.14159*life)*(1.-life*.65);gl_Position=projectionMatrix*atlasDeflectParticle(modelViewMatrix*vec4(p,1.),scatter.z);gl_PointSize=atlasRasterScale*dpr*(1.+2.8*scatter.w)*(1.-.35*life);}`,
  fragmentShader:`uniform mat3 pose;uniform samplerCube sky;varying vec3 D;varying float a;void main(){float f=1.-smoothstep(.32,.5,length(gl_PointCoord-.5));if(f<.02)discard;gl_FragColor=vec4(textureCube(sky,normalize(pose*D)).rgb,a*f);
  #include <colorspace_fragment>
  }` }));

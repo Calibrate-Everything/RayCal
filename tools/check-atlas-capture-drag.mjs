@@ -12,6 +12,7 @@ for (const engine of [webkit,chromium]){
  p.uniformMatrix3fv=function(u,t,m,...rest){if(watched.has(u)&&this.canvas.closest('[data-viewport=capture]'))window.R=Array.from(m);return set.call(this,u,t,m,...rest)};
  });await page.goto(url,{waitUntil:'domcontentloaded'});const a=page.locator('.atlas'),r=a.locator('[data-viewport=capture]');
  await a.scrollIntoViewIfNeeded();await page.waitForSelector('.atlas[data-ready]');await page.waitForFunction(()=>window.R?.length);
+ await r.evaluate(el=>el.dispatchEvent(new WheelEvent('wheel',{deltaY:-60,bubbles:true,cancelable:true})));
  for(let k=0;k<4;k++){await a.locator('.dot').nth(k).click();await page.waitForSelector('.atlas[data-current="'+k+'"][data-phase=steady]');await r.scrollIntoViewIfNeeded();
  const box=await r.boundingBox(),xy=(x,y)=>[box.x+x*box.width,box.y+y*box.height];
  const world=()=>page.evaluate(()=>{const t=document.querySelector('[data-readout]').textContent.match(/= \(([-.\d]+), ([-.\d]+), ([-.\d]+)\)/);if(!t)throw Error(document.querySelector('[data-readout]').textContent);const [x,y,z]=[+t[2],+t[3],+t[1]],m=window.R;return [0,1,2].map(j=>m[j]*x+m[j+3]*y+m[j+6]*z)});

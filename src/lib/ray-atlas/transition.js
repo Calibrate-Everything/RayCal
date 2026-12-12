@@ -3,7 +3,12 @@ import { createFocus } from './focus.js';
 import './transition.css';
 
 export const transitionDuration = 1.56; // seconds
-export const transitionBlur = phase => Math.sin(Math.PI * T.MathUtils.clamp(phase, 0, 1)) ** 1.35;
+export const transitionBlur = phase => {
+  const p=T.MathUtils.clamp(phase,0,1);
+  // Soft shoulder at peak defocus; preserve the native-frame ease at the ends.
+  const wave=Math.sin(Math.PI*p)**1.35;
+  return wave+.48*wave*wave*(1-wave);
+};
 
 /**
  * One per column: after setting renderer DPR call resize(el.clientWidth, el.clientHeight)
@@ -46,9 +51,11 @@ export function createTransition(renderer) {
     // scatter fade *before* either that limit or the buffer perimeter; never
     // window it to an interior column edge.
     const outer = canvas.closest('#ray-map')?.getBoundingClientRect();
-    const box = canvas.getBoundingClientRect();
-    const left = outer ? Math.max(0, (outer.left - box.left) / w) : 0;
-    const right = outer ? Math.min(1, (outer.right - box.left) / w) : 1;
+    // Base the guard on the nominal host, not a canvas whose fixed top-layer
+    // location may still reflect the layout before this resize.
+    const canvasLeft = canvas.parentElement.getBoundingClientRect().left - x;
+    const left = outer ? Math.max(0, (outer.left - canvasLeft) / w) : 0;
+    const right = outer ? Math.min(1, (outer.right - canvasLeft) / w) : 1;
     guard.set(left + 8 / w, 8 / h, right - 8 / w, 1 - 8 / h);
     const ramp = Math.max(28, Math.min(54, Math.min(width, height) * .14));
     feather.set(ramp / w, ramp / h);
@@ -62,6 +69,7 @@ export function createTransition(renderer) {
     expanded.near = camera.near;
     expanded.far = camera.far;
     expanded.coordinateSystem = camera.coordinateSystem;
+    expanded.userData.atlasRasterScale = camera.userData.atlasRasterScale;
     expanded.userData.atlasBudget = camera.userData.atlasBudget;
     expanded.userData.focusDistance = camera.userData.focusDistance;
     expanded.userData.atlasNominalScaleX = sx;
@@ -80,7 +88,7 @@ export function createTransition(renderer) {
       renderer.render(scene, expanded);
       return;
     }
-    const mix = T.MathUtils.smoothstep(phase, .34, .66);
+    const mix = T.MathUtils.smootherstep(phase, .30, .70);
     const dominant = phase < .5 ? from : to;
     if (mix === 0 || mix === 1) {
       selectCase(dominant);

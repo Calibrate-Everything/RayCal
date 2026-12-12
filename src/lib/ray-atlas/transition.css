@@ -4,6 +4,34 @@
   overflow-x: clip;
 }
 
+/* The ordinary frame keeps the local order. Where the Popover API is
+   unavailable, at least raise the atlas over its intro during the effect. */
+@supports not selector(:popover-open) {
+  #ray-map:has(.atlas[data-phase="transition"]),
+  .atlas[data-phase="transition"] .atlas-stage {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+/* A manual top-layer popover is just the color/alpha already painted by
+   WebGL. Do not add a surface, take focus, or intercept clicks/gestures. */
+#ray-map [data-viewport] canvas:popover-open {
+  position: fixed;
+  /* Retain the negative inline overscan inset and offset it to the host. */
+  translate: var(--atlas-host-x) var(--atlas-host-y);
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  overflow: visible;
+  pointer-events: none;
+}
+.atlas-stage [data-viewport] canvas::backdrop {
+  background: transparent;
+  pointer-events: none;
+}
+
 /* Isolate z-order, not pixels. A filter/opacity on this group, the grid, or an
    individual figure would merge the canvases and text into one surface.
    The transition instead targets only the [data-changing] leaves. */
@@ -16,6 +44,10 @@
 .atlas-stage [data-viewport] canvas {
   z-index: 2;
   pointer-events: none;
+}
+
+.atlas-stage [data-viewport="body"] canvas {
+  z-index: 3;
 }
 
 /* Only the probe ring sits above the scene, never its text badge. The marker
