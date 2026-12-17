@@ -8,7 +8,7 @@ html{scroll-padding-top:var(--nav-h)}
 
 @media(prefers-reduced-motion:no-preference){
   html{scroll-behavior:smooth}
-  [data-arrival-pending]{opacity:.12;translate:0 var(--arrival-lift);overflow-anchor:none}
+  [data-arrival-pending]{opacity:0;overflow-anchor:none}
   ::view-transition-old(root),::view-transition-new(root){
     animation-duration:.35s;
     animation-timing-function:ease;

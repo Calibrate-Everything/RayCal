@@ -49,9 +49,13 @@ async function exercise(browser, engine, width, height, aspect) {
     async function move(wanted) {
       const offset = Math.round(wanted);
       await page.evaluate(top => scrollTo({top,behavior:'instant'}), initial.start + offset);
-      const drift = offset / 2;
-      await page.waitForFunction(drift => Math.abs(parseFloat(document.querySelector('[data-hero]').style.getPropertyValue('--hero-drift')) - drift) < 1, drift);
+      await page.waitForFunction(({start,offset}) => {
+        const distance = scrollY - start;
+        const drift = parseFloat(document.querySelector('[data-hero]').style.getPropertyValue('--hero-drift'));
+        return Math.abs(distance - offset) < 4 && Math.abs(drift - distance / 2) < .5;
+      }, {start:initial.start,offset});
       const g = await page.evaluate(readGeometry);
+      const drift = (initial.bottom - g.bottom) / 2;
       assert.ok(Math.abs(g.artTop - (initial.artTop - drift)) < 1.5, JSON.stringify({offset, g, initial}));
       assert.ok(Math.abs(g.bottom - g.paper) < 1, 'paper touches clipped art in document flow');
       assert.ok(g.artTop <= g.nav + 1 && g.artBottom >= g.paper - 1, 'no exposed stage background');
@@ -59,11 +63,10 @@ async function exercise(browser, engine, width, height, aspect) {
     }
     await move(6); // first wheel/touch pixels, not just at the old pin release
     await move(150);
-    const samples = [];
-    for (const p of [.12,.16,.70,.16,.12,.86,1]) {
-      const px = Math.round(initial.span * p);
+    const travel = initial.height + initial.nav;
+    async function sample(px) {
       const g = await move(px);
-      const t = (Math.round(Math.min(1, px / initial.span) * 148) + .5) / 30;
+      const t = (Math.round(Math.min(1, 1 - g.bottom / travel) * 148) + .5) / 30;
       await page.waitForFunction(t => {
         const v = document.querySelector('.opening-scrub');
         return !v.seeking && v.readyState >= 2 && v.hasAttribute('data-drawn') && Math.abs(v.currentTime - t) < .01;
@@ -75,6 +78,11 @@ async function exercise(browser, engine, width, height, aspect) {
         c.getContext('2d').drawImage(v,0,0,64,36);
         return Array.from(c.getContext('2d').getImageData(0,0,64,36).data);
       });
+      return {g,raw};
+    }
+    const samples = [];
+    for (const p of [.12,.16,.70,.16,.12,.86,1]) {
+      const {g,raw} = await sample(Math.round(initial.span * p));
       samples.push(raw);
       if (p === .70) await shot('mid-scroll');
       if (p === .86) {
@@ -96,6 +104,18 @@ async function exercise(browser, engine, width, height, aspect) {
     assert.ok(pixelError(0,1) > 2 && pixelError(1,2) > 2, 'frames change with scroll');
     // WebKit can round a few decoded pixel channels differently on reverse seeks.
     assert.ok(pixelError(3,1) < .2 && pixelError(4,0) < .2, 'reverse scrubs return to the same frames');
+    // Only the glass nav can still see the hero. Confirm changes in decoded
+    // pixels, not just the nominal timeline, and retrace the same frame.
+    const tail = [];
+    for (const fraction of [.85,.2,.85]) {
+      const {g,raw} = await sample(Math.round(travel - fraction * initial.nav));
+      assert.ok(g.bottom > 0 && g.bottom < g.nav);
+      tail.push(samples.push(raw) - 1);
+      if (tail.length === 1) await shot('under-nav');
+    }
+    assert.ok(pixelError(tail[0], tail[1]) > .2, 'video advances under translucent navigation');
+    assert.ok(pixelError(tail[0], tail[2]) < .2, 'reverse seek under navigation');
+    console.log(engine, width, 'nav-only frame delta', pixelError(tail[0],tail[1]).toFixed(2));
     const videoRequests = requests.filter(u => u.includes('/scroll-sphere-'));
     assert.equal(videoRequests.length, 1);
     assert.ok(videoRequests[0].endsWith(`scroll-sphere-${aspect}.mp4`));
@@ -122,7 +142,16 @@ try {
   const requests = [];
   page.on('request', r => { if (r.url().includes('/scroll-sphere-')) requests.push(r.url()); });
   await page.goto(url + '#method');
-  await page.waitForFunction(() => scrollY > innerHeight);
+  await page.waitForFunction(() => {
+    const hero = document.querySelector('[data-hero]');
+    const drift = parseFloat(hero.style.getPropertyValue('--hero-drift'));
+    const travel = hero.offsetHeight + document.querySelector('.section-nav').offsetHeight;
+    return scrollY > innerHeight && Math.abs(2 * drift - travel) < 1;
+  });
+  await page.waitForFunction(() => {
+    const y = document.querySelector('#method').getBoundingClientRect().top;
+    return y >= -1 && y < document.querySelector('.section-nav').offsetHeight + 3;
+  }, null, {timeout:6000});
   assert.equal(requests.length, 0, 'deep-link visits should not download hero motion');
   await page.evaluate(() => scrollTo({top:30,behavior:'instant'}));
   await page.waitForFunction(() => document.querySelector('.opening-scrub').videoHeight === 540);

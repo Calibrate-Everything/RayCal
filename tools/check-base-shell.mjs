@@ -47,6 +47,47 @@ try {
   for (const engine of [chromium, webkit]) {
     const browser = await engine.launch();
     try {
+      // Reload between two unseen groups. When scrolling up, the trailing
+      // paragraph enters first; scrolling down, the heading enters first.
+      for (const width of [390, 1200]) {
+        const p = await browser.newPage({viewport: {width, height: 760}, reducedMotion: 'no-preference'});
+        await p.addInitScript(() => {
+          window.moves = [];
+          const animate = Element.prototype.animate;
+          Element.prototype.animate = function (frames, options) {
+            if (options?.id === 'section-arrival') {
+              window.moves.push([this.parentElement.id, this.tagName, parseFloat(frames[0].translate.split(' ')[1])]);
+            }
+            return animate.call(this, frames, options);
+          };
+        });
+        await p.goto(url);
+        await p.evaluate(() => document.querySelector('#journal').scrollIntoView({behavior:'instant'}));
+        await p.waitForFunction(() => scrollY > innerHeight);
+        const savedY = await p.evaluate(() => scrollY);
+        await p.reload();
+        // Headless WebKit may reset to the top on reload. Recreate late UA
+        // position restoration in that case, not a smooth trip via all sections.
+        await p.evaluate(top => {
+          if (scrollY !== top) scrollTo({top, behavior:'instant'});
+        }, savedY);
+        await p.waitForFunction(() => scrollY > innerHeight, null, {timeout:4000});
+        for (const [id, sign] of [['map', -1], ['references', 1]]) {
+          await p.evaluate(({id, sign}) => {
+            const node = document.querySelector('#' + id + (sign < 0 ? ' p' : ' h2'));
+            const rect = node.getBoundingClientRect();
+            scrollBy({top: rect.top + rect.height/2 - (sign < 0 ? 0 : innerHeight), behavior:'instant'});
+          }, {id, sign});
+          await p.waitForFunction(id => moves.some(m => m[0] === id), id, {timeout:4000});
+          const group = await p.evaluate(id => moves.filter(m => m[0] === id), id);
+          assert.deepEqual(group.map(m => m[1]), ['H2', 'P']);
+          assert.equal(Math.sign(group[0][2]), sign);
+          assert.equal(group[0][2], group[1][2]);
+          console.log(engine.name(), width, id, group);
+        }
+        await p.close();
+      }
+
       // The stored theme must affect the actual palette without a client bundle.
       const firstPaint = await browser.newPage({colorScheme: 'light'});
       await firstPaint.addInitScript(() => {

@@ -10,6 +10,7 @@ export function setupHero(root) {
   const initialAnchor = document.getElementById(location.hash.slice(1));
   // A direct anchor visit can smooth-scroll through the hero before settling.
   let pendingAnchor = initialAnchor && (root.compareDocumentPosition(initialAnchor) & Node.DOCUMENT_POSITION_FOLLOWING);
+  let anchorScroll = scrollY;
   let active = false, tick = 0, lastClaim = -1, captionH = 0;
   let target = 0, position = 0, animator = 0, previous = 0;
   let clip = '', request = null, objectURL = null, retryAt = 0;
@@ -76,14 +77,17 @@ export function setupHero(root) {
     if (!active) return;
     const rect = root.getBoundingClientRect();
     const navH = nav?.getBoundingClientRect().height ?? 0;
-    const offset = Math.min(rect.height, Math.max(0, navH - rect.top));
+    // The translucent nav is still part of the visible scene. Only the
+    // caption sequence needs to finish before the paper reaches the text.
+    const travel = Math.max(1, rect.height + navH);
+    const offset = Math.min(travel, Math.max(0, travel - rect.bottom));
     // The figure itself scrolls at -1px/px. Compensating with +.5px/px lets
     // the picture and caption rise at -.5px/px while the paper closes on them.
     root.style.setProperty('--hero-drift', offset * .5 + 'px');
     const gap = Math.max(10, Math.min(rect.width * .038, rect.height * .032, 34));
     const span = Math.max(1, rect.height - captionH - 2 * gap);
-    const p = Math.min(1, offset / span);
-    const i = Math.min(3, Math.floor(p * 4.15));
+    const captionProgress = Math.min(1, offset / span);
+    const i = Math.min(3, Math.floor(captionProgress * 4.15));
     if (i !== lastClaim) {
       claims.forEach((el, j) => {
         el.classList.toggle('current', j === i);
@@ -91,11 +95,16 @@ export function setupHero(root) {
       });
       lastClaim = i;
     }
-    target = p * 148;
+    target = (offset / travel) * 148;
     if (!target) video.removeAttribute('data-drawn');
-    if (rect.bottom <= navH + 1) pendingAnchor = false;
-    if (!pendingAnchor && target && p < 1 && !video.hasAttribute('src')) void loadClip();
-    if (offset < rect.height) {
+    // A user reversing the initial anchor scroll may never have crossed
+    // the last visible pixel. Resume seeking on that return path, too.
+    if (pendingAnchor) {
+      if (rect.bottom <= 0 || scrollY < anchorScroll) pendingAnchor = false;
+      anchorScroll = scrollY;
+    }
+    if (rect.bottom > 0) {
+      if (!pendingAnchor && target && !video.hasAttribute('src')) void loadClip();
       if (!video.seeking) showDecodedFrame();
       wake();
     }

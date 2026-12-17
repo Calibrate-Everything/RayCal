@@ -13,6 +13,7 @@ build. Keep section IDs stable: inbound paper and result links use them.
 
 The page chooses which reading units reveal together. The observer, first-paint
 guard and reduced-motion behavior live in `src/lib/site/section-arrival.ts`.
+The first edge to enter determines the direction: content drops in from above or rises from below. Headings and leads move together even when the lead enters first. Delayed units keep their entry direction until ready.
 For a new section, mark its reading units with `data-arrival`; these markers
 are additive even when the project registers its own legacy selectors. For an
 asynchronous display, set `data-arrival-ready="false"` on that unit in HTML
