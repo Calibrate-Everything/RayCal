@@ -4,6 +4,7 @@ export type ResponsiveImage = { src: string; srcset: string; width: number; heig
 export type ResponsiveStill = ResponsiveImage & { full: string };
 export type ClipVariant = { url: string; width: number };
 export type ClipMedia = {
+  frame?: {width: number; height: number};
   poster?: ClipPoster;
   // A single progressive file needs no manifest or rendition widths.
   mp4?: string | readonly ClipVariant[];
@@ -62,7 +63,9 @@ export function clipFromManifest(
   const poster = keys.poster === undefined ? undefined : asset(manifest, keys.poster);
   const movie = keys.mp4 === undefined ? undefined : asset(manifest, keys.mp4);
   const hls = keys.hls ?? movie?.hls;
+  const frame = movie ?? poster;
   return {
+    frame: frame && {width: frame.width, height: frame.height},
     poster: poster && responsive(poster, variants(poster), resolveUrl),
     mp4: movie && variants(movie).map(({src, width}) => ({url: resolveUrl(src), width})),
     hls: hls && resolveUrl(hls),

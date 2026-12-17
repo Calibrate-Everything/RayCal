@@ -7,13 +7,12 @@ import {readFile} from 'node:fs/promises';
 const url=process.env.SITE_URL||'http://localhost:8769/RayCal/';
 const font=process.env.WIN_FONT&&await readFile(process.env.WIN_FONT);
 const browser=await chromium.launch();
-// The BibTeX block (#bib) is plain citation text by design.
 const audit=async page=>{
   const bare=await page.evaluate(()=>{
     const bare=[],walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
     while(walker.nextNode()){
       const n=walker.currentNode,p=n.parentElement;
-      if(/\bRayCal\b/.test(n.nodeValue)&&!p.closest('script,noscript,style,.raycal-word,.raycal-label,template,#bib'))bare.push([p.tagName,n.nodeValue.slice(0,120)]);
+      if(/\bRayCal\b/.test(n.nodeValue)&&!p.closest('script,noscript,style,.raycal-word,.raycal-label,template'))bare.push([p.tagName,n.nodeValue.slice(0,120)]);
     }
     return bare;
   });
@@ -36,13 +35,18 @@ try{
   assert.equal(await page.getByRole('heading',{level:1,name:'RayCal: Calibrating Generic Ray Models for Any Camera from Video in the Wild',exact:true}).count(),1);
   assert.equal(await page.getByRole('link',{name:'RayCal, back to top'}).count(),1);
   const bib=await page.locator('#bib').textContent();
-  assert.match(bib,/title=\{RayCal: Calibrating Generic/);
-  assert.equal(await page.locator('#bib *').count(),0,'BibTeX is plain text');
-  await page.locator('#copy').click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),bib);
+  assert.match(bib,/title\s+= \{\{RayCal\}: Calibrating Generic/);
+  assert.match(bib,/^@misc\{yu2026raycal,/);
+  assert.match(bib,/Yu, Mukai and Fei, Xiang.*Jeni, László A\./);
+  const markInBib=page.locator('#bib .raycal-word');
+  assert.match(await markInBib.evaluate(el=>getComputedStyle(el).backgroundImage),/gradient/);
+  const exported=(await (await page.request.get(new URL('citation.bib',url).href)).text()).trimEnd();
+  assert.equal(exported,bib.normalize('NFD').replace(/(\p{L})\u0301/gu, "{\\'$1}").normalize('NFC'));
+  await page.locator('#copy').click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),exported);
   const sort=page.locator('[data-ex=sort]');
   await sort.scrollIntoViewIfNeeded();await page.waitForSelector('[data-ex=split]:not([disabled])');
   await page.locator('[data-ex=next]').click();
-  await page.waitForFunction(()=>document.querySelector('[data-panel=ours] small .raycal-word')?.textContent==='RayCal');
+  await page.waitForFunction(()=>document.querySelector('[data-panel=ours] .ex-metric-name .raycal-word')?.textContent==='RayCal');
   await audit(page);
   assert.equal(await page.locator('.highlight-feature strong').evaluate(e=>getComputedStyle(e).backgroundImage),await page.locator('#citation h2 .raycal-word').evaluate(e=>getComputedStyle(e).backgroundImage));
   const mark=page.locator('#citation h2 .raycal-word');

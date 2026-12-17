@@ -39,9 +39,12 @@ main>section>.wrap,main>section>.container{min-width:0}
 #demos h2,#wild h2,#method h2,#citation h2{text-align:center}
 #demos .lede,#wild .lede{text-align:center;margin:.45rem auto 1rem;text-wrap:pretty}
 #citation .wrap{max-width:1180px}
-#video{border:0}
-#video .clip{margin-inline:auto;aspect-ratio:auto;width:100%}
-#video .clip-play,#video .clip video,#video .clip-play img{display:block;width:100%;height:auto}
+/* The optional menu shares the existing bottom gutter. Let its real
+   contents grow that row when needed (e.g. larger system text). */
+#video{border:0;padding-bottom:0}
+#video>.wrap{display:grid;grid-template-rows:auto minmax(clamp(1.8rem,4vw,3.5rem),auto);grid-template-columns:minmax(0,1fr)}
+#video .clip-play,#video .clip video:not(:fullscreen){position:absolute;inset:0;object-fit:contain}
+#video .clip-quality{align-self:start}
 @media(min-width:1001px){
  main>#explorer .ex-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem}
 }
@@ -61,6 +64,12 @@ main>#citation{min-block-size:0;padding-block:clamp(1.8rem,4vw,3.5rem)}
 .rc-switches .rc-switch:focus-visible,.rc-switches input:focus-visible+.rc-switch{outline:2px solid var(--rc-choice-ink);outline-offset:2px}
 @media(max-width:600px){.rc-switches .rc-switch{font-size:.86rem;padding:.45rem .7rem}}
 
+/* The pill travels behind the stationary labels, including on rapid re-selection. */
+.rc-switches[role=tablist]{position:relative;isolation:isolate}
+.rc-switches .rc-switch[role=tab]{position:relative}
+.rc-switches .rc-switch[role=tab]:has(.tab-ink){background:transparent}
+.rc-switches .tab-ink{position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background:var(--rc-choice-active);transform-origin:left center}
+
 #citation pre{border-radius:var(--corner-panel)}
 
 @media (max-width:760px) {
@@ -69,6 +78,6 @@ main>#citation{min-block-size:0;padding-block:clamp(1.8rem,4vw,3.5rem)}
   #citation .wrap {text-align:center}
   #citation pre {text-align:start}
 }
-.clip-quality{display:flex;justify-content:flex-end;margin-top:.5rem}.clip-quality[hidden]{display:none}.clip-quality label{display:flex;align-items:center;gap:.45rem;font:500 .8rem var(--sans);color:var(--muted)}.clip-quality select{font:600 .8rem var(--sans);color:var(--fg);background:var(--ui-fill);border:0;border-radius:var(--corner-control);padding:.42rem .65rem}
+.clip-quality{display:flex;justify-content:flex-end;margin-top:.5rem}.clip-quality label{display:flex;align-items:center;gap:.45rem;font:500 .8rem var(--sans);color:var(--muted)}.clip-quality select{font:600 .8rem var(--sans);color:var(--fg);background:var(--ui-fill);border:0;border-radius:var(--corner-control);padding:.42rem .65rem}
 
 .clip-quality select:hover{background:var(--ui-hover)}

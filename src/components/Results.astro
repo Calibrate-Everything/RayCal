@@ -90,6 +90,7 @@ function position(n: number, ticks: number[], log = false) {
 </section>
 
 <script>
+  import { installPanelTabs } from '../lib/site/panel-tabs';
   // Native lazy loading can request whole result rows while still at the hero
   // on slow networks. Only arm images in the tab the reader is approaching.
   const arm=(panel:Element)=>panel.querySelectorAll<HTMLImageElement>('img[data-quant-src]:not([src])').forEach(img=>img.src=img.dataset.quantSrc!);
@@ -102,23 +103,16 @@ function position(n: number, ticks: number[], log = false) {
   document.querySelectorAll('#results [role=tabpanel]').forEach(panel=>near.observe(panel));
   const root = document.querySelector('#results .quant');
   if (root) {
-    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
-    const panels = Array.from(root.querySelectorAll<HTMLElement>('[role="tabpanel"]'));
+    const {panels, select} = installPanelTabs(root, {
+      prepare: arm,
+      onChange: panel => history.replaceState(history.state, '', '#' + panel.id),
+    });
     // Arm growth only after the section enters the viewport. With JS absent
     // (or reduced motion enabled) every bar still shows its final value.
     const io = new IntersectionObserver(([entry]) => {
       if(entry.isIntersecting){root.classList.add('in-view');io.disconnect();}
     },{threshold:.12});
     io.observe(root);
-    const select = (selected: number) => {
-      arm(panels[selected]);
-      tabs.forEach((tab, i) => {
-        const active = i === selected;
-        tab.setAttribute('aria-selected', String(active));
-        tab.tabIndex = active ? 0 : -1;
-        panels[i].hidden = !active;
-      });
-    };
     function followFragment() {
       const target = document.getElementById(location.hash.slice(1));
       const panel = target?.closest<HTMLElement>('.quant-panel');
@@ -128,23 +122,6 @@ function position(n: number, ticks: number[], log = false) {
     }
     followFragment();
     window.addEventListener('hashchange', followFragment);
-    const activateTab = (i: number) => {
-      select(i);
-      history.replaceState(history.state, '', '#' + panels[i].id);
-    };
-    tabs.forEach((tab, i) => {
-      tab.addEventListener('click', () => activateTab(i));
-      tab.addEventListener('keydown', event => {
-        const n = tabs.length;
-        const keys: Record<string, number> = {
-          ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1,
-        };
-        if (!(event.key in keys)) return;
-        event.preventDefault();
-        activateTab(keys[event.key]);
-        tabs[keys[event.key]].focus({preventScroll: true});
-      });
-    });
   }
 </script>
 

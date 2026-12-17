@@ -62,21 +62,8 @@ const group = 'retrack-'+crypto.randomUUID();
   </figure>)}
 </section>
 <script>
-  for(const root of document.querySelectorAll('.rt')){
-    const tabs=[...root.querySelectorAll<HTMLButtonElement>('[role=tab]')];
-    const panels=root.querySelectorAll<HTMLElement>('[role=tabpanel]');
-    const select=(index:number)=>tabs.forEach((tab,i)=>{
-      tab.tabIndex=index===i?0:-1;tab.setAttribute('aria-selected',String(index===i));panels[i].hidden=index!==i;
-    });
-    tabs.forEach((tab,i)=>{
-      tab.addEventListener('click',()=>select(i));
-      tab.addEventListener('keydown',event=>{
-        const next=({ArrowLeft:(i+tabs.length-1)%tabs.length,ArrowRight:(i+1)%tabs.length,Home:0,End:tabs.length-1} as Record<string,number>)[event.key];
-        if(next===undefined)return;
-        event.preventDefault();select(next);tabs[next].focus({preventScroll:true});
-      });
-    });
-  }
+  import { installPanelTabs } from '../lib/site/panel-tabs';
+  document.querySelectorAll('.rt').forEach(root => installPanelTabs(root));
 </script>
 <style>
 .rt{width:100%;min-width:0;font-family:var(--sans,sans-serif);color:var(--fg)}

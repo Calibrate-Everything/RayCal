@@ -85,6 +85,7 @@ export function createTransition(renderer) {
 
     if (phase >= 1 || from === to || !selectCase) {
       if (selectCase && to !== undefined) selectCase(to);
+      focus.primeResolve(scene, expanded, selectCase, to);
       renderer.render(scene, expanded);
       return;
     }
@@ -104,5 +105,8 @@ export function createTransition(renderer) {
     }
   }
 
-  return {resize, render, dispose: () => focus.dispose()};
+  return {resize, render, compileResolve: focus.compileResolve, warm(scene, camera, next, restore) {
+    camera.userData.atlasNominalScaleX = sx;
+    focus.warm(scene, camera, next, restore);
+  }, dispose: () => focus.dispose()};
 }

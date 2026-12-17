@@ -126,23 +126,14 @@ export function createFocus(renderer, {dual = false} = {}) {
 
   let atlas = null;
   let disposed = false;
+  let pendingDraw = null, resolved = false;
 
-  function render(scene, camera, blur, time = 0, sources) {
-    const strength = T.MathUtils.clamp(blur, 0, 1);
-    if (disposed || !(strength > .025) || !camera.isPerspectiveCamera ||
-        camera.reversedDepth || renderer.xr.isPresenting) {
-      if (sources) sources.select(sources.mix >= .5 ? 1 : 0);
-      renderer.render(scene, camera);
-      return;
-    }
-
+  function configure(camera) {
     const output = renderer.getRenderTarget();
-    const face = renderer.getActiveCubeFace();
-    const level = renderer.getActiveMipmapLevel();
     const ratio = output ? 1 : renderer.getPixelRatio();
     if (output) viewport.copy(output.viewport);
     else renderer.getViewport(viewport);
-    if (viewport.z < 2 || viewport.w < 2) return;
+    if (viewport.z < 2 || viewport.w < 2) return null;
 
     // Cap geometry passes and total rasterization work on narrow/HiDPI layouts.
     // Budget the two crossfade banks together, rather than silently doubling
@@ -173,6 +164,71 @@ export function createFocus(renderer, {dual = false} = {}) {
     }
     atlas.isXRRenderTarget = !output;
     atlas.texture.colorSpace = output ? T.LinearSRGBColorSpace : renderer.outputColorSpace;
+    return {output, tight, samples, pixelsHigh, w, h};
+  }
+
+  // Allocate the actual aperture buffer before the first focus pull. Issue
+  // a tiny offscreen draw to upload geometry and textures, not just programs.
+  // Never resolve a warm-up frame into the visible canvas.
+  function warm(scene, camera, next, restore) {
+    if (disposed || renderer.getRenderTarget() || !configure(camera)) return;
+    atlas.viewport.set(0, 0, 4, 4);
+    atlas.scissor.copy(atlas.viewport);
+    try {
+      renderer.setRenderTarget(atlas);
+      if (!resolved) renderer.render(scene, camera);
+      next();
+      renderer.render(scene, camera);
+      pendingDraw = next;
+    } finally {
+      restore();
+      renderer.setRenderTarget(null);
+    }
+  }
+
+  // Some drivers defer compilation until the first draw on the actual
+  // multisampled back buffer. Touch a tiny scissor rect before the normal
+  // scene clears it, so no temporary frame becomes visible.
+  function primeResolve(scene, camera, select, current) {
+    if (!pendingDraw || !select || disposed || !renderer.autoClear || renderer.getRenderTarget()) return;
+    const scissor = renderer.getScissor(new T.Vector4());
+    const test = renderer.getScissorTest();
+    try {
+      renderer.setScissor(0,0,4,4);
+      renderer.setScissorTest(true);
+      pendingDraw();
+      renderer.render(scene, camera);
+      if (resolved) return;
+      uniforms.count.value = 1;
+      renderer.render(screen, screenCamera);
+      material.blending = T.CustomBlending;
+      material.blendSrc = T.ConstantAlphaFactor;
+      material.blendDst = T.OneMinusConstantAlphaFactor;
+      renderer.render(screen, screenCamera);
+      resolved = true;
+    } finally {
+      pendingDraw = null;
+      select(current);
+      material.blending = T.NoBlending;
+      renderer.setScissor(scissor);
+      renderer.setScissorTest(test);
+    }
+  }
+
+  function render(scene, camera, blur, time = 0, sources) {
+    const strength = T.MathUtils.clamp(blur, 0, 1);
+    if (disposed || !(strength > .025) || !camera.isPerspectiveCamera ||
+        camera.reversedDepth || renderer.xr.isPresenting) {
+      if (sources) sources.select(sources.mix >= .5 ? 1 : 0);
+      renderer.render(scene, camera);
+      return;
+    }
+
+    const face = renderer.getActiveCubeFace();
+    const level = renderer.getActiveMipmapLevel();
+    const layout = configure(camera);
+    if (!layout) return;
+    const {output, tight, samples, pixelsHigh, w, h} = layout;
     uniforms.inset.value.set(.5 / w, .5 / h);
     uniforms.count.value = tight ? 8 : samples.length;
     // Approximate the pupil in the resolve on slow renderers. Both source
@@ -260,7 +316,8 @@ export function createFocus(renderer, {dual = false} = {}) {
   }
 
   return {
-    render,
+    render, warm, primeResolve,
+    compileResolve: () => renderer.compileAsync(screen, screenCamera),
     dispose() {
       atlas?.dispose();
       atlas = null;

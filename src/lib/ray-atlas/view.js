@@ -71,6 +71,44 @@ export async function mount(root){
  play.onclick=()=>{auto=!auto;basePose.copy(rot);orbitTime=0;age=0;resumeAt=observerHoldUntil=0;softStart=true;controls()};
  const laneGroups=[fields.map(f=>f.group),bodies.map(b=>b.group),caps.map(c=>c.group)];
  function lane(i,active){laneGroups[i].forEach((g,j)=>g.visible=j===active);if(i===1)bodies.forEach((b,j)=>b.dust.visible=j===active)}
+ // All files are already resident. Prime only the next family, one lane
+ // per idle slice. Never block a click, draw over a live frame or change pose.
+ const prepared = new Set(), compiled = new WeakSet();
+ let pending = false;
+ function scheduleWarmup() {
+   if (pending || !motion() || gesturing || phase < 1 || ctl.active !== k) return;
+   const next = (k + 1) % ctl.dots.length;
+   if (prepared.has(next)) return;
+   const active = () => visible && !document.hidden && phase === 1 && !gesturing &&
+     ctl.active === k && next === (k + 1) % ctl.dots.length && motion();
+   const idle = () => new Promise(resolve => {
+     if (window.requestIdleCallback) window.requestIdleCallback(resolve, {timeout: 160});
+     else setTimeout(resolve, 24);
+   });
+   pending = true;
+   (async () => {
+     for (const [i, world] of worlds.entries()) {
+       await idle();
+       if (!active()) return;
+       const {r, scene, cam, focus} = world;
+       const group = laneGroups[i][next];
+       if (!compiled.has(group)) {
+         await Promise.all([focus.compileResolve(), r.compileAsync(group, cam, scene)]);
+         compiled.add(group);
+       }
+       await idle();
+       if (!active()) return;
+       cam.userData.atlasBudget = frameCost > .030 ? 4 : 12;
+       focus.warm(scene, cam, () => lane(i, next), () => lane(i, k));
+     }
+     prepared.add(next);
+     root.dataset.prepared = String(next);
+   })().catch(error => {
+     // Warming is optional: avoid retry loops on a constrained device.
+     prepared.add(next);
+     console.warn('Skipping Ray Atlas warm-up', error);
+   }).finally(() => { pending = false; });
+ }
  function title(i){k=i;root.dataset.current=String(i);$('[data-family]').textContent=families[i][0];$('[data-copy]').textContent=families[i][1]}
  const changers=[...root.querySelectorAll('[data-changing]')];
  function start(next){for(const world of worlds)world.cam.userData.atlasBudget=frameCost>.030?4:12;brushes.forEach(b=>b.clear());from=k;to=next;phase=motion()?0:1;age=0;interactive?.clear();clearPick();if(!motion())title(next)}
@@ -97,6 +135,7 @@ export async function mount(root){
  for(let i=0;i<brushes.length;i++)if(i!==2||!frozenCapture)brushes[i].update(dt,motion()&&phase>=1,now);
  const dis=blur**1.6;for(let j of new Set(phase<1?[from,to]:[k])){let f=fields[j],cp=caps[j];f.flow.update(flowTime);f.uniforms.power.value=j===k&&pick&&pick.marker.kind==='surface'?1:0;f.uniforms.clock.value=motion()?nowSec:0;f.uniforms.dissolve.value=dis;f.uniforms.dpr.value=left.r.getPixelRatio();cp.u.pin.value=j===k&&pick?1:0;cp.u.time.value=motion()?captureTime:0;cp.u.dis.value=dis;bodies[j].update(dis,motion()?nowSec:0,rot,dt)}
  for(let i=0;i<worlds.length;i++){let w=worlds[i];w.focus.render(w.scene,w.cam,phase,i===2?captureTime:nowSec,j=>lane(i,j),phase<1?from:k,phase<1?to:k)}
+ scheduleWarmup();
  if(firstFrame){firstFrame=false;$('.atlas-stage').setAttribute('data-arrival-ready','true')}
  raf=requestAnimationFrame(frame)}
  function restAfterEdit(inspected){
@@ -115,6 +154,6 @@ export async function mount(root){
  else if(gestureEdited||inspected)restAfterEdit(inspected);
  gesturing=active}});
  function wake(){if(visible&&!document.hidden&&!raf){last=performance.now();raf=requestAnimationFrame(frame)}else if(!visible||document.hidden){cancelAnimationFrame(raf);raf=0}}
- controls();title(k);clearPick();applyPose(rot);for(let n=0;n<3;n++)lane(n,k);
+ controls();title(k);clearPick();applyPose(rot);worlds.forEach((_,n)=>lane(n,k));
  new IntersectionObserver(es=>{visible=es.at(-1).isIntersecting;wake()}).observe(root);document.addEventListener('visibilitychange',wake);root.dataset.ready='true';
 }

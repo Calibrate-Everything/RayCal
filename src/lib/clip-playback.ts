@@ -59,6 +59,7 @@ export function installClips() {
     if (v.hasAttribute('src')) { v.removeAttribute('src'); v.load() }
     delete v.dataset.preview;
     v.hidden = true;
+    v.removeAttribute('poster');
     button(el).hidden = false;
     hideQualities(el);
   }
@@ -72,7 +73,7 @@ export function installClips() {
   function hideQualities(el: HTMLElement) {
     const menu = qualityMenu(el);
     if (!menu) return;
-    menu.hidden = true;
+    menu.inert = true;
     const select = menu.querySelector('select');
     if (select) {
       select.onchange = null;
@@ -88,7 +89,7 @@ export function installClips() {
     select.replaceChildren(new Option('Auto', 'auto'), ...order.map(({i, height}) => new Option(height + 'p', String(i))));
     select.value = 'auto';
     select.onchange = () => { hls.currentLevel = select.value === 'auto' ? -1 : Number(select.value) };
-    menu.hidden = false;
+    menu.inert = false;
   }
 
   function play(el: HTMLElement, session: Playback) {
@@ -132,6 +133,9 @@ export function installClips() {
     v.dataset.preview = String(preview);
     v.defaultMuted = preview;
     v.muted = preview;
+    // Reuse the already selected responsive image until the first frame.
+    const poster = b.querySelector('img');
+    if (!preview && poster?.currentSrc && poster.naturalWidth) v.poster = poster.currentSrc;
     b.hidden = true;
     v.hidden = false;
     if (!preview) v.focus({preventScroll: true});

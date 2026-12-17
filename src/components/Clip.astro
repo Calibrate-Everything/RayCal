@@ -19,6 +19,11 @@ const { poster, hls, mp4 } = media;
 const sources = typeof mp4 === 'string' ? (mp4 ? [{width: 0, url: mp4}] : [])
   : [...(mp4 ?? [])].sort((a, b) => a.width - b.width);
 const playable = Boolean(hls || sources.length);
+// Reserve the source frame before fetching a poster or reading metadata.
+// Rails use a shared card aspect for live videos and their passive mirrors.
+const frame = media.frame ?? poster;
+const ratio = posterLoading !== 'rail' && frame?.width && frame.height
+  ? frame.width + ' / ' + frame.height : undefined;
 const defer = posterLoading !== 'native';
 const posterProps = { width: poster?.width, height: poster?.height, sizes: poster?.srcset ? sizes : undefined };
 const imageProps = {
@@ -30,7 +35,7 @@ const imageProps = {
   'data-clip-viewport-poster': posterLoading === 'viewport' ? '' : undefined,
 };
 ---
-{(playable || poster) && <div class="clip" data-clip-player={playable ? '' : undefined}
+{(playable || poster) && <div class="clip" style={ratio && {aspectRatio: ratio}} data-clip-player={playable ? '' : undefined}
   data-clip-preview={playable && preview ? '' : undefined} data-quality={playable ? startQuality : undefined}
   data-hls={hls || undefined} data-sources={sources.length ? JSON.stringify(sources) : undefined}>
   {playable ? <>
@@ -51,7 +56,7 @@ const imageProps = {
     </noscript>}
   </>}
 </div>}
-{quality && hls && <div class="clip-quality" hidden><label>Quality <select aria-label={'Quality of ' + title}></select></label></div>}
+{quality && hls && <div class="clip-quality" inert><label>Quality <select aria-label={'Quality of ' + title}></select></label></div>}
 <style>
   /* Defaults work without a project stylesheet; consumers may theme them. */
   :where(.clip) {
@@ -69,7 +74,9 @@ const imageProps = {
     font-size:16px; box-sizing:border-box;
   }
   :where(.clip-quality) { display:flex; justify-content:flex-end; margin-top:.5rem }
-  .clip [hidden], .clip-quality[hidden] { display:none }
+  .clip [hidden] { display:none }
+  /* Reserve the menu's natural block size without exposing an empty control. */
+  .clip-quality[inert] { visibility:hidden }
 </style>
 <script>
 import { installClips } from '../lib/clip-playback';
