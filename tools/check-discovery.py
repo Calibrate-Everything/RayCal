@@ -59,9 +59,8 @@ bib = read('citation.bib').decode()
 assert 'camera prior' in guide and all(canonical+f in guide for f in ['results.json','citation.bib'])
 assert all(a['familyName'] in bib for a in article['author'])
 arxiv_id, = head.meta['citation_arxiv_id']
-rows = bib.splitlines()[1:-1]
-assert len({row.index('=') for row in rows}) == 1, 'BibTeX equals signs must align'
-fields = {key.strip(): value.strip().rstrip(',') for key, value in (row.split('=', 1) for row in rows)}
+rows = bib.splitlines()[1:-1]   # the arXiv export form: key={value}, one field per line
+fields = {key.strip(): value.strip().rstrip(',').strip() for key, value in (row.split('=', 1) for row in rows)}
 assert fields['eprint'] == '{' + arxiv_id + '}' and fields['archivePrefix'] == '{arXiv}' and fields['primaryClass'] == '{cs.CV}'
 assert f'https://arxiv.org/abs/{arxiv_id}' in bib
 assert read(urlsplit(head.meta['og:image'][0]).path.split('/RayCal/',1)[1]).startswith(b'\xff\xd8')

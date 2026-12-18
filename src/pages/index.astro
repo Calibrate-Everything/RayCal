@@ -28,7 +28,7 @@ import {publication} from '../lib/publication.js';
 
 
 const base=import.meta.env.BASE_URL.replace(/\/?$/,'/');
-const {bib, bibDisplay, description, graph, intro, pageURL, paper, searchTitle, shareImage, title} = publication;
+const {bib, description, graph, intro, pageURL, paper, searchTitle, shareImage, title} = publication;
 const canonical = new URL(pageURL);
 const preview=import.meta.env.DEV || base!==canonical.pathname;
 const schemaText = JSON.stringify(graph).replace(/</g,'\\u003c');
@@ -64,7 +64,7 @@ const schemaText = JSON.stringify(graph).replace(/</g,'\\u003c');
 <section slot="method" id="method" class="block"><div class="wrap"><h2>How <BrandText/> Works</h2><p class="method-summary"><BrandText/> tracks points across video frames to jointly estimate per-pixel viewing directions, camera poses, and 3D landmarks.</p><ScientificFigures kind="method"/></div></section>
 <Results slot="results"/>
 <Explorer slot="explorer"/>
-<section slot="citation" id="citation" class="block"><div class="wrap"><h2>Cite <BrandText/></h2><button id="copy">Copy BibTeX</button><pre><code id="bib" data-export={bib}><BrandText text={bibDisplay}/></code></pre></div></section>
+<section slot="citation" id="citation" class="block"><div class="wrap"><h2>Cite <BrandText/></h2><button id="copy">Copy BibTeX</button><pre><code id="bib" data-export={bib}>{bib}</code></pre></div></section>
 </OrderedSections>
 </main>
 <SiteFooter copyright="© 2026 the authors" compactCopyright="© 2026"

@@ -12,23 +12,18 @@ export function createPublication(project) {
   const {year, citationKey, subtitle, method, constraints} = paper;
   const title = subtitle ? project.name + ': ' + subtitle : project.name;
   const searchTitle = title;
-  const bibTitle = '{' + project.name + '}' + (subtitle ? ': ' + subtitle : '');
-  const fields = Object.entries({
-    title: bibTitle,
-    author: authors.map(a => [a.family, a.given].filter(Boolean).join(', ')).join(' and '),
-    year,
-    ...(paper.arxiv && {
-      eprint: paper.arxiv.id,
-      archivePrefix: 'arXiv',
-      primaryClass: paper.arxiv.primaryClass,
-    }),
-    url: paper.url || pageURL,
-  });
-  const width = Math.max(...fields.map(([key]) => key.length));
-  const rows = fields.map(([key, value]) => '  ' + key.padEnd(width) + ' = {' + value + '}');
-  const bibDisplay = '@misc{' + citationKey + ',\n' + rows.join(',\n') + '\n}';
-  // Keep reader-facing names in Unicode; export classic BibTeX acute accent groups.
-  const bib = bibDisplay.normalize('NFD').replace(/(\p{L})\u0301/gu, "{\\'$1}").normalize('NFC');
+  // The authors' chosen form is the arXiv export, verbatim: given-name order, Unicode names, the plain
+  // title. The page, Copy BibTeX and citation.bib all use this one string.
+  const bib = `@misc{${citationKey},
+      title={${title}}, 
+      author={${authors.map(a => a.name).join(' and ')}},
+      year={${year}},${paper.arxiv ? `
+      eprint={${paper.arxiv.id}},
+      archivePrefix={arXiv},
+      primaryClass={${paper.arxiv.primaryClass}},` : ''}
+      url={${paper.url || pageURL}}, 
+}`;
+  const bibDisplay = bib;
   const graph = {
     '@context':'https://schema.org','@graph':[
       {'@type':'WebPage','@id':pageURL,url:pageURL,name:searchTitle,description,inLanguage:'en',mainEntity:{'@id':pageURL+'#manuscript'}},

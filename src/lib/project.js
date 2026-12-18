@@ -19,7 +19,7 @@ export const project = {
   paper: {
     subtitle: 'Calibrating Generic Ray Models for Any Camera from Video in the Wild',
     year: 2026,
-    citationKey: 'yu2026raycal',
+    citationKey: 'yu2026raycalcalibratinggenericray',
     arxiv, url:paperURL,
     authors: [
       {given:'Mukai', family:'Yu', display:'Mukai (Tom Notch) Yu', url:'https://tomnotch.com/', affiliation:ri, mark:'1,*'},
