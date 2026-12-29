@@ -1,0 +1,30 @@
+---
+import type { ArrivalSelectors } from '../lib/site/section-arrival';
+interface Props { selectors?: ArrivalSelectors }
+const { selectors = {} } = Astro.props;
+---
+<template data-section-arrival data-arrival-units={selectors.units} data-arrival-heading={selectors.heading} data-arrival-lead-selector={selectors.lead}></template>
+<script>
+import { installSectionArrival } from '../lib/site/section-arrival';
+const marker = document.querySelector<HTMLTemplateElement>('[data-section-arrival]');
+if (marker) {
+  const start = () => installSectionArrival({
+    units: marker.dataset.arrivalUnits,
+    heading: marker.dataset.arrivalHeading,
+    lead: marker.dataset.arrivalLeadSelector,
+  });
+  // An inline module can run before linked CSS applies (notably on WebKit).
+  // Measure the styled page without waiting for images and other media.
+  const styles = [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')]
+    .filter(link => !link.sheet && !link.disabled && (!link.media || matchMedia(link.media).matches));
+  if (document.readyState === 'complete' || !styles.length) start();
+  else {
+    const pageLoaded = new Promise<void>(resolve => addEventListener('load', () => resolve(), { once: true }));
+    const stylesLoaded = Promise.all(styles.map(link => new Promise<void>(resolve => {
+      link.addEventListener('load', () => resolve(), { once: true });
+      link.addEventListener('error', () => resolve(), { once: true });
+    })));
+    Promise.race([pageLoaded, stylesLoaded]).then(start);
+  }
+}
+</script>

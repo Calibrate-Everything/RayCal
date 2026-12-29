@@ -1,0 +1,54 @@
+---
+
+const assets = import.meta.env.BASE_URL.replace(/\/?$/, '/') + 'sphere/';
+---
+<p class="lede">Every pixel has a direction. Orbit the recovered camera surface, then play the source video to see where its pixels land.</p>
+<div class="rs" data-ray-sphere data-assets={assets}>
+  <div class="rs-toolbar">
+    <label>Camera <select data-case><option value="archviz">TartanAir · 180° fisheye</option><option value="replica">Replica · 90° pinhole</option></select></label>
+    <span data-sequence>ArchVizTinyHouseNight / P001</span>
+  </div>
+  <div class="rs-views">
+    <div class="rs-world">
+      <span class="rs-tag">Estimated ray surface</span>
+      <img data-preview src={assets+'archviz-surface.jpg'} alt="Video pixels lifted onto the recovered fisheye surface" loading="lazy" width="720" height="480"/>
+      <div data-stage tabindex="0" role="region" aria-label="Interactive ray sphere. Drag or use arrow keys to orbit; pinch or use plus and minus to zoom."></div>
+      <div class="rs-hint" data-hint>Drag to orbit · Pinch to zoom</div>
+    </div>
+    <div class="rs-film"><span class="rs-tag">Input frame</span>
+      <video muted loop playsinline preload="none" poster={assets+'archviz.jpg'} aria-label="Original sensor image, synchronized with ray texture"></video>
+      <span class="rs-res">512 × 512 pixels</span>
+    </div>
+  </div>
+  <div class="rs-toolbar rs-controls"><button type="button" data-play disabled>Play video</button>
+    <label class="rs-seek"><span class="sr-only">Video position</span><input data-time type="range" min="0" max="11.9" step=".1" value="0" disabled/></label>
+    <output data-clock>0.0 / 12 s</output><button type="button" data-reset disabled>Reset view</button>
+  </div>
+  <p class="rs-note" data-status role="status">The translucent shell marks the unit sphere. Only directions estimated for valid sensor pixels carry a video texture.</p>
+  <noscript><p>Enable JavaScript for orbit and playback, or <a href={assets+'archviz.mp4'}>watch the source clip</a>.</p></noscript>
+</div>
+
+<style>
+.rs {--rs-bg:#102023;--rs-line:#ffffff26;border:1px solid var(--line,#89969266);border-radius:var(--corner-panel);overflow:hidden;margin-block:1.2rem;color:#e8efeb;background:var(--rs-bg)}
+.rs-toolbar {padding:.8rem 1.15rem;display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;background:#142629;border-bottom:1px solid var(--rs-line)}
+.rs-toolbar label {display:flex;align-items:center;gap:.6rem;color:#cddbd6}.rs-toolbar>span,.rs-res,.rs-hint,.rs-tag,.rs-toolbar output {font:500 .73rem/1.5 ui-monospace,monospace}
+.rs-toolbar>span{margin-left:auto;color:#aec4bc}.rs select,.rs button {color:#eff8f3;background:#233b3e;border:1px solid #779b9866;border-radius:var(--corner-control);padding:.46rem .72rem;font:inherit;cursor:pointer;min-height:40px}
+.rs button:disabled {opacity:.5}.rs-views {display:grid;grid-template-columns:1.55fr 1fr}.rs-world,.rs-film{position:relative;min-width:0;overflow:hidden;display:grid;align-items:center;justify-items:center}
+.rs-world{min-height:clamp(300px,35vw,445px);background:radial-gradient(ellipse at center,#294549,#101f24);border-right:1px solid var(--rs-line)}
+.rs-world>[data-preview]{position:absolute;width:100%;height:100%;object-fit:contain}.rs-world>[data-preview][hidden]{display:none}
+.rs-world>[data-stage]{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;touch-action:none;cursor:grab}.rs-world>[data-stage]:active{cursor:grabbing}.rs-world :global(canvas){display:block}
+.rs-tag,.rs-res,.rs-hint{position:absolute;z-index:1;pointer-events:none;color:#d9ece2}.rs-tag{top:.8rem;left:1rem;letter-spacing:.065em;text-transform:uppercase}.rs-res,.rs-hint{left:1rem;bottom:.65rem;color:#b6cfc7}.rs-film{background:#101a1c;padding:2.5rem 1rem}.rs-film video{width:min(100%,300px);aspect-ratio:1;display:block;object-fit:contain;background:#0a1011}.rs-controls{border-top:1px solid var(--rs-line);border-bottom:0}.rs-controls [data-play]{min-width:7rem}.rs-seek{flex:1}.rs-seek input{width:100%;accent-color:#a3e4c2}.rs-note{color:#bdd0cb;font-size:.86rem;margin:0;padding:.65rem 1.15rem 1rem;background:#142629}.rs-hint{background:#102023cc;border-radius:var(--corner-control);padding:.1rem .35rem}.sr-only{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+@media(max-width:650px){.rs-views{grid-template-columns:1fr}.rs-world{border-right:0;min-height:300px}.rs-film{border-top:1px solid var(--rs-line);padding:1.15rem;justify-content:end;min-height:100px}.rs-film video{width:110px}.rs-toolbar{gap:.45rem;padding:.6rem .75rem}.rs-toolbar>span{margin-left:0}.rs-controls output{font-size:.65rem}}
+</style>
+<script>
+  const viewer = document.querySelector<HTMLElement>('[data-ray-sphere]');
+  if(viewer){
+    const observer = new IntersectionObserver(async ([entry])=>{
+      if(!entry.isIntersecting) return;
+      observer.disconnect();
+      try {const {mount} = await import('../lib/ray-sphere.js'); await mount(viewer);}
+      catch {const status=viewer.querySelector('[data-status]')!;status.textContent='Interactive rendering is unavailable. The source video is still playable.';const film=viewer.querySelector('video')!;film.controls=true;film.src=viewer.dataset.assets+'archviz.mp4';}
+    }, {rootMargin:'180px'});
+    observer.observe(viewer);
+  }
+</script>

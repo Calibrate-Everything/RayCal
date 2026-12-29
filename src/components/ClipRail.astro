@@ -1,0 +1,94 @@
+---
+import Clip from './Clip.astro';
+import LoopContentRail from './LoopContentRail.astro';
+import LoopContentCard from './LoopContentCard.astro';
+import type { ClipMedia } from '../lib/media-manifest';
+
+interface Props {
+  clips: readonly { title: string; caption?: string; source?: {label:string;href:string}; media: ClipMedia }[];
+  label: string;
+  cyclic?: boolean;
+  autoPreview?: boolean;
+  autoAdvance?: boolean;
+}
+const { clips, label, cyclic = true, autoPreview = true, autoAdvance = true } = Astro.props;
+const sizes = '(max-width: 760px) calc(100vw - 48px), min(960px, calc(100vw - 48px), max(320px, calc((100svh - 24rem) * 16 / 9)))';
+---
+<LoopContentRail class="filmstrip" {label} labels={clips.map(({title}) => title)} {cyclic}
+  data-clip-rail="" data-auto-advance={String(autoAdvance)} trackData={{'data-clip-preview-region': ''}}>
+  {clips.map(({media, title, caption, source}, index) => {
+    const {poster, hls, mp4} = media;
+    return <LoopContentCard label={title} {index} total={clips.length}>
+      <Clip {media} {title} preview={autoPreview} posterLoading="rail" {sizes}/>
+      <div class="caption"><strong>{title}</strong>{caption && <span>{caption}</span>}{source && <span><a aria-label={title + " — source: " + source.label} href={source.href} target="_blank" rel="noopener noreferrer">{source.label}</a></span>}</div>
+      <Fragment slot="mirror">
+        <div class="guard-media">
+          {poster && <img data-src={poster.src} data-srcset={poster.srcset} sizes={poster.srcset ? sizes : undefined}
+            width={poster.width} height={poster.height} decoding="async" alt=""/>}
+          {(hls || (typeof mp4 === 'string' ? mp4 : mp4?.length)) ? <span>▶</span> : null}
+        </div>
+        <div class="caption"><strong>{title}</strong>{caption && <span>{caption}</span>}{source && <span>{source.label}</span>}</div>
+      </Fragment>
+    </LoopContentCard>;
+  })}
+</LoopContentRail>
+<style>
+  /* Clip layout: full-bleed through the project reading column, with room
+     for the sticky nav, title, two-line lede, controls and caption. */
+  :global(section:has(> .wrap > .filmstrip)) { container-type:inline-size }
+  :global(section > .wrap > .filmstrip) { container-type:normal }
+  :global(.filmstrip) { --loop-rail-track-width:100cqw; --loop-rail-card-width:min(60rem,max(0px,calc(100cqw - 3rem))) }
+  @media (min-width:761px) {
+    :global(.filmstrip) { --loop-rail-card-width:min(60rem,calc(100cqw - 3rem),max(20rem,calc((100svh - 24rem) * 16 / 9))) }
+  }
+  .guard-media { position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; background:#101313; border-radius:var(--corner-media,.75rem) }
+  .guard-media img { display:block; width:100%; height:100%; object-fit:contain }
+  .guard-media span {
+    position:absolute; left:.8rem; bottom:.8rem; width:42px; height:42px;
+    display:grid; place-items:center; padding-left:3px; color:white;
+    background:#101817d6; border:1px solid #ffffff80; border-radius:var(--corner-circle,50%);
+    font-size:16px; box-sizing:border-box;
+  }
+  .caption { display:grid; gap:.15rem; text-align:center; padding:.8rem .6rem .3rem }
+  .caption strong { font-size:clamp(1rem,1.5vw,1.25rem) }
+  .caption span { color:var(--muted,#657181); font-size:.85rem }
+</style>
+<script>
+  import {loadPoster} from '../lib/clip-posters';
+  import {canPreviewClip} from '../lib/clip-playback';
+  import {installLoopContentRail} from '../lib/site/loop-content-rail';
+
+  for (const wrapper of document.querySelectorAll<HTMLElement>('[data-clip-rail]')) {
+    const rail = installLoopContentRail(wrapper);
+    if (!rail) continue;
+    const {track, cards, dots} = rail;
+    track.addEventListener('looprail:approach', e => {
+      if ((e.target as Element).parentElement === track) {
+        (e.target as Element).querySelectorAll<HTMLImageElement>('img[data-src]').forEach(loadPoster);
+      }
+    });
+    track.addEventListener('looprail:beforedrag', e => {
+      const {target, clientY} = (e as CustomEvent<PointerEvent>).detail;
+      const video = (target as Element).closest('video');
+      if (video && clientY > video.getBoundingClientRect().bottom - 52) e.preventDefault();
+    });
+    cards.forEach((card, i) => {
+      const clip = card.querySelector<HTMLElement>('[data-clip-preview]');
+      const video = card.querySelector('video');
+      if (!video) return;
+      const progress = '--loop-rail-progress';
+      video.addEventListener('timeupdate', () => {
+        if (Number.isFinite(video.duration) && video.duration > 0) {
+          dots[i].style.setProperty(progress, String(Math.max(.10, Math.min(1, video.currentTime / video.duration))));
+        }
+      });
+      video.addEventListener('emptied', () => dots[i].style.removeProperty(progress));
+      if (clip && wrapper.dataset.autoAdvance === 'true') video.addEventListener('ended', () => {
+        if (i !== rail.active || !video.ended || video.dataset.preview !== 'true' || !video.muted ||
+            document.fullscreenElement || document.pictureInPictureElement ||
+            rail.interacting || !canPreviewClip(clip, track)) return;
+        rail.step(1);
+      });
+    });
+  }
+</script>

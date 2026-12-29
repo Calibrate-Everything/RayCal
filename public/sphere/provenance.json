@@ -1,0 +1,78 @@
+{
+  "archviz": {
+    "sourceVideoSHA256": "675c4ba224f8a5ab6a26508cf59dd39cf1a70a0df99c90183e9273eef8783dc1",
+    "nativeEndpointSHA256": "63e8464898fdb16cfa028c4dac0a82e1c5e1c63e761b0461df245550b8b8497a",
+    "displayFrames": [
+      0,
+      119
+    ],
+    "inputPixels": [
+      512,
+      512
+    ],
+    "decodedFrameRate": "10/1",
+    "grid": [
+      129,
+      129
+    ],
+    "pixelSample": "0,4,...,508,511 on both axes; top-left origin",
+    "coordinateConvention": "forward/left/up; little-endian int16 / 32767; zero triple is masked",
+    "quantizationMaxDeg": 0.0014281977001679264,
+    "calibratedPixels": 205892,
+    "sourceCalibrationFrames": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20,
+      22
+    ],
+    "returnedStatus": "max_iterations",
+    "fullResolutionMeanAngularErrorDeg": 0.1876642728591026,
+    "fullResolutionP90AngularErrorDeg": 0.2782288698143851
+  },
+  "replica": {
+    "sourceVideoSHA256": "a09c111ae1a8ced8d42a7add7eec0dcf437786f3aca35295d6c24ecf0a4de913",
+    "nativeEndpointSHA256": "55f5d7a2c1b4c5db7e14aab5c0d0682826d9ae77a25409c4508b864f5eb346ed",
+    "displayFrames": [
+      0,
+      119
+    ],
+    "inputPixels": [
+      512,
+      512
+    ],
+    "decodedFrameRate": "10/1",
+    "grid": [
+      129,
+      129
+    ],
+    "pixelSample": "0,4,...,508,511 on both axes; top-left origin",
+    "coordinateConvention": "forward/left/up; little-endian int16 / 32767; zero triple is masked",
+    "quantizationMaxDeg": 0.0014622453399957673,
+    "calibratedPixels": 262144,
+    "sourceCalibrationFrames": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20,
+      22
+    ],
+    "returnedStatus": "max_iterations",
+    "fullResolutionMeanAngularErrorDeg": 0.0665828484303317,
+    "fullResolutionP90AngularErrorDeg": 0.10953447057504813
+  }
+}

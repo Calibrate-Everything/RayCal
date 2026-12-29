@@ -1,0 +1,225 @@
+---
+// Downstream visual odometry. Static markup from the exported summary; the
+// curves, table and trajectories are drawn client-side from public/vo/.
+import '../styles/playback-switch.css';
+import summary from '../../public/vo/summary.json';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const tabs: Record<string, string> = {real: 'Real cameras', synthetic: 'Synthetic benchmark', dist: 'Distortion study'};
+const protocolLabels: Record<string, string> = {
+  clip: 'Clips', vo: 'Odometry', tracks: 'Tracks', complete: 'Completion', metric: 'Metric', target: 'Best parametric fit',
+};
+const protocol = Object.entries(summary.protocol as Record<string, string>)
+  .map(([key, text]) => [protocolLabels[key] ?? key, text.charAt(0).toUpperCase() + text.slice(1)]);
+const sections = summary.sections.map(s => ({id: s.id, tab: tabs[s.id] ?? s.title, note: s.note,
+  groups: s.groups.map(g => ({id: g.id, name: g.name, n: g.n}))}));
+---
+<section id="odometry" class="block" aria-labelledby="vo-title" data-base={base}>
+  <div class="wrap">
+    <h2 id="vo-title">Why does calibration matter?</h2>
+    <p class="lede">A robot can drift off its true path or lose track of where it is. We run the same visual odometry system on the same point tracks, changing only the camera calibration.</p>
+    {/* The old Protocol disclosure is omitted. Keep terminology accessible
+        without adding a second visible set of controls. */}
+    <dl class="vo-protocol sr-only">{protocol.map(([term, text]) => <div><dt>{term}</dt><dd>{text}</dd></div>)}</dl>
+    <noscript><p class="vo-loading">The interactive charts need JavaScript. The data is available as <a href={base + 'vo/summary.json'}>JSON</a>.</p></noscript>
+    <div class="vo">
+      <div class="vo-tabs rc-switches" role="tablist" aria-label="Odometry benchmark">
+        {sections.map((s, i) => (
+          <button class="rc-switch" type="button" role="tab" id={`vo-tab-${s.id}`} aria-controls={`vo-panel-${s.id}`}
+            aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{s.tab}</button>
+        ))}
+      </div>
+      {sections.map((s, i) => (
+        <div class="vo-panel" role="tabpanel" id={`vo-panel-${s.id}`} aria-labelledby={`vo-tab-${s.id}`}
+          data-vo-section={s.id} data-initial-group={s.id==='dist' ? 'c016' : s.groups[0].id} hidden={i !== 0}>
+          <div class="vo-controls">
+            {s.groups.length <= 8 ? (
+              <div class="vo-groups rc-switches" role="group" aria-label="Camera">
+                {s.groups.map((g, j) => <button type="button" class="rc-switch" data-vo-group={g.id} aria-pressed={j === 0 ? 'true' : 'false'}>{g.name}</button>)}
+              </div>
+            ) : (
+              <label class="vo-select">Camera <select data-vo-groups>{s.groups.map(g => <option value={g.id}>{g.name}</option>)}</select></label>
+            )}
+            <p class="vo-note">{s.note.replace(/^GT = /, 'GT: ')}</p>
+          </div>
+          <div class="vo-body">
+            <figure class="vo-traj" data-vo-traj>
+              <h3>Camera trajectory</h3>
+              <p class="vo-explain"><span class="vo-band"></span> Ground truth · <b>●</b> Start · <b>×</b> Tracking lost</p>
+              <div class="vo-traj-plot" data-vo-traj-plot tabindex="0" role="group" aria-label="Trajectory viewer. Drag or use arrow keys to orbit. Scroll, pinch or use plus and minus to zoom. Home resets the view."></div>
+              <div class="vo-view-tools">
+                <span data-vo-mode>2D projection</span>
+                <button type="button" data-vo-reset>Reset view</button>
+                <button type="button" class="md-switch" data-vo-cycle role="switch" aria-checked="false"><span class="md-switch-track" aria-hidden="true"><i></i></span>Auto cycle<span class="md-switch-state" aria-hidden="true">Off</span></button>
+              </div>
+              <div class="vo-traj-pick rc-pager">
+                <button type="button" data-vo-prev aria-label="Previous clip">←</button>
+                <select aria-label="Trajectory clip"></select>
+                <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3.25 5.75 8 10.25l4.75-4.5"/>
+                </svg>
+                <button type="button" data-vo-next aria-label="Next clip">→</button>
+              </div>
+              <div class="vo-progress" aria-hidden="true"><i></i></div>
+              <p class="vo-meta" data-vo-meta></p>
+            </figure>
+            <figure class="vo-chart">
+              <h3>Tracking accuracy across clips</h3>
+              <p class="vo-explain">Share of all clips within each error threshold. Higher and farther left is better.</p>
+              <div data-vo-chart><p class="vo-loading">Loading results…</p></div>
+              <figcaption>Absolute trajectory error (ATE) measures how far the estimated path strays after alignment. Divide by the true path length for relative ATE. Failed runs stay in the denominator.</figcaption>
+            </figure>
+          </div>
+          <div class="vo-table-wrap" data-vo-table></div>
+          <p class="vo-table-note">Select a method to hide or show it in both views. Medians include completed clips only.</p>
+        </div>
+      ))}
+      <p class="sr-only" aria-live="polite" data-vo-live></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import {installOdometry} from '../lib/odometry.js';
+  const root = document.querySelector<HTMLElement>('#odometry');
+  if (root) installOdometry(root);
+</script>
+
+<style is:global>
+  #odometry{
+    --vo-colmap:#257de0;--vo-gensfm:#f47230;--vo-droidcalib:#00b894;--vo-prada:#f2a600;
+    --vo-geocalib:#ee7fac;--vo-anycalib:#008a17;--vo-wildcamera:#6a4ce2;--vo-unik3d:#ec4647;
+    --vo-ref:#3f4652;--vo-grid:color-mix(in srgb,var(--fg) 9%,transparent);--vo-axis:color-mix(in srgb,var(--fg) 30%,transparent);
+    --vo-band:color-mix(in srgb,var(--fg) 16%,transparent);
+  }
+  :root[data-theme=dark] #odometry{
+    --vo-colmap:#338ced;--vo-gensfm:#e76624;--vo-droidcalib:#00a888;--vo-prada:#d28e05;
+    --vo-geocalib:#e24d8b;--vo-anycalib:#0aac23;--vo-wildcamera:#9887ef;--vo-unik3d:#eb6263;--vo-ref:#c3cad6;
+    --vo-band:color-mix(in srgb,var(--fg) 22%,transparent);
+  }
+  @media(prefers-color-scheme:dark){:root:where(:not([data-theme=light])) #odometry{
+    --vo-colmap:#338ced;--vo-gensfm:#e76624;--vo-droidcalib:#00a888;--vo-prada:#d28e05;
+    --vo-geocalib:#e24d8b;--vo-anycalib:#0aac23;--vo-wildcamera:#9887ef;--vo-unik3d:#eb6263;--vo-ref:#c3cad6;
+    --vo-band:color-mix(in srgb,var(--fg) 22%,transparent);
+  }}
+  #odometry h2{text-align:center;text-wrap:balance}
+  #odometry .lede{text-align:center;margin:.45rem auto 1.15rem;text-wrap:balance}
+  #odometry .vo{color:var(--fg)}
+  #odometry .vo-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:.25rem .5rem;margin:.4rem auto .9rem}
+  #odometry .vo :focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+  #odometry .vo-controls{display:flex;flex-direction:column;align-items:center;gap:.35rem;margin-bottom:1rem}
+  #odometry .vo-groups{display:flex;flex-wrap:wrap;justify-content:center;gap:.2rem .35rem}
+  #odometry .vo-groups .rc-switch{font-size:.88rem;padding:.32rem .75rem}
+  #odometry .vo-select{display:flex;align-items:center;gap:.5rem;font-size:.88rem;color:var(--muted)}
+  #odometry select{font:500 .88rem var(--sans);padding:.42rem .65rem;max-width:100%}
+  #odometry .vo-select select{color:var(--fg);background:var(--ui-fill);border:0;border-radius:var(--corner-control)}
+  #odometry .vo-select select:hover{background:var(--ui-hover)}
+  #odometry .vo-note{margin:0;font-size:.82rem;color:var(--muted)}
+  #odometry .vo-svg{display:block;max-width:none;overflow:visible}
+  #odometry .vo-grid line{stroke:var(--vo-grid);stroke-width:1}
+  #odometry .vo-grid line.vo-major{stroke:color-mix(in srgb,var(--fg) 16%,transparent)}
+  #odometry .vo-grid line.vo-baseline{stroke:var(--vo-axis)}
+  #odometry .vo-grid text,#odometry .vo-scale text{fill:var(--muted);font:500 11.5px var(--sans);font-variant-numeric:tabular-nums}
+  #odometry .vo-grid .vo-xtitle{fill:var(--muted);font-size:12px}
+  #odometry .vo-line{fill:none;stroke-linejoin:round;stroke-linecap:round}
+  #odometry .vo-base{stroke:color-mix(in oklab,var(--c) 80%,var(--bg));stroke-width:1.6}
+  #odometry .vo-gt{stroke:var(--vo-ref);stroke-width:1.8;stroke-dasharray:6 4;stroke-linecap:butt}
+  #odometry .vo-target{stroke:var(--vo-ref);stroke-width:2.2;stroke-dasharray:.1 4.2}
+  #odometry .vo-ours{stroke-width:3.2}
+  #odometry .vo-halo{fill:none;stroke:var(--bg);stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
+  #odometry .vo-gtpath{fill:none;stroke:var(--vo-band);stroke-width:7;stroke-linejoin:round;stroke-linecap:round}
+  #odometry .m-ours{--c:var(--ink-c)} #odometry .m-colmap{--c:var(--vo-colmap)} #odometry .m-gensfm{--c:var(--vo-gensfm)} #odometry .m-droidcalib{--c:var(--vo-droidcalib)} #odometry .m-prada{--c:var(--vo-prada)}
+  #odometry .m-geocalib{--c:var(--vo-geocalib)} #odometry .m-anycalib{--c:var(--vo-anycalib)} #odometry .m-wildcamera{--c:var(--vo-wildcamera)} #odometry .m-unik3d{--c:var(--vo-unik3d)}
+  #odometry .vo-series{transition:opacity .15s}
+  #odometry .vo-series.is-dim{opacity:.12}
+  #odometry .is-lost .vo-line{stroke-dasharray:4 3.5;stroke-linecap:butt}
+  #odometry .vo-lost-mark{fill:none;stroke:var(--c,var(--vo-ref));stroke-width:2;stroke-linecap:round}
+  #odometry .is-lost.m-gt .vo-lost-mark,#odometry .is-lost.m-target .vo-lost-mark{stroke:var(--vo-ref)}
+  #odometry .vo-start{fill:var(--fg);stroke:var(--bg);stroke-width:2}
+  #odometry .vo-scale path{fill:none;stroke:var(--fg2);stroke-width:1.5}
+  #odometry .vo-cross line{stroke:var(--fg2);stroke-width:1;stroke-dasharray:2 3}
+  #odometry .vo-dot{stroke:var(--bg);stroke-width:2;fill:color-mix(in oklab,var(--c) 80%,var(--bg))}
+  #odometry .vo-dot-gt,#odometry .vo-dot-target{fill:var(--vo-ref)}
+  #odometry .vo-tip{position:absolute;top:.25rem;z-index:2;min-width:12rem;max-width:min(18rem,70%);padding:.5rem .65rem;background:var(--panel);border:1px solid var(--line);border-radius:var(--corner-control);box-shadow:var(--shadow);font-size:.78rem;line-height:1.35;pointer-events:none}
+  #odometry .vo-tip strong{display:block;margin-bottom:.25rem;font-weight:650;white-space:nowrap}
+  #odometry .vo-tip li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #odometry .vo-tip.is-below{position:absolute;inset:auto 0 0 auto;max-width:89%;font-size:.73rem}
+  #odometry .vo-tip ol{list-style:none;margin:0;padding:0;display:grid;gap:.12rem}
+  #odometry .vo-tip li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.4rem}
+  #odometry .vo-tip li b{font-weight:550;font-variant-numeric:tabular-nums;color:var(--fg2)}
+  #odometry .vo-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6rem 3.4%;align-items:start;--chart-height:clamp(264px,24vw,336px)}
+  #odometry :is(.vo-traj,.vo-chart){min-width:0;margin:0;text-align:center}
+  #odometry .vo h3{font-size:clamp(1.12rem,1.7vw,1.45rem);font-weight:620;letter-spacing:-.035em;margin:0 0 .25rem}
+  #odometry .vo-explain,#odometry .vo-chart figcaption,#odometry .vo-meta,#odometry .vo-table-note{color:var(--muted);font-size:.84rem;line-height:1.45;margin:0;text-wrap:pretty}
+  #odometry .vo-explain{min-height:2.9em;text-wrap:balance}
+  #odometry .vo-chart figcaption{margin:.8rem auto 0;max-width:52ch;text-align:left}
+  #odometry .vo-table-wrap{margin-top:1.2rem}
+  #odometry .vo-table-note{margin:.65rem auto 0;text-align:center}
+  #odometry .vo-key{display:flex;align-items:center;gap:.5rem;min-height:2rem;padding:.2rem .3rem;border:none;border-radius:var(--corner-control);background:transparent;text-align:left;color:inherit;font:inherit;line-height:1.18}
+  #odometry .vo-key[aria-pressed=false] .vo-key-name{text-decoration:line-through}
+  #odometry .vo-swatch{flex:none;width:1.5rem;height:.7rem;overflow:visible}
+  #odometry .vo-swatch.raycal-series{display:inline-block;position:relative;width:1.6rem;height:.3rem;border-radius:var(--corner-mark);background:var(--ink-c)}
+  #odometry .vo-plot{position:relative;width:100%;text-align:left}
+  #odometry .vo-traj-plot,#odometry .vo-plot{height:var(--chart-height)}
+  #odometry .vo-traj-plot{touch-action:none;user-select:none;position:relative;overflow:clip}
+  #odometry .vo-traj-plot svg{width:100%;height:100%;overflow:hidden}
+  #odometry .vo-band{display:inline-block;width:1.6rem;height:.45rem;border-radius:2px;background:var(--vo-band);vertical-align:middle;margin-right:.2rem}
+  #odometry .vo-view-tools{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.25rem .85rem;color:var(--muted);font-size:.78rem}
+  #odometry .vo-view-tools button{margin:0;border:none;background:transparent;font:inherit;color:var(--fg);padding:.45rem .2rem}
+  #odometry .vo-view-tools button:hover{color:var(--accent)}
+  #odometry .vo-traj-pick{margin:.25rem auto;display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) auto;gap:.5rem;max-width:27rem}
+  #odometry .vo-traj-pick select{grid-area:1/2;width:100%;min-width:0;appearance:none;-webkit-appearance:none;text-align:center;text-align-last:center;text-overflow:ellipsis;padding-inline:1.65rem}
+  #odometry .vo-traj-pick svg{grid-area:1/2;position:relative;justify-self:end;align-self:center;margin-inline-end:.55rem;pointer-events:none}
+  #odometry .vo-progress{height:2px;max-width:20rem;background:var(--line);margin:.42rem auto;overflow:hidden}
+  #odometry .vo-progress i{height:100%;display:block;transform-origin:left;background:var(--muted);transform:scaleX(0)}
+  #odometry .vo-meta{font-variant-numeric:tabular-nums}
+  #odometry .vo-table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
+  #odometry .vo-table :is(th,td){padding:.18rem .55rem;border-bottom:1px solid var(--line);font-weight:480;text-align:left}
+  #odometry .vo-table thead th{color:var(--muted);font-size:.8rem;font-weight:600;padding-block:.32rem}
+  #odometry .vo-table thead tr:first-child th{color:var(--fg2)}
+  #odometry .vo-table .overall{text-align:center}
+  #odometry .vo-table .num{text-align:right;white-space:nowrap}
+  #odometry .vo-table .current{width:24%}
+  #odometry .vo-table .clip-m{display:inline-block;min-width:5.4rem;margin-right:.8rem;color:var(--muted)}
+  #odometry .vo-table .clip-rel{display:inline-block;min-width:4.3rem}
+  #odometry .vo-table tbody tr{cursor:pointer}
+  #odometry .vo-table tbody tr:is(:hover,:focus-within){background:var(--ui-fill)}
+  #odometry .vo-table tr.m-ours :is(th,td){font-weight:680}
+  #odometry .vo-table tr.is-off{opacity:.56}
+  #odometry .vo-table tr.is-dim{opacity:.55}
+  #odometry .vo-fail{color:var(--muted);font-style:italic}
+  #odometry .vo-loading{margin:2rem 0;text-align:center;color:var(--muted);font-size:.9rem}
+  #odometry .vo-short{display:none}
+  @media(max-width:850px){
+    #odometry .vo-body{grid-template-columns:minmax(0,1fr);--chart-height:clamp(226px,66vw,330px)}
+    #odometry .vo-explain{min-height:0;margin-bottom:.4rem}
+    #odometry .vo-chart figcaption{text-align:center;margin-top:.45rem}
+  }
+  @media(max-width:620px){
+    #odometry .vo-tabs{gap:.15rem;margin:.3rem auto .7rem}
+    #odometry .vo-groups .rc-switch,#odometry .vo-tabs .rc-switch{font-size:.82rem;padding:.4rem .55rem}
+    #odometry .vo-select{max-width:100%}
+    #odometry .vo-select select{min-width:0}
+    #odometry .vo-select{font-size:0;gap:0}
+    #odometry .vo-table .vo-long{display:none}
+    #odometry .vo-table .vo-short{display:inline}
+    #odometry .vo-table .method-detail{display:none}
+    #odometry .vo-table{font-size:clamp(.7rem,3.3vw,.82rem);line-height:1.24;table-layout:fixed}
+    #odometry .vo-table :is(th,td){padding:.2rem .22rem}
+    #odometry .vo-table thead th{font-size:.72rem}
+    #odometry .vo-table .current{width:25%}
+    #odometry .vo-table .method-col{width:35%}
+    #odometry .vo-table .num{white-space:normal}
+    #odometry .vo-table .clip-m,#odometry .vo-table .clip-rel{display:block;min-width:0;white-space:nowrap;margin:0}
+    #odometry .vo-table .clip-m{font-size:.91em}
+    #odometry .vo-key{gap:.32rem;padding:0;min-height:2.35rem;overflow-wrap:anywhere}
+    #odometry .vo-swatch,#odometry .vo-swatch.raycal-series{width:1.12rem}
+    #odometry .vo-view-tools{column-gap:.5rem;font-size:clamp(.65rem,3vw,.76rem)}
+    #odometry .vo-view-tools button{padding:.45rem 0}
+    #odometry .vo-explain,#odometry .vo-meta,#odometry .vo-chart figcaption,#odometry .vo-table-note{font-size:.79rem}
+  }
+  @media(prefers-reduced-motion:reduce){#odometry .vo-series{transition:none}}
+  @media(forced-colors:active){
+    #odometry .vo-line,#odometry .vo-gtpath{stroke:CanvasText}
+    #odometry .vo-ours{stroke-width:3.5}
+  }
+</style>

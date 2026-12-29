@@ -1,0 +1,6 @@
+---
+import {brandParts} from '../lib/brand.js';
+interface Props {text?:string}
+const {text='RayCal'}=Astro.props;
+---
+{brandParts(text).map(part=>part==='RayCal'?<span class="raycal-word">{part}</span>:part)}

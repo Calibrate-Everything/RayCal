@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="ri" xmlns="http://www.w3.org/2000/svg" viewBox="54 0 164 204" width="164" height="204">
+  <g>
+    <rect x="139.44" y="125.28" width="106.16" height="47.32" transform="translate(43.57 341.46) rotate(-90)" style="fill: #b00; stroke-width: 0px;"/>
+    <path d="M121.51,185.8v16.23H55.03v-58.93h23.78c23.6,0,42.7,19.13,42.7,42.7Z" style="fill: #b00; stroke-width: 0px;"/>
+    <path d="M121.51,71.97c0,6.58-2.65,12.53-6.98,16.83-4.3,4.3-10.23,6.98-16.8,6.98h-42.7v-47.58h42.7c13.13,0,23.78,10.65,23.78,23.78Z" style="fill: #b00; stroke-width: 0px;"/>
+    <circle cx="192.55" cy="24.54" r="23.7" style="fill: #b00; stroke-width: 0px;"/>
+  </g>
+</svg>

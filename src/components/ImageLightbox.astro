@@ -1,0 +1,13 @@
+---
+import ImageLightboxDialog from './ImageLightboxDialog.astro';
+---
+<ImageLightboxDialog/>
+<script>
+  import {setupScientificImageLightbox} from '../project/scientific-image-lightbox.js';
+  setupScientificImageLightbox(document.querySelector('#image-lightbox'), document.querySelector('main'));
+</script>
+<style is:global>
+  [data-lightbox-trigger]{cursor:zoom-in}
+  [data-lightbox-overlay]{pointer-events:none}
+  [data-lightbox-trigger]:focus-visible{outline-offset:-3px}
+</style>

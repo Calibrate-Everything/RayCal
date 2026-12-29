@@ -1,0 +1,59 @@
+/* Use real text for the wordmark; a solid foreground remains the default
+   for readers or renderers without gradient clipping. */
+:root, .opening {
+  --ink-a: color-mix(in srgb, #DB5087 67%, var(--ink-paper,var(--fg)));
+  --ink-b: color-mix(in srgb, #9B60DB 67%, var(--ink-paper,var(--fg)));
+  --ink-c: color-mix(in srgb, #586CDA 67%, var(--ink-paper,var(--fg)));
+  --ink-d: color-mix(in srgb, #328EC1 67%, var(--ink-paper,var(--fg)));
+  --ink-e: color-mix(in srgb, #23A898 67%, var(--ink-paper,var(--fg)));
+  --ink-f: color-mix(in srgb, #71B858 67%, var(--ink-paper,var(--fg)));
+  --ink-g: color-mix(in srgb, #D3B043 67%, var(--ink-paper,var(--fg)));
+  --ink-h: color-mix(in srgb, #EE8850 67%, var(--ink-paper,var(--fg)));
+}
+.opening {--ink-paper: white}
+.opening-brand .raycal-word {text-shadow:none;filter:drop-shadow(0 1px 2px #071311)}
+@property --ray-phase { syntax:"<percentage>";inherits:false;initial-value:0% }
+@supports (background-clip:text) and (color:color-mix(in srgb,red,blue)) {
+  .raycal-word, .raycal-series::after {
+    --ray-phase:0%;
+    /* Offset the stops, not a rasterized background tile: one repeat is one full turn. */
+    background-image:repeating-linear-gradient(90deg,var(--ink-a) calc(var(--ray-phase) + 0.0%), var(--ink-b) calc(var(--ray-phase) + 12.5%), var(--ink-c) calc(var(--ray-phase) + 25.0%), var(--ink-d) calc(var(--ray-phase) + 37.5%), var(--ink-e) calc(var(--ray-phase) + 50.0%), var(--ink-f) calc(var(--ray-phase) + 62.5%), var(--ink-g) calc(var(--ray-phase) + 75.0%), var(--ink-h) calc(var(--ray-phase) + 87.5%), var(--ink-a) calc(var(--ray-phase) + 100.0%));
+  }
+  .raycal-series::after {
+    content:""; position:absolute; inset:0; border-radius:inherit;
+  }
+  .raycal-word {
+    background-clip:text;
+    -webkit-background-clip:text;
+    color:transparent;
+    -webkit-text-fill-color:transparent;
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    .raycal-word {animation:raycal-ink-travel 12s linear infinite}
+    :is(.vo, .quant) .raycal-word, .raycal-series::after {
+      animation:raycal-ink-travel 7s linear infinite reverse;
+    }
+    :is(.vo-swatch, .quant-key i).raycal-series::after {animation-duration:4s}
+    .sr-only .raycal-word {animation:none}
+  }
+}
+@keyframes raycal-ink-travel {from{--ray-phase:0%}to{--ray-phase:-100%}}
+.raycal-word::selection {background:Highlight;color:HighlightText;-webkit-text-fill-color:HighlightText}
+@media(forced-colors:active), print {
+  .raycal-word {background:none;color:inherit;-webkit-text-fill-color:currentColor;animation:none}
+}
+
+.quant-key i.raycal-series {position:relative;width:1.65rem}
+@keyframes raycal-stop {
+  0%,100% {stop-color:var(--ink-a)} 12.5% {stop-color:var(--ink-b)}
+  25% {stop-color:var(--ink-c)} 37.5% {stop-color:var(--ink-d)}
+  50% {stop-color:var(--ink-e)} 62.5% {stop-color:var(--ink-f)}
+  75% {stop-color:var(--ink-g)} 87.5% {stop-color:var(--ink-h)}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .raycal-stop {animation:raycal-stop 7s linear calc(var(--phase) * 7s) infinite reverse}
+}
+@media(forced-colors:active), print {
+  .raycal-series::after {display:none}
+  .raycal-stop {animation:none}
+}

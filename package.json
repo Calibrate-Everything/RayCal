@@ -1,0 +1,21 @@
+{
+  "name": "raycal-project-page",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/react": "5.0.5",
+    "astro": "6.3.7",
+    "hls.js": "1.7.5",
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
+    "three": "0.182.0"
+  },
+  "devDependencies": {
+    "playwright": "1.60.0"
+  }
+}

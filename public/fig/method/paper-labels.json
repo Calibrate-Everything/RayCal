@@ -1,0 +1,410 @@
+[
+  {
+    "text": "RayCal",
+    "x": 1069.5,
+    "y": 86.6,
+    "size": 42.0,
+    "width": 135.0,
+    "italic": false
+  },
+  {
+    "text": "Bundle Adjustment",
+    "x": 1377.0,
+    "y": 156.4,
+    "size": 34.0,
+    "width": 282.0,
+    "italic": false
+  },
+  {
+    "text": "Input",
+    "x": 161.0,
+    "y": 96.6,
+    "size": 42.0,
+    "width": 100.0,
+    "italic": false
+  },
+  {
+    "text": "Video",
+    "x": 162.0,
+    "y": 845.4,
+    "size": 25.0,
+    "width": 62.0,
+    "italic": false
+  },
+  {
+    "text": "Correspondence",
+    "x": 514.5,
+    "y": 161.4,
+    "size": 34.0,
+    "width": 237.0,
+    "italic": false
+  },
+  {
+    "text": "Frontend",
+    "x": 514.5,
+    "y": 197.4,
+    "size": 34.0,
+    "width": 135.0,
+    "italic": false
+  },
+  {
+    "text": "2D Tracking · Optical Flow",
+    "x": 515.0,
+    "y": 491.6,
+    "size": 20.0,
+    "width": 234.0,
+    "italic": false
+  },
+  {
+    "text": "Tracks & Covariance",
+    "x": 812.0,
+    "y": 478.0,
+    "size": 23.0,
+    "width": 210.0,
+    "italic": false
+  },
+  {
+    "text": "Progressive Retracking",
+    "x": 720.0,
+    "y": 645.4,
+    "size": 34.0,
+    "width": 338.0,
+    "italic": false
+  },
+  {
+    "text": "Resample Pinhole Video",
+    "x": 719.5,
+    "y": 829.2,
+    "size": 22.0,
+    "width": 227.0,
+    "italic": false
+  },
+  {
+    "text": "Iterative Track",
+    "x": 1233.0,
+    "y": 213.0,
+    "size": 32.0,
+    "width": 206.0,
+    "italic": false
+  },
+  {
+    "text": "Admission",
+    "x": 1232.0,
+    "y": 247.0,
+    "size": 32.0,
+    "width": 144.0,
+    "italic": false
+  },
+  {
+    "text": "Track",
+    "x": 1062.5,
+    "y": 318.4,
+    "size": 25.0,
+    "width": 63.0,
+    "italic": false
+  },
+  {
+    "text": "Pool",
+    "x": 1062.5,
+    "y": 346.4,
+    "size": 25.0,
+    "width": 47.0,
+    "italic": false
+  },
+  {
+    "text": "Joint",
+    "x": 1624.5,
+    "y": 213.0,
+    "size": 32.0,
+    "width": 69.0,
+    "italic": false
+  },
+  {
+    "text": "Optimization",
+    "x": 1624.5,
+    "y": 247.0,
+    "size": 32.0,
+    "width": 181.0,
+    "italic": false
+  },
+  {
+    "text": "LM · Schur",
+    "x": 1624.5,
+    "y": 437.4,
+    "size": 21.0,
+    "width": 105.0,
+    "italic": false
+  },
+  {
+    "text": "Initial Ray Maps",
+    "x": 1142.0,
+    "y": 510.0,
+    "size": 23.0,
+    "width": 166.0,
+    "italic": false
+  },
+  {
+    "text": "r",
+    "x": 1038.0,
+    "y": 571.6,
+    "size": 20.0,
+    "width": 8.0,
+    "italic": true
+  },
+  {
+    "text": "θ",
+    "x": 1045.5,
+    "y": 577.8,
+    "size": 14.0,
+    "width": 7.0,
+    "italic": true
+  },
+  {
+    "text": "0",
+    "x": 1051.5,
+    "y": 580.8,
+    "size": 10.0,
+    "width": 5.0,
+    "italic": false
+  },
+  {
+    "text": "(0)",
+    "x": 1062.0,
+    "y": 564.8,
+    "size": 14.0,
+    "width": 16.0,
+    "italic": false
+  },
+  {
+    "text": "r",
+    "x": 1108.0,
+    "y": 571.6,
+    "size": 20.0,
+    "width": 8.0,
+    "italic": true
+  },
+  {
+    "text": "θ",
+    "x": 1115.5,
+    "y": 577.8,
+    "size": 14.0,
+    "width": 7.0,
+    "italic": true
+  },
+  {
+    "text": "1",
+    "x": 1121.5,
+    "y": 580.8,
+    "size": 10.0,
+    "width": 5.0,
+    "italic": false
+  },
+  {
+    "text": "(0)",
+    "x": 1132.0,
+    "y": 564.8,
+    "size": 14.0,
+    "width": 16.0,
+    "italic": false
+  },
+  {
+    "text": "r",
+    "x": 1178.0,
+    "y": 571.6,
+    "size": 20.0,
+    "width": 8.0,
+    "italic": true
+  },
+  {
+    "text": "θ",
+    "x": 1185.5,
+    "y": 577.8,
+    "size": 14.0,
+    "width": 7.0,
+    "italic": true
+  },
+  {
+    "text": "2",
+    "x": 1191.5,
+    "y": 580.8,
+    "size": 10.0,
+    "width": 5.0,
+    "italic": false
+  },
+  {
+    "text": "(0)",
+    "x": 1202.0,
+    "y": 564.8,
+    "size": 14.0,
+    "width": 16.0,
+    "italic": false
+  },
+  {
+    "text": "…",
+    "x": 1247.0,
+    "y": 555.8,
+    "size": 28.0,
+    "width": 28.0,
+    "italic": false
+  },
+  {
+    "text": "Ray Map",
+    "x": 1134.5,
+    "y": 657.8,
+    "size": 28.0,
+    "width": 111.0,
+    "italic": false
+  },
+  {
+    "text": "r",
+    "x": 1121.5,
+    "y": 811.2,
+    "size": 22.0,
+    "width": 9.0,
+    "italic": true
+  },
+  {
+    "text": "θ",
+    "x": 1129.0,
+    "y": 817.6,
+    "size": 15.0,
+    "width": 8.0,
+    "italic": false
+  },
+  {
+    "text": "(k)",
+    "x": 1142.5,
+    "y": 803.6,
+    "size": 15.0,
+    "width": 19.0,
+    "italic": false
+  },
+  {
+    "text": "Pose",
+    "x": 1361.0,
+    "y": 657.8,
+    "size": 28.0,
+    "width": 54.0,
+    "italic": false
+  },
+  {
+    "text": "R",
+    "x": 1346.0,
+    "y": 811.2,
+    "size": 22.0,
+    "width": 16.0,
+    "italic": false
+  },
+  {
+    "text": "t",
+    "x": 1356.5,
+    "y": 817.6,
+    "size": 15.0,
+    "width": 5.0,
+    "italic": false
+  },
+  {
+    "text": ", c",
+    "x": 1369.5,
+    "y": 811.2,
+    "size": 22.0,
+    "width": 21.0,
+    "italic": false
+  },
+  {
+    "text": "t",
+    "x": 1382.5,
+    "y": 817.6,
+    "size": 15.0,
+    "width": 5.0,
+    "italic": false
+  },
+  {
+    "text": "Landmark",
+    "x": 1604.5,
+    "y": 657.8,
+    "size": 28.0,
+    "width": 129.0,
+    "italic": false
+  },
+  {
+    "text": "X(η",
+    "x": 1598.0,
+    "y": 811.2,
+    "size": 22.0,
+    "width": 36.0,
+    "italic": false
+  },
+  {
+    "text": "j",
+    "x": 1618.5,
+    "y": 817.6,
+    "size": 15.0,
+    "width": 5.0,
+    "italic": false
+  },
+  {
+    "text": ")",
+    "x": 1624.5,
+    "y": 811.2,
+    "size": 22.0,
+    "width": 7.0,
+    "italic": false
+  },
+  {
+    "text": "Output",
+    "x": 1962.5,
+    "y": 96.6,
+    "size": 42.0,
+    "width": 131.0,
+    "italic": false
+  },
+  {
+    "text": "Ray Map",
+    "x": 1962.5,
+    "y": 336.4,
+    "size": 25.0,
+    "width": 99.0,
+    "italic": false
+  },
+  {
+    "text": "Support",
+    "x": 1963.0,
+    "y": 577.4,
+    "size": 25.0,
+    "width": 88.0,
+    "italic": false
+  },
+  {
+    "text": "Mask",
+    "x": 1963.0,
+    "y": 818.4,
+    "size": 25.0,
+    "width": 60.0,
+    "italic": false
+  },
+  {
+    "text": "Updated",
+    "x": 1438.0,
+    "y": 545.6,
+    "size": 24.0,
+    "width": 88.0,
+    "italic": false
+  },
+  {
+    "text": "Geometry",
+    "x": 1438.5,
+    "y": 569.6,
+    "size": 24.0,
+    "width": 103.0,
+    "italic": false
+  },
+  {
+    "text": "Optimize",
+    "x": 1645.5,
+    "y": 545.6,
+    "size": 24.0,
+    "width": 95.0,
+    "italic": false
+  }
+]

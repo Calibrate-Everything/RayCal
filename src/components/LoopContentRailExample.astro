@@ -1,0 +1,40 @@
+---
+import LoopContentRail from './LoopContentRail.astro';
+import LoopContentCard from './LoopContentCard.astro';
+
+interface Props {
+  cyclic?: boolean;
+  single?: boolean;
+}
+const {cyclic = true, single = false} = Astro.props;
+const stops = [
+  {label: 'Harbor', symbol: '⚓', detail: 'Watch the fishing boats return at low tide.'},
+  {label: 'Wetland', symbol: '☘', detail: 'Follow the boardwalk to the heron lookout.'},
+  {label: 'Dunes', symbol: '☀', detail: 'Take the sheltered path behind the beach.'},
+] as const;
+const cards = single ? stops.slice(0, 1) : stops;
+---
+<LoopContentRail label={single ? 'Trail start' : cyclic ? 'Coastal trail stops' : 'Trail itinerary'}
+  labels={cards.map(card => card.label)} {cyclic} class="trail-rail">
+  {cards.map(({label, symbol, detail}, index) => <LoopContentCard {label} {index} total={cards.length}>
+    <div class="trail-note">
+      <b class="symbol" aria-hidden="true">{symbol}</b>
+      <h3>{label}</h3>
+      <p>{detail}</p>
+      <a href={`#${label.toLowerCase()}-notes`}>Read {label.toLowerCase()} notes</a>
+    </div>
+    <div slot="mirror" class="trail-note">
+      <b class="symbol">{symbol}</b>
+      <h3>{label}</h3>
+      <p>{detail}</p>
+      <span class="link-look">Read {label.toLowerCase()} notes</span>
+    </div>
+  </LoopContentCard>)}
+</LoopContentRail>
+<style>
+  .trail-rail { --loop-rail-card-width:18rem }
+  .trail-note { padding:1rem; border:1px solid #8aabac; border-radius:.75rem; background:#e8f3f4; color:#173e45 }
+  .trail-note h3,.trail-note p { margin:.35rem 0 }
+  .trail-note a,.link-look { color:#154f76; text-decoration:underline }
+  .symbol { display:block; font-size:2rem }
+</style>

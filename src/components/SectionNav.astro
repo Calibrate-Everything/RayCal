@@ -1,0 +1,98 @@
+---
+interface Props {
+  destinations: ReadonlyArray<readonly [string, string]>;
+  homeLabel: string;
+  topId?: string;
+  linksId?: string;
+  menuLabel?: string;
+  navLabel?: string;
+}
+const { destinations, homeLabel, topId = 'top', linksId = 'section-links',
+  menuLabel = 'Explore', navLabel = 'Page sections' } = Astro.props;
+---
+<nav class="nav section-nav" data-section-nav aria-label={navLabel}><div class="wrap" data-section-nav-inner>
+<a class="wordmark" data-section-home href={'#'+topId} aria-label={homeLabel}><slot/></a>
+<button type="button" class="menu" data-section-menu aria-expanded="false" aria-controls={linksId}>
+  <span>{menuLabel}</span>
+  <svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3.25 5.75 8 10.25l4.75-4.5"/>
+  </svg>
+</button>
+<div id={linksId} data-section-links>{destinations.map(([id,title])=><a href={'#'+id}>{title}</a>)}</div><slot name="controls"/>
+</div></nav>
+<script>
+for (const nav of document.querySelectorAll('[data-section-nav]')) {
+  const button = nav.querySelector<HTMLButtonElement>('[data-section-menu]')!;
+  const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>('[data-section-links] a'));
+  const sections = links.map(a => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+  const setOpen = (open: boolean) => button.setAttribute('aria-expanded', String(open));
+  const isOpen = () => button.getAttribute('aria-expanded') === 'true';
+  button.addEventListener('click', () => setOpen(!isOpen()));
+  nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('pointerdown', e => { if (!nav.contains(e.target as Node)) setOpen(false); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && isOpen()) { setOpen(false); button.focus(); }
+  });
+  let scheduled = false;
+  function highlight() {
+    scheduled = false;
+    const center = (innerHeight + nav.getBoundingClientRect().height) / 2;
+    sections.forEach((section, i) => {
+      const box = section?.getBoundingClientRect();
+      if (box && box.top <= center && box.bottom >= center) links[i].setAttribute('aria-current', 'location');
+      else links[i].removeAttribute('aria-current');
+    });
+  }
+  function schedule() {
+    if (!scheduled) { scheduled = true; requestAnimationFrame(highlight); }
+  }
+  addEventListener('scroll', schedule, { passive: true });
+  addEventListener('resize', schedule);
+  highlight();
+  // Wide layouts fall back to the menu when the links do not fit on one row
+  // (many destinations, larger system text or wider fonts).
+  const inner = nav.querySelector<HTMLElement>('[data-section-nav-inner]')!;
+  const wide = matchMedia('(min-width: 921px)');
+  function fit() {
+    nav.removeAttribute('data-compact');
+    if (wide.matches && inner.scrollWidth > inner.clientWidth + 1) nav.setAttribute('data-compact', '');
+    else if (isOpen() && wide.matches) setOpen(false);
+  }
+  let fitting = 0;
+  addEventListener('resize', () => { cancelAnimationFrame(fitting); fitting = requestAnimationFrame(fit); });
+  document.fonts?.ready.then(fit);
+  fit();
+}
+</script>
+<style>
+.section-nav{position:sticky;top:0;z-index:25;background:var(--bg,Canvas);border-bottom:1px solid var(--line,GrayText)}
+[data-section-nav-inner]{width:min(1180px,92%);margin-inline:auto;display:flex;align-items:center;gap:1.4rem;height:calc(var(--nav-h,55px) - 1px);justify-content:space-between}
+.section-nav a{text-decoration:none;color:var(--fg,CanvasText)}
+.wordmark{font-weight:790;font-size:1.3rem;letter-spacing:-.06em}
+[data-section-links]{display:flex;align-items:center;gap:clamp(.65rem,1.6vw,1.4rem);margin-left:auto}
+[data-section-links] a{white-space:nowrap;font-weight:520;font-size:.85rem;color:var(--muted,CanvasText);padding:.45rem 0}
+[data-section-links] a:hover,[data-section-links] a[aria-current]{color:var(--fg,CanvasText);text-decoration:underline;text-underline-offset:.45em}
+.menu{display:none;align-items:center;gap:.34em;font:inherit;color:inherit;cursor:pointer;padding:.4em .7em}
+@media(max-width:920px){.menu{display:inline-flex;margin-left:auto;font-size:.85rem;border:0;background:transparent}
+[data-section-links]{display:none;position:absolute;top:100%;inset-inline:0;padding:.7rem 4% 1rem;background:var(--bg,Canvas);border-bottom:1px solid var(--line,GrayText);box-shadow:var(--shadow);grid-template-columns:repeat(2,minmax(0,1fr))}
+.menu[aria-expanded=true]+[data-section-links]{display:grid}
+[data-section-links] a{padding:.6rem 0}}
+/* Same menu when the links overflow a wide row (set by the script above). */
+.section-nav[data-compact] .menu{display:inline-flex;margin-left:auto;font-size:.85rem;border:0;background:transparent}
+.section-nav[data-compact] [data-section-links]{display:none;position:absolute;top:100%;inset-inline:0;padding:.7rem 4% 1rem;background:var(--bg,Canvas);border-bottom:1px solid var(--line,GrayText);box-shadow:var(--shadow);grid-template-columns:repeat(3,minmax(0,1fr))}
+.section-nav[data-compact] .menu[aria-expanded=true]+[data-section-links]{display:grid}
+.section-nav[data-compact] [data-section-links] a{padding:.6rem 0}
+@media(max-width:760px){[data-section-nav-inner]{gap:.65rem;height:calc(var(--nav-h,49px) - 1px)}}
+/* Keep a solid surface unless the browser can actually composite the backdrop. */
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .section-nav{
+    background:color-mix(in srgb,var(--bg,Canvas) 48%,transparent);
+    -webkit-backdrop-filter:blur(8px) saturate(115%);backdrop-filter:blur(8px) saturate(115%);
+    border-color:color-mix(in srgb,var(--fg,CanvasText) 10%,transparent);
+  }
+  [data-section-links] a{color:var(--fg,CanvasText)}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){
+  .section-nav{background:var(--bg,Canvas);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+}
+</style>

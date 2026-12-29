@@ -1,0 +1,102 @@
+---
+import SiteShellHead from '../../../../../src/components/SiteShellHead.astro';
+import SectionNav from '../../../../../src/components/SectionNav.astro';
+import Theme from '../../../../../src/components/Theme.astro';
+import ReadingProgress from '../../../../../src/components/ReadingProgress.astro';
+import SiteFooter from '../../../../../src/components/SiteFooter.astro';
+import BackToTop from '../../../../../src/components/BackToTop.astro';
+import SectionArrival from '../../../../../src/components/SectionArrival.astro';
+
+import Clip from '../../../../../src/components/Clip.astro';
+import ResponsiveStill from '../../../../../src/components/ResponsiveStill.astro';
+import ImageLightboxDialog from '../../../../../src/components/ImageLightboxDialog.astro';
+import Rail from '../../../../../src/components/LoopContentRailExample.astro';
+import '../../../../../src/styles/image-theme.css';
+import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {stillFromManifest,clipFromManifest} from '../../../../../src/lib/media-manifest';
+const manifest = JSON.parse(readFileSync(join(process.env.DEMO_MEDIA_ROOT!, 'demo-media/manifest.json'),'utf8'));
+const url = (p:string) => import.meta.env.BASE_URL.replace(/\/$/,'')+p;
+const still = stillFromManifest(manifest,'still',url,640);
+const motion = clipFromManifest(manifest,{poster:'poster',mp4:'motion'},url);
+const theme = { storageKey: 'field-notes-theme', defaultTheme: 'device', changeEvent: 'field-notes-palette' } as const;
+const sections = [['map', 'Map'], ['journal', 'Journal'], ['references', 'References']] as const;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>Field Notes</title>
+    <SiteShellHead theme={theme}/>
+  </head>
+  <body id="welcome">
+    <a class="skip" href="#map">Skip to map</a>
+    <ReadingProgress/>
+    <SectionNav destinations={sections} topId="welcome" linksId="field-links" navLabel="Field notes sections"
+                menuLabel="Browse" homeLabel="Field Notes, back to top">
+      <span>Field Notes</span>
+      <Theme slot="controls" config={theme} id="field-theme"/>
+    </SectionNav>
+    <header><h1 data-arrival>Sketches of a Wetland</h1></header>
+    <main>
+      <section id="map">
+        <h2 data-arrival>Map</h2>
+        <p data-arrival-lead>Select the image to inspect its original resolution. Switch theme to see the default image treatment.</p>
+        <button id="inspect" aria-label="Enlarge the calibration chart" aria-haspopup="dialog"><ResponsiveStill media={still} alt="Synthetic calibration chart" sizes="(max-width: 500px) 70vw, 460px"/></button>
+      </section>
+      <section id="journal">
+        <h2 data-arrival>Journal</h2>
+        <p data-arrival-lead>Circle through three coastal observation cards.</p><Rail/><p id="harbor-notes">Harbor notes: watch the tide.</p><p id="wetland-notes">Wetland notes: follow the boardwalk.</p><p id="dunes-notes">Dunes notes: stay on the path.</p>
+      </section>
+      <section id="references">
+        <h2 data-arrival>References</h2>
+        <p data-arrival-lead>A synthetic sample for comparing adaptive playback and manual resolution.</p><Clip media={motion} title="Synthetic field recording" quality/>
+      </section>
+    </main>
+    <ImageLightboxDialog/>
+    <SiteFooter id="notes-footer" copyright="© Field Notes" source={{label:"Video: field recordings",href:"#references"}} links={[{label:"Journal",href:"#journal"}]}/>
+    <BackToTop topId="welcome" stopAt="notes-footer"/>
+    <SectionArrival/>
+    <script>
+      import {setupImageLightbox} from '../../../../../src/lib/site/image-lightbox.js';
+      import {describeResponsiveStill} from '../../../../../src/lib/site/responsive-still.js';
+      const button=document.querySelector<HTMLButtonElement>('#inspect')!;
+      const box=setupImageLightbox(document.querySelector('#image-lightbox'));
+      button.onclick=()=>box?.open(describeResponsiveStill(button.querySelector('img')),{opener:button});
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --bg: #f3f9f4; --bg2: #deeddf; --fg: #173222;
+    --muted: #546758; --line: #c0d2c3; --accent: #267248;
+    --ui-fill: var(--bg2); --ui-hover: #c8e0ce;
+    --shadow: 0 4px 16px #0002; color-scheme: light;
+  }
+  :root[data-theme=dark] {
+    --bg: #13251a; --bg2: #22392a; --fg: #edf7ef;
+    --muted: #b0c6b6; --line: #4f6755; --accent: #8ee7aa;
+    --ui-hover: #365141; color-scheme: dark;
+  }
+  @media (prefers-color-scheme:dark) {
+    :root[data-theme=device] {
+      --bg: #13251a; --bg2: #22392a; --fg: #edf7ef;
+      --muted: #b0c6b6; --line: #4f6755; --accent: #8ee7aa;
+      --ui-hover: #365141; color-scheme: dark;
+    }
+  }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 1rem/1.5 system-ui; }
+  body > header, main > section { box-sizing: border-box; min-height: 100vh; padding: 3rem 6vw; }
+  main > section { border-top: 1px solid var(--line); }
+
+  :root {--panel:var(--bg);--sans:system-ui;--mono:monospace;--corner-panel:1rem;--corner-media:.85rem;--corner-circle:50%;--corner-pill:100vmax}
+  .wrap {max-width:75rem;margin:auto}
+  #inspect {padding:0;border:0;cursor:zoom-in;width:min(460px,70vw)}
+  #inspect img,.clip img,.clip video {width:100%;height:auto;display:block}
+  .clip {max-width:40rem}
+  .clip-play {width:100%;padding:0;position:relative}
+  .clip [hidden]{display:none}
+  .clip-play span{position:absolute;inset:45% 0;color:white}
+</style>

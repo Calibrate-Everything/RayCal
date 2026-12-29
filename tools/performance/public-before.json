@@ -1,0 +1,1345 @@
+{
+  "url": "https://ray-cal.github.io/",
+  "date": "2026-12-09T13:46:25.546Z",
+  "browser": "148.0.7778.96",
+  "runs": [
+    {
+      "width": 1440,
+      "height": 920,
+      "network": {
+        "offline": false,
+        "downloadThroughput": 1250000,
+        "uploadThroughput": 625000,
+        "latency": 55
+      },
+      "summary": {
+        "arrival": {
+          "requests": 17,
+          "completed": 17,
+          "wireBytesIncludingPartial": 240362,
+          "completedWireBytes": 240362
+        },
+        "rail": {
+          "requests": 26,
+          "completed": 4,
+          "wireBytesIncludingPartial": 114192,
+          "completedWireBytes": 100675
+        },
+        "chapter": {
+          "requests": 18,
+          "completed": 10,
+          "wireBytesIncludingPartial": 84840,
+          "completedWireBytes": 84840
+        }
+      },
+      "phases": {
+        "arrival": {
+          "finalURL": "https://calibrate-everything.github.io/RayCal/",
+          "loadMs": 4148,
+          "lcpMs": 3116,
+          "title": "RayCal · Camera calibration from video",
+          "finalNavigationStartMs": 745
+        },
+        "rail": [
+          {
+            "file": "ta-erprot-0-1280.mp4",
+            "playing": true,
+            "time": 0
+          }
+        ],
+        "chapter": [
+          {
+            "file": "fisheye-input.mp4",
+            "playing": true,
+            "time": 0
+          }
+        ]
+      },
+      "errors": [],
+      "rows": [
+        {
+          "phase": "arrival",
+          "url": "https://ray-cal.github.io/",
+          "type": "Document",
+          "startMs": 0,
+          "status": 200,
+          "ttfbMs": 742,
+          "encoding": "gzip",
+          "partialEncodedBytes": 0,
+          "endMs": 742,
+          "wireBytes": 652
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/",
+          "type": "Document",
+          "startMs": 745,
+          "status": 200,
+          "ttfbMs": 371,
+          "encoding": "gzip",
+          "partialEncodedBytes": 0,
+          "endMs": 1405,
+          "wireBytes": 54244
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/styles/raycal.css",
+          "type": "Stylesheet",
+          "startMs": 1117,
+          "status": 200,
+          "ttfbMs": 355,
+          "encoding": "gzip",
+          "partialEncodedBytes": 0,
+          "endMs": 1472,
+          "wireBytes": 1296
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/_astro/index.9nTqtdJY.css",
+          "type": "Stylesheet",
+          "startMs": 1117,
+          "status": 200,
+          "ttfbMs": 378,
+          "encoding": "gzip",
+          "partialEncodedBytes": 16355,
+          "endMs": 1767,
+          "wireBytes": 16578
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/media/f001-1280.webp",
+          "type": "Image",
+          "startMs": 1244,
+          "status": 200,
+          "ttfbMs": 514,
+          "encoding": "identity",
+          "partialEncodedBytes": 46631,
+          "endMs": 3841,
+          "wireBytes": 49443
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/organizations/cmu-seal-48.webp",
+          "type": "Image",
+          "startMs": 1244,
+          "status": 200,
+          "ttfbMs": 3064,
+          "encoding": "identity",
+          "partialEncodedBytes": 1839,
+          "endMs": 4342,
+          "wireBytes": 2065
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/organizations/ri.svg",
+          "type": "Image",
+          "startMs": 1244,
+          "status": 200,
+          "ttfbMs": 3376,
+          "encoding": "gzip",
+          "partialEncodedBytes": 0,
+          "endMs": 4620,
+          "wireBytes": 699
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/organizations/airlab.svg",
+          "type": "Image",
+          "startMs": 1244,
+          "status": 200,
+          "ttfbMs": 3377,
+          "encoding": "gzip",
+          "partialEncodedBytes": 0,
+          "endMs": 4622,
+          "wireBytes": 2171
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/organizations/cube-48.webp",
+          "type": "Image",
+          "startMs": 1244,
+          "status": 200,
+          "ttfbMs": 3382,
+          "encoding": "identity",
+          "partialEncodedBytes": 2413,
+          "endMs": 4889,
+          "wireBytes": 2554
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/organizations/starlife.png",
+          "type": "Image",
+          "startMs": 1244,
+          "status": 200,
+          "ttfbMs": 3649,
+          "encoding": "identity",
+          "partialEncodedBytes": 0,
+          "endMs": 4893,
+          "wireBytes": 2713
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/_astro/RayInfluence.astro_astro_type_script_index_0_lang.CtJzYBRy.js",
+          "type": "Script",
+          "startMs": 1258,
+          "status": 200,
+          "ttfbMs": 2634,
+          "encoding": "gzip",
+          "partialEncodedBytes": 2073,
+          "endMs": 3892,
+          "wireBytes": 4885
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/_astro/InlineOptimization.astro_astro_type_script_index_0_lang.fbhhXox2.js",
+          "type": "Script",
+          "startMs": 1259,
+          "status": 200,
+          "ttfbMs": 2698,
+          "encoding": "gzip",
+          "partialEncodedBytes": 5336,
+          "endMs": 3957,
+          "wireBytes": 13772
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/_astro/RayFramework.astro_astro_type_script_index_0_lang.B9F2b9NT.js",
+          "type": "Script",
+          "startMs": 1371,
+          "status": 200,
+          "ttfbMs": 2776,
+          "encoding": "gzip",
+          "partialEncodedBytes": 2430,
+          "endMs": 4147,
+          "wireBytes": 2652
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/_astro/Explorer.astro_astro_type_script_index_0_lang.BhNpDk88.js",
+          "type": "Script",
+          "startMs": 1392,
+          "status": 200,
+          "ttfbMs": 2754,
+          "encoding": "gzip",
+          "partialEncodedBytes": 313,
+          "endMs": 4146,
+          "wireBytes": 582
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/_astro/noto-sans-latin.avyUD5lZ.woff2",
+          "type": "Font",
+          "startMs": 1775,
+          "status": 200,
+          "ttfbMs": 1682,
+          "encoding": "identity",
+          "partialEncodedBytes": 33161,
+          "endMs": 3456,
+          "wireBytes": 36126
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/media/raycal-video-1280.webp",
+          "type": "Image",
+          "startMs": 1791,
+          "status": 200,
+          "ttfbMs": 3195,
+          "encoding": "identity",
+          "partialEncodedBytes": 47620,
+          "endMs": 7899,
+          "wireBytes": 49026
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/_astro/preload-helper.D9oD8Hao.js",
+          "type": "Script",
+          "startMs": 4146,
+          "status": 200,
+          "ttfbMs": 744,
+          "encoding": "gzip",
+          "partialEncodedBytes": 0,
+          "endMs": 4890,
+          "wireBytes": 904
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/gallery/euroc-0/sphere-150.webp",
+          "type": "Image",
+          "startMs": 6415,
+          "status": 200,
+          "ttfbMs": 497,
+          "encoding": "identity",
+          "partialEncodedBytes": 23193,
+          "endMs": 8676,
+          "wireBytes": 23381
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/gallery/tumvi-0/sphere-150.webp",
+          "type": "Image",
+          "startMs": 6416,
+          "status": 200,
+          "ttfbMs": 492,
+          "encoding": "identity",
+          "partialEncodedBytes": 32392,
+          "endMs": 9883,
+          "wireBytes": 32582
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/gallery/kitti-pin-0/sphere-150.webp",
+          "type": "Image",
+          "startMs": 6416,
+          "status": 200,
+          "ttfbMs": 495,
+          "encoding": "identity",
+          "partialEncodedBytes": 20234,
+          "endMs": 10589,
+          "wireBytes": 20379
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/gallery/ta-pinhole-0/sphere-150.webp",
+          "type": "Image",
+          "startMs": 6416,
+          "status": 200,
+          "ttfbMs": 493,
+          "encoding": "identity",
+          "partialEncodedBytes": 24032,
+          "endMs": 15014,
+          "wireBytes": 24333
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/gallery/ta-fisheye-0/sphere-150.webp",
+          "type": "Image",
+          "startMs": 6416,
+          "status": 200,
+          "ttfbMs": 494,
+          "encoding": "identity",
+          "partialEncodedBytes": 13517
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/gallery/ta-erp-0/sphere-150.webp",
+          "type": "Image",
+          "startMs": 6416,
+          "status": 200,
+          "ttfbMs": 2261,
+          "encoding": "identity"
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/gallery/re-pinhole-0/sphere-150.webp",
+          "type": "Image",
+          "startMs": 6416,
+          "status": 200,
+          "ttfbMs": 2748,
+          "encoding": "identity"
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/gallery/re-fisheye-0/sphere-150.webp",
+          "type": "Image",
+          "startMs": 6416,
+          "status": 200,
+          "ttfbMs": 4294,
+          "encoding": "identity"
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/gallery/re-erp-0/sphere-150.webp",
+          "type": "Image",
+          "startMs": 6416,
+          "status": 200,
+          "ttfbMs": 4769,
+          "encoding": "identity"
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/legend/wheel.webp",
+          "type": "Image",
+          "startMs": 6416
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/qualitative/pinhole-stack.webp",
+          "type": "Image",
+          "startMs": 6416
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/qualitative/pinhole-sphere.webp",
+          "type": "Image",
+          "startMs": 6416
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/qualitative/pinhole-base.webp",
+          "type": "Image",
+          "startMs": 6416
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/qualitative/pinhole-ours.webp",
+          "type": "Image",
+          "startMs": 6416
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/qualitative/pinhole-support.webp",
+          "type": "Image",
+          "startMs": 6416
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/media/web-ski-1280.webp",
+          "type": "Image",
+          "startMs": 6421
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/media/wv-commons-07-n06-syn-1280.webp",
+          "type": "Image",
+          "startMs": 6421
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/media/web-drone-1280.webp",
+          "type": "Image",
+          "startMs": 6422
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/media/wv-pexels-4913623-s0-syn-1280.webp",
+          "type": "Image",
+          "startMs": 6422
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/media/wv-pexels-15528796-s1-syn-1280.webp",
+          "type": "Image",
+          "startMs": 6422
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/media/kitti-pin-0-1280.webp",
+          "type": "Image",
+          "startMs": 6422
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/media/dist-c019-1-1280.webp",
+          "type": "Image",
+          "startMs": 6422
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/media/ta-erprot-0-1280.webp",
+          "type": "Image",
+          "startMs": 6422
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/media/dist-c023-1-1280.webp",
+          "type": "Image",
+          "startMs": 6422
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/media/dist-c016-0-1280.webp",
+          "type": "Image",
+          "startMs": 6422
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/media/ta-erprot-0-1280.mp4",
+          "type": "Media",
+          "startMs": 6534,
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/method/figure-mask.webp",
+          "type": "Image",
+          "startMs": 10923
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/method/paper-art.webp",
+          "type": "Image",
+          "startMs": 10923
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/_astro/explorer.BF5BBVaD.js",
+          "type": "Script",
+          "startMs": 10930,
+          "status": 200,
+          "ttfbMs": 561,
+          "encoding": "gzip",
+          "partialEncodedBytes": 3364,
+          "endMs": 11491,
+          "wireBytes": 4460
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/method-figure2/c019-input.webp",
+          "type": "Image",
+          "startMs": 10940
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/method-figure2/erp-input.webp",
+          "type": "Image",
+          "startMs": 10946
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/_astro/MethodCameraClips.C7_Qabvk.js",
+          "type": "Script",
+          "startMs": 10947,
+          "status": 200,
+          "ttfbMs": 544,
+          "encoding": "gzip",
+          "partialEncodedBytes": 806,
+          "endMs": 11491,
+          "wireBytes": 956
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/_astro/client.BHET4vKv.js",
+          "type": "Script",
+          "startMs": 10947,
+          "status": 200,
+          "ttfbMs": 3286,
+          "encoding": "gzip",
+          "partialEncodedBytes": 58111,
+          "endMs": 14233,
+          "wireBytes": 58271
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/_astro/jsx-runtime.u17CrQMm.js",
+          "type": "Script",
+          "startMs": 11492,
+          "status": 200,
+          "ttfbMs": 2742,
+          "encoding": "gzip",
+          "partialEncodedBytes": 315,
+          "endMs": 14233,
+          "wireBytes": 639
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/_astro/index.BzTowqF9.js",
+          "type": "Script",
+          "startMs": 11492,
+          "status": 200,
+          "ttfbMs": 2832,
+          "encoding": "gzip",
+          "partialEncodedBytes": 2936,
+          "endMs": 14323,
+          "wireBytes": 3095
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/_astro/MethodDeck.B6-VBFjz.js",
+          "type": "Script",
+          "startMs": 11492,
+          "status": 200,
+          "ttfbMs": 3001,
+          "encoding": "gzip",
+          "partialEncodedBytes": 2114,
+          "endMs": 14493,
+          "wireBytes": 2314
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/explorer/featured.json",
+          "type": "Fetch",
+          "startMs": 11492,
+          "status": 200,
+          "ttfbMs": 509,
+          "encoding": "gzip",
+          "partialEncodedBytes": 5188,
+          "endMs": 14607,
+          "wireBytes": 5362
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/explorer/spheres/index.json",
+          "type": "Fetch",
+          "startMs": 11492,
+          "status": 200,
+          "ttfbMs": 513,
+          "encoding": "gzip",
+          "partialEncodedBytes": 6379,
+          "endMs": 14790,
+          "wireBytes": 6552
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/explorer/videos/index.json",
+          "type": "Fetch",
+          "startMs": 11492,
+          "status": 200,
+          "ttfbMs": 512,
+          "encoding": "gzip",
+          "partialEncodedBytes": 1218,
+          "endMs": 14838,
+          "wireBytes": 1545
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/_astro/index.CAcTmwjI.js",
+          "type": "Script",
+          "startMs": 14234,
+          "status": 200,
+          "ttfbMs": 653,
+          "encoding": "gzip",
+          "partialEncodedBytes": 1399,
+          "endMs": 14886,
+          "wireBytes": 1646
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/_astro/sphere-viewer.BQzlCAlS.js",
+          "type": "Script",
+          "startMs": 14844
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/explorer/videos/dist-c009-0.mp4",
+          "type": "Media",
+          "startMs": 14844
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/method-figure2/fisheye-input.webp",
+          "type": "Image",
+          "startMs": 14897,
+          "status": 200,
+          "ttfbMs": 449,
+          "encoding": "identity",
+          "partialEncodedBytes": 0
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/method-figure2/fisheye-input.mp4",
+          "type": "Media",
+          "startMs": 14897
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "network": {
+        "offline": false,
+        "downloadThroughput": 1250000,
+        "uploadThroughput": 625000,
+        "latency": 55
+      },
+      "summary": {
+        "arrival": {
+          "requests": 22,
+          "completed": 22,
+          "wireBytesIncludingPartial": 309800,
+          "completedWireBytes": 309800
+        },
+        "rail": {
+          "requests": 27,
+          "completed": 5,
+          "wireBytesIncludingPartial": 191938,
+          "completedWireBytes": 161773
+        },
+        "chapter": {
+          "requests": 19,
+          "completed": 10,
+          "wireBytesIncludingPartial": 84991,
+          "completedWireBytes": 84991
+        }
+      },
+      "phases": {
+        "arrival": {
+          "finalURL": "https://calibrate-everything.github.io/RayCal/",
+          "loadMs": 1086,
+          "lcpMs": 672,
+          "title": "RayCal · Camera calibration from video",
+          "finalNavigationStartMs": 336
+        },
+        "rail": [
+          {
+            "file": "ta-erprot-0-640.mp4",
+            "playing": true,
+            "time": 0
+          }
+        ],
+        "chapter": [
+          {
+            "file": "fisheye-input.mp4",
+            "playing": true,
+            "time": 0
+          }
+        ]
+      },
+      "errors": [],
+      "rows": [
+        {
+          "phase": "arrival",
+          "url": "https://ray-cal.github.io/",
+          "type": "Document",
+          "startMs": 0,
+          "status": 200,
+          "ttfbMs": 333,
+          "encoding": "gzip",
+          "partialEncodedBytes": 0,
+          "endMs": 333,
+          "wireBytes": 651
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/",
+          "type": "Document",
+          "startMs": 336,
+          "status": 200,
+          "ttfbMs": 138,
+          "encoding": "gzip",
+          "partialEncodedBytes": 0,
+          "endMs": 931,
+          "wireBytes": 54194
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/styles/raycal.css",
+          "type": "Stylesheet",
+          "startMs": 475,
+          "status": 200,
+          "ttfbMs": 425,
+          "encoding": "gzip",
+          "partialEncodedBytes": 0,
+          "endMs": 900,
+          "wireBytes": 1271
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/_astro/index.9nTqtdJY.css",
+          "type": "Stylesheet",
+          "startMs": 475,
+          "status": 200,
+          "ttfbMs": 429,
+          "encoding": "gzip",
+          "partialEncodedBytes": 0,
+          "endMs": 950,
+          "wireBytes": 16490
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/media/f001-640.webp",
+          "type": "Image",
+          "startMs": 477,
+          "status": 200,
+          "ttfbMs": 429,
+          "encoding": "identity",
+          "partialEncodedBytes": 0,
+          "endMs": 951,
+          "wireBytes": 16514
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/organizations/cmu-seal-48.webp",
+          "type": "Image",
+          "startMs": 477,
+          "status": 200,
+          "ttfbMs": 594,
+          "encoding": "identity",
+          "partialEncodedBytes": 0,
+          "endMs": 1074,
+          "wireBytes": 2112
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/organizations/ri.svg",
+          "type": "Image",
+          "startMs": 477,
+          "status": 200,
+          "ttfbMs": 604,
+          "encoding": "gzip",
+          "partialEncodedBytes": 0,
+          "endMs": 1081,
+          "wireBytes": 588
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/organizations/airlab.svg",
+          "type": "Image",
+          "startMs": 477,
+          "status": 200,
+          "ttfbMs": 596,
+          "encoding": "gzip",
+          "partialEncodedBytes": 1979,
+          "endMs": 1076,
+          "wireBytes": 2192
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/organizations/cube-48.webp",
+          "type": "Image",
+          "startMs": 477,
+          "status": 200,
+          "ttfbMs": 592,
+          "encoding": "identity",
+          "partialEncodedBytes": 0,
+          "endMs": 1070,
+          "wireBytes": 2562
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/organizations/starlife.png",
+          "type": "Image",
+          "startMs": 477,
+          "status": 200,
+          "ttfbMs": 590,
+          "encoding": "identity",
+          "partialEncodedBytes": 0,
+          "endMs": 1068,
+          "wireBytes": 2616
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/_astro/RayInfluence.astro_astro_type_script_index_0_lang.CtJzYBRy.js",
+          "type": "Script",
+          "startMs": 497,
+          "status": 200,
+          "ttfbMs": 426,
+          "encoding": "gzip",
+          "partialEncodedBytes": 0,
+          "endMs": 923,
+          "wireBytes": 5069
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/_astro/InlineOptimization.astro_astro_type_script_index_0_lang.fbhhXox2.js",
+          "type": "Script",
+          "startMs": 497,
+          "status": 200,
+          "ttfbMs": 451,
+          "encoding": "gzip",
+          "partialEncodedBytes": 0,
+          "endMs": 948,
+          "wireBytes": 13664
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/_astro/RayFramework.astro_astro_type_script_index_0_lang.B9F2b9NT.js",
+          "type": "Script",
+          "startMs": 584,
+          "status": 200,
+          "ttfbMs": 328,
+          "encoding": "gzip",
+          "partialEncodedBytes": 0,
+          "endMs": 912,
+          "wireBytes": 2555
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/_astro/Explorer.astro_astro_type_script_index_0_lang.BhNpDk88.js",
+          "type": "Script",
+          "startMs": 926,
+          "status": 200,
+          "ttfbMs": 111,
+          "encoding": "gzip",
+          "partialEncodedBytes": 0,
+          "endMs": 1037,
+          "wireBytes": 674
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/_astro/noto-sans-latin.avyUD5lZ.woff2",
+          "type": "Font",
+          "startMs": 958,
+          "status": 200,
+          "ttfbMs": 456,
+          "encoding": "identity",
+          "partialEncodedBytes": 31841,
+          "endMs": 1414,
+          "wireBytes": 36059
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/media/raycal-video-640.webp",
+          "type": "Image",
+          "startMs": 980,
+          "status": 200,
+          "ttfbMs": 447,
+          "encoding": "identity",
+          "partialEncodedBytes": 15994,
+          "endMs": 1593,
+          "wireBytes": 17400
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/gallery/euroc-0/sphere-150.webp",
+          "type": "Image",
+          "startMs": 1000,
+          "status": 200,
+          "ttfbMs": 395,
+          "encoding": "identity",
+          "partialEncodedBytes": 0,
+          "endMs": 1422,
+          "wireBytes": 23375
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/gallery/tumvi-0/sphere-150.webp",
+          "type": "Image",
+          "startMs": 1000,
+          "status": 200,
+          "ttfbMs": 699,
+          "encoding": "identity",
+          "partialEncodedBytes": 28174,
+          "endMs": 1836,
+          "wireBytes": 32652
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/gallery/kitti-pin-0/sphere-150.webp",
+          "type": "Image",
+          "startMs": 1000,
+          "status": 200,
+          "ttfbMs": 701,
+          "encoding": "identity",
+          "partialEncodedBytes": 17964,
+          "endMs": 1868,
+          "wireBytes": 20384
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/gallery/ta-pinhole-0/sphere-150.webp",
+          "type": "Image",
+          "startMs": 1000,
+          "status": 200,
+          "ttfbMs": 595,
+          "encoding": "identity",
+          "partialEncodedBytes": 23969,
+          "endMs": 1821,
+          "wireBytes": 24228
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/gallery/ta-fisheye-0/sphere-150.webp",
+          "type": "Image",
+          "startMs": 1000,
+          "status": 200,
+          "ttfbMs": 701,
+          "encoding": "identity",
+          "partialEncodedBytes": 33435,
+          "endMs": 2156,
+          "wireBytes": 33567
+        },
+        {
+          "phase": "arrival",
+          "url": "https://calibrate-everything.github.io/RayCal/_astro/preload-helper.D9oD8Hao.js",
+          "type": "Script",
+          "startMs": 1037,
+          "status": 200,
+          "ttfbMs": 355,
+          "encoding": "gzip",
+          "partialEncodedBytes": 0,
+          "endMs": 1392,
+          "wireBytes": 983
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/gallery/ta-erp-0/sphere-150.webp",
+          "type": "Image",
+          "startMs": 2937,
+          "status": 200,
+          "ttfbMs": 117,
+          "encoding": "identity",
+          "partialEncodedBytes": 33911,
+          "endMs": 3470,
+          "wireBytes": 36723
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/gallery/re-pinhole-0/sphere-150.webp",
+          "type": "Image",
+          "startMs": 2937,
+          "status": 200,
+          "ttfbMs": 237,
+          "encoding": "identity",
+          "partialEncodedBytes": 22233,
+          "endMs": 3778,
+          "wireBytes": 24260
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/gallery/re-fisheye-0/sphere-150.webp",
+          "type": "Image",
+          "startMs": 2937,
+          "status": 200,
+          "ttfbMs": 240,
+          "encoding": "identity",
+          "partialEncodedBytes": 33426,
+          "endMs": 4429,
+          "wireBytes": 33604
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/gallery/re-erp-0/sphere-150.webp",
+          "type": "Image",
+          "startMs": 2937,
+          "status": 200,
+          "ttfbMs": 238,
+          "encoding": "identity",
+          "partialEncodedBytes": 36478,
+          "endMs": 5341,
+          "wireBytes": 36632
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/legend/wheel.webp",
+          "type": "Image",
+          "startMs": 2937,
+          "status": 200,
+          "ttfbMs": 835,
+          "encoding": "identity",
+          "partialEncodedBytes": 30278,
+          "endMs": 6753,
+          "wireBytes": 30554
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/qualitative/pinhole-stack.webp",
+          "type": "Image",
+          "startMs": 2937,
+          "status": 200,
+          "ttfbMs": 836,
+          "encoding": "identity",
+          "partialEncodedBytes": 30165
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/qualitative/pinhole-sphere.webp",
+          "type": "Image",
+          "startMs": 2937,
+          "status": 200,
+          "ttfbMs": 1078,
+          "encoding": "identity"
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/qualitative/pinhole-base.webp",
+          "type": "Image",
+          "startMs": 2937,
+          "status": 200,
+          "ttfbMs": 1281,
+          "encoding": "identity"
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/qualitative/pinhole-ours.webp",
+          "type": "Image",
+          "startMs": 2937,
+          "status": 200,
+          "ttfbMs": 1979,
+          "encoding": "identity"
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/media/wv-pexels-20492686-s0-real-640.webp",
+          "type": "Image",
+          "startMs": 2943,
+          "status": 200,
+          "ttfbMs": 2912,
+          "encoding": "identity"
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/media/wv-nm-5772739-s1-syn-640.webp",
+          "type": "Image",
+          "startMs": 2944,
+          "status": 200,
+          "ttfbMs": 4238,
+          "encoding": "identity"
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/media/web-ski-640.webp",
+          "type": "Image",
+          "startMs": 2944
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/media/wv-commons-07-n06-syn-640.webp",
+          "type": "Image",
+          "startMs": 2944
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/media/web-drone-640.webp",
+          "type": "Image",
+          "startMs": 2944
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/media/wv-pexels-4913623-s0-syn-640.webp",
+          "type": "Image",
+          "startMs": 2944
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/media/wv-pexels-15528796-s1-syn-640.webp",
+          "type": "Image",
+          "startMs": 2944
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/media/euroc-0-640.webp",
+          "type": "Image",
+          "startMs": 2944
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/media/tumvi-0-640.webp",
+          "type": "Image",
+          "startMs": 2944
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/media/kitti-pin-0-640.webp",
+          "type": "Image",
+          "startMs": 2944
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/media/dist-c019-1-640.webp",
+          "type": "Image",
+          "startMs": 2944
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/media/ta-erprot-0-640.webp",
+          "type": "Image",
+          "startMs": 2944
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/media/dist-c023-1-640.webp",
+          "type": "Image",
+          "startMs": 2944
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/media/dist-c016-0-640.webp",
+          "type": "Image",
+          "startMs": 2944
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/media/dist-c013-0-640.webp",
+          "type": "Image",
+          "startMs": 2944
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/media/dist-c009-0-640.webp",
+          "type": "Image",
+          "startMs": 2944
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/media/ta-fisheye-0-640.webp",
+          "type": "Image",
+          "startMs": 2944
+        },
+        {
+          "phase": "rail",
+          "url": "https://calibrate-everything.github.io/RayCal/media/ta-erprot-0-640.mp4",
+          "type": "Media",
+          "startMs": 3056,
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/qualitative/pinhole-support.webp",
+          "type": "Image",
+          "startMs": 7451
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/method/figure-mask.webp",
+          "type": "Image",
+          "startMs": 7452
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/method/paper-art.webp",
+          "type": "Image",
+          "startMs": 7452
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/_astro/explorer.BF5BBVaD.js",
+          "type": "Script",
+          "startMs": 7460,
+          "status": 200,
+          "ttfbMs": 372,
+          "encoding": "gzip",
+          "partialEncodedBytes": 3147,
+          "endMs": 7832,
+          "wireBytes": 4553
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/method-figure2/erp-input.webp",
+          "type": "Image",
+          "startMs": 7514
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/method-figure2/c019-input.webp",
+          "type": "Image",
+          "startMs": 7514
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/_astro/MethodCameraClips.C7_Qabvk.js",
+          "type": "Script",
+          "startMs": 7521,
+          "status": 200,
+          "ttfbMs": 464,
+          "encoding": "gzip",
+          "partialEncodedBytes": 815,
+          "endMs": 7985,
+          "wireBytes": 963
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/_astro/client.BHET4vKv.js",
+          "type": "Script",
+          "startMs": 7521,
+          "status": 200,
+          "ttfbMs": 2973,
+          "encoding": "gzip",
+          "partialEncodedBytes": 58120,
+          "endMs": 10494,
+          "wireBytes": 58296
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/explorer/featured.json",
+          "type": "Fetch",
+          "startMs": 7833,
+          "status": 200,
+          "ttfbMs": 258,
+          "encoding": "gzip",
+          "partialEncodedBytes": 5197,
+          "endMs": 10600,
+          "wireBytes": 5431
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/explorer/spheres/index.json",
+          "type": "Fetch",
+          "startMs": 7833,
+          "status": 200,
+          "ttfbMs": 565,
+          "encoding": "gzip",
+          "partialEncodedBytes": 6370,
+          "endMs": 10728,
+          "wireBytes": 6581
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/explorer/videos/index.json",
+          "type": "Fetch",
+          "startMs": 7833,
+          "status": 200,
+          "ttfbMs": 563,
+          "encoding": "gzip",
+          "partialEncodedBytes": 1218,
+          "endMs": 10757,
+          "wireBytes": 1409
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/_astro/jsx-runtime.u17CrQMm.js",
+          "type": "Script",
+          "startMs": 7985,
+          "status": 200,
+          "ttfbMs": 2779,
+          "encoding": "gzip",
+          "partialEncodedBytes": 315,
+          "endMs": 10757,
+          "wireBytes": 605
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/_astro/index.BzTowqF9.js",
+          "type": "Script",
+          "startMs": 7985,
+          "status": 200,
+          "ttfbMs": 2883,
+          "encoding": "gzip",
+          "partialEncodedBytes": 2936,
+          "endMs": 10868,
+          "wireBytes": 3252
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/_astro/MethodDeck.B6-VBFjz.js",
+          "type": "Script",
+          "startMs": 7985,
+          "status": 200,
+          "ttfbMs": 2933,
+          "encoding": "gzip",
+          "partialEncodedBytes": 2114,
+          "endMs": 10917,
+          "wireBytes": 2271
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/_astro/index.CAcTmwjI.js",
+          "type": "Script",
+          "startMs": 10494,
+          "status": 200,
+          "ttfbMs": 479,
+          "encoding": "gzip",
+          "partialEncodedBytes": 1390,
+          "endMs": 10972,
+          "wireBytes": 1630
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/_astro/sphere-viewer.BQzlCAlS.js",
+          "type": "Script",
+          "startMs": 10763
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/explorer/videos/dist-c009-0.mp4",
+          "type": "Media",
+          "startMs": 10768
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/method-figure2/fisheye-input.webp",
+          "type": "Image",
+          "startMs": 10985,
+          "status": 200,
+          "ttfbMs": 279,
+          "encoding": "identity"
+        },
+        {
+          "phase": "chapter",
+          "url": "https://calibrate-everything.github.io/RayCal/fig/method-figure2/fisheye-input.mp4",
+          "type": "Media",
+          "startMs": 10985
+        }
+      ]
+    }
+  ]
+}

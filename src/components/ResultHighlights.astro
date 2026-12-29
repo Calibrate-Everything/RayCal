@@ -1,0 +1,12 @@
+---
+import BaselineText from './BaselineText.astro';
+import BrandText from './BrandText.astro';
+import { headlineEvidence } from '../lib/quantitative-results';
+const {tangentialFisheye: dist, replicaFisheye: fish, replicaErp: erp} = headlineEvidence;
+---
+<aside class="result-highlights wrap" aria-label="Research highlights">
+  <div class="highlight-feature"><strong class="raycal-word highlight-ink">{dist.errorRatio}×</strong><div><b>Lower angular error on tangential fisheye</b><p><BrandText/>: {dist.raycalMeanDegrees.toFixed(2)}° · <BaselineText text={dist.comparator}/>: {dist.comparatorMeanDegrees.toFixed(2)}°<br/><a href={'#' + dist.rowId}>See the distortion row</a> · mean on successes below 5° (108/108 vs. 57/108; {dist.raycalFailurePercent}% vs. {dist.comparatorFailurePercent}% failed).</p></div></div>
+  <div><b>{fish.errorRatio}×</b><p>Lower mean angular error than <BaselineText text={fish.comparator}/>, the strongest baseline on <a href={'#' + fish.rowId}>Replica’s 180° fisheye</a> ({fish.raycalMeanDegrees}° vs. {fish.comparatorMeanDegrees}°, 10 scenes).</p></div>
+  <div><b>{fish.raycalMeanDegrees}°</b><p>Mean angular error on <a href={'#' + fish.rowId}>Replica’s 180° fisheye</a>.</p></div>
+  <div><b>{erp.raycalMeanDegrees}°</b><p>Mean error on <a href={'#' + erp.rowId}>Replica’s full 360° panoramas</a>, versus {erp.comparatorMeanDegrees}° for <BaselineText text={erp.comparator}/>.</p></div>
+</aside>

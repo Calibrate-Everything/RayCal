@@ -1,0 +1,96 @@
+{
+  "source": "s4-nominal-paired/production, TartanAir CarWelding/Data_easy/P000",
+  "notes": "Full-pool RoMa v2 observations (track ID mod 8); not all visible tracks entered BA. Native delivered result, not ground truth. Full-resolution sensor frame, no crop. Rays: FLU little-endian int16 / 32767; zero triple means masked.",
+  "cameras": {
+    "fisheye": {
+      "case": "table3-c5df42db850371dba996",
+      "job": "3011286.pbs1",
+      "sourceVideoSHA256": "462b059e282ec757ac51e870a6706b17fe85cf52d2d425d2aece008d8af46ce7",
+      "verifiedFramesCsvSHA256": "c4eb0b3c9bcde0b25f0efe864371edb011ab494809d916f1cba4925865f24b69",
+      "frontendEvent": "1795238690774671499-912478-frontend.json.gz",
+      "frontendRows": "2383f68b842bd6b753318fce8a42b7c9bac227a29011e98ed1c53755bf280c8f",
+      "frontendArchiveSHA256": "43d0b20846b899d4126f9d7c5c596ef54d7c8ffad3df3dff9f368ecba7a217e3",
+      "nativeResultSHA256": "9b0285dbb0066fa45c5135fb50a32a8662cd82ee8803e542a1a7d179f0e3ba94",
+      "nativeStatus": "rejected",
+      "converged": false,
+      "sourceFrames": [
+        246,
+        305
+      ],
+      "fps": 10,
+      "pixels": [
+        512,
+        512
+      ],
+      "gridStride": 4,
+      "gridIncludesLastPixel": true,
+      "exports": {
+        "fisheye-input.mp4": "abceaae28f235e7c5bfcc8963ac4e8c3c9fb16021477efb2ecda84e8193b7e12",
+        "fisheye-input.webp": "a972b092ed55d458c1435cdecd9ce383eb4de0fb95d0ac240086689158cb1f72",
+        "fisheye-tracks.mp4": "af9b55d07223ce727f68736f2a3f9ea090f0f20b35a736d12269de36012fc4f1",
+        "fisheye-tracks.webp": "0d3eb5fbfb80e3505c11aa809dc471fac23a08a120a6e6e27ecf399c11914a2d",
+        "fisheye.i16": "e69b799312bdafe26a0740b526dab211beb886d76550d8a41bbc2f7de0e0f49a"
+      }
+    },
+    "erp": {
+      "case": "table3-37926390619514543d14",
+      "job": "3011287.pbs1",
+      "sourceVideoSHA256": "7b547fb5af63b825dd8ab206a04ea291167f5318d8ac063cb7326b3080b8eb80",
+      "verifiedFramesCsvSHA256": "d2875ebf58f74d5de4aa606fed868f132351c59fe6405ccf1495c70423bc273f",
+      "frontendEvent": "1795238690864219585-912481-frontend.json.gz",
+      "frontendRows": "ae3f19378248f4b50ca8f4a21adebf1e73f158b25ac0b70a2056464c0cac5f60",
+      "frontendArchiveSHA256": "766a21865561b4ba092f305c8002ceee1abe5fba7d652b21d039828edd398f03",
+      "nativeResultSHA256": "a6026c39fb2a12d95f81ddb4611a38b5bf60586333a87e4fb89fd41ffc8dda5f",
+      "nativeStatus": "rejected",
+      "converged": false,
+      "sourceFrames": [
+        246,
+        305
+      ],
+      "fps": 10,
+      "pixels": [
+        1024,
+        512
+      ],
+      "gridStride": 4,
+      "gridIncludesLastPixel": true,
+      "exports": {
+        "erp-input.mp4": "68fa4e76cac85df96e88112e8e3ecd4e47133c184fe5596587a02d70065b8016",
+        "erp-input.webp": "be7f9b1bea81a3d4e5e630a4f32dafd98c79010573a979927ba3b53c6239e135",
+        "erp-tracks.mp4": "a3876d60b279d60b365f734537d551a2186ad01ef08bfd2fcde1113ce3043f8f",
+        "erp-tracks.webp": "e6e1e0fa582411dd467d5e2cc7fe5966273491b717c1bc3a9c1b53b173769a04",
+        "erp.i16": "d3ebc17c35ca021c9a662c2bb3d8f3f4a7c4d2fae0dab509478ed41533b0c412"
+      }
+    },
+    "pinhole": {
+      "case": "table3-519843a3dcc61c2a58c0",
+      "job": "3011285.pbs1",
+      "sourceVideoSHA256": "757beac568ac49d53664963f0ab8c495b151dfe05a19afe9d4fe30cde44b6d33",
+      "verifiedFramesCsvSHA256": "197f2cb77e74f47b7ffc88e1304a67c5ae6da3a9741a30153cbd65647ec1b84c",
+      "frontendEvent": "1795238669357087620-3924032-frontend.json.gz",
+      "frontendRows": "030f4567ddcde636f955cf2e4daf3699a4fc3776da4a5f429f21633859877ff4",
+      "frontendArchiveSHA256": "22c3564d729a5263ac6974b9fd4b850e1daf77d5cfb1fd39344c0f699ec310e6",
+      "nativeResultSHA256": "32ff01f80ae15a6c1879d926ea6166478761f0162fb1a3fd603f1d049561704c",
+      "nativeStatus": "rejected",
+      "converged": false,
+      "sourceFrames": [
+        246,
+        305
+      ],
+      "fps": 10,
+      "pixels": [
+        512,
+        512
+      ],
+      "gridStride": 4,
+      "gridIncludesLastPixel": true,
+      "exports": {
+        "pinhole-input.mp4": "5cc0ccc172a6f49aeb074667a16b3d172ad9d5482036017e5c886edc58f718cb",
+        "pinhole-input.webp": "5b31381fc04404207c1823fceb33cb97262dfac7ee5e16866cbcfb1faa7cd16f",
+        "pinhole-tracks.mp4": "5c0a65d2e97f46061f61e774437afb61b95af9f7ea8f3a4e8ae8c7c9aab245c2",
+        "pinhole-tracks.webp": "b5f0fbaddb899a5c372ca20ed2dabffd6a984042028ea5276f336cd3905b4aae",
+        "pinhole.i16": "df26a2dd277eca97d55d366eb9d1c41cb3d45629d05a9e7e96401bbe06063d72"
+      }
+    }
+  }
+}

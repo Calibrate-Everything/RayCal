@@ -1,0 +1,20 @@
+<figure class="objective">
+  <div><span>Joint Objective</span>
+  <math display="block" aria-label="Minimize over ray map controls and scene geometry the robust sum of squared whitened reprojection residuals plus regularization"><mrow>
+    <munder><mi>min</mi><mrow><mi>θ</mi><mo>,</mo><mi>z</mi></mrow></munder>
+    <munder><mo>∑</mo><mrow><mo>(</mo><mi>t</mi><mo>,</mo><mi>j</mi><mo>)</mo><mo>∈</mo><msub><mi>𝒪</mi><mtext>ret</mtext></msub></mrow></munder>
+    <mi>ρ</mi><mo>(</mo><msup><mrow><mo>‖</mo><msub><mi>e</mi><mrow><mi>t</mi><mi>j</mi></mrow></msub><mo>‖</mo></mrow><mn>2</mn></msup><mo>)</mo>
+    <mo>+</mo><mi>ℛ</mi><mo>(</mo><mi>θ</mi><mo>,</mo><mi>z</mi><mo>)</mo></mrow></math></div>
+  <div><span>Pixel Residual</span>
+  <math display="block" aria-label="Residual equals the inverse covariance factor times predicted pixel minus measured pixel"><mrow>
+    <msub><mi>e</mi><mrow><mi>t</mi><mi>j</mi></mrow></msub><mo>=</mo>
+    <msubsup><mi>L</mi><mrow><mi>t</mi><mi>j</mi></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msubsup>
+    <mo>[</mo><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi>d</mi><mrow><mi>t</mi><mi>j</mi></mrow></msub><mo>)</mo><mo>−</mo>
+    <msub><mover><mi>p</mi><mo>^</mo></mover><mrow><mi>t</mi><mi>j</mi></mrow></msub><mo>]</mo></mrow></math></div>
+</figure>
+<style>
+.objective{margin:0;display:grid;padding:.35rem 0;text-align:center}
+.objective > div+div{border-block-start:1px solid var(--line);padding-block-start:.7rem;margin-block-start:.7rem}
+.objective div span{font-size:.82rem;color:var(--muted)}
+math{font-family:math;font-size:clamp(1.15rem,2vw,1.8rem);margin:.28em 0}
+</style>

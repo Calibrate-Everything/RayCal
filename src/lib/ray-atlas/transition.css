@@ -1,0 +1,89 @@
+/* Clip only at the page's outer x limit so transparent renderer overhang
+   cannot create a horizontal scrollbar. Vertical overlap remains paintable. */
+#ray-map:has(canvas[data-ray-atlas-overdraw]) {
+  overflow-x: clip;
+}
+
+/* The ordinary frame keeps the local order. Where the Popover API is
+   unavailable, at least raise the atlas over its intro during the effect. */
+@supports not selector(:popover-open) {
+  #ray-map:has(.atlas[data-phase="transition"]),
+  .atlas[data-phase="transition"] .atlas-stage {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+/* A manual top-layer popover is just the color/alpha already painted by
+   WebGL. Do not add a surface, take focus, or intercept clicks/gestures. */
+#ray-map [data-viewport] canvas:popover-open {
+  position: fixed;
+  /* Retain the negative inline overscan inset and offset it to the host. */
+  translate: var(--atlas-host-x) var(--atlas-host-y);
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  overflow: visible;
+  pointer-events: none;
+}
+.atlas-stage [data-viewport] canvas::backdrop {
+  background: transparent;
+  pointer-events: none;
+}
+
+/* Isolate z-order, not pixels. A filter/opacity on this group, the grid, or an
+   individual figure would merge the canvases and text into one surface.
+   The transition instead targets only the [data-changing] leaves. */
+.atlas-stage {
+  isolation: isolate;
+}
+.atlas-stage :is(.atlas-world, figure, [data-viewport]) {
+  overflow: visible;
+}
+.atlas-stage [data-viewport] canvas {
+  z-index: 2;
+  pointer-events: none;
+}
+
+.atlas-stage [data-viewport="body"] canvas {
+  z-index: 3;
+}
+
+/* Only the probe ring sits above the scene, never its text badge. The marker
+   itself must not become a stacking context: its two parts straddle the scene. */
+.atlas-stage [data-ray-marker] {
+  position: absolute;
+  pointer-events: none;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+}
+.atlas-stage .atlas-marker-ring {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #202126, inset 0 0 0 1px #202126;
+}
+.atlas-stage [data-kind="rim"] .atlas-marker-ring {
+  border-style: dashed;
+  background: #20212688;
+}
+.atlas-stage .atlas-marker-label {
+  display: none;
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  z-index: 1;
+  transform: translateX(-50%);
+  padding: 0 2px;
+  white-space: nowrap;
+  background: var(--bg);
+  color: var(--fg);
+  font: 11px/1.4 var(--sans);
+}
+.atlas-stage [data-kind="rim"] .atlas-marker-label {
+  display: block;
+}

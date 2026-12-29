@@ -1,0 +1,90 @@
+name: Website CI and Pages
+
+on:
+  pull_request:
+    branches: [website]
+  push:
+    branches: [website]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/website'
+    # Match the supported Linux image for the locked Playwright browser.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Keep CI off unrelated research history. A missing comparison base
+          # (e.g. a multi-commit push) falls back to all files.
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: python -m pip install pre-commit==4.7.0
+      - name: Check changed files (or all files on first run or hook changes)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ -n "$BASE_SHA" ]] && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null &&
+             git diff --quiet "$BASE_SHA" HEAD -- .pre-commit-config.yaml .github/scripts; then
+            pre-commit run --from-ref "$BASE_SHA" --to-ref HEAD --show-diff-on-failure
+          else
+            pre-commit run --all-files --show-diff-on-failure
+          fi
+      - name: Ensure ffprobe is available for encoded dimension checks
+        run: command -v ffprobe || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
+      - run: node tools/check-module-boundaries.mjs
+      - run: npm run build
+      - run: python tools/trim-legacy-hero.py dist
+      - name: Install browsers for the share image and site checks
+        run: npx playwright install --with-deps chromium webkit
+      - name: Capture the RayCal social preview from the built page
+        run: node tools/capture-share.mjs dist
+      - name: Verify static Pages output and project-relative assets
+        run: |
+          python .github/scripts/check-pages.py dist
+          python tools/check-discovery.py dist
+          python tools/check-clip-hls.py dist
+      - name: Verify mobile/desktop navigation, theme and cold-load behavior
+        run: |
+          python tools/check-site-smoke.py dist
+          node tools/check-ray-atlas-interaction.mjs
+          node tools/check-ray-atlas-optical-layer.mjs dist
+          ATLAS_ENGINE=webkit node tools/check-ray-atlas-optical-layer.mjs dist
+          node tools/check-atlas-backdrop.mjs
+          node tools/check-paper-intro.mjs
+          node tools/check-interactive-figure.mjs
+      - name: Upload checked Pages artifact
+        if: github.repository == 'Calibrate-Everything/RayCal' && github.ref == 'refs/heads/website' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist/
+
+  deploy:
+    if: github.repository == 'Calibrate-Everything/RayCal' && github.ref == 'refs/heads/website' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -1,0 +1,15 @@
+# local job scripts and logs contain machine paths; keep them out of the repository
+tools/job_*.sh
+tools/build.log
+__pycache__/
+*.pyc
+.DS_Store
+
+node_modules/
+dist/
+.astro/
+
+# Never include linked worktrees or private test output.
+.worktrees/
+test-results/
+playwright-report/

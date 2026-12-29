@@ -1,0 +1,82 @@
+---
+import BrandText from './BrandText.astro';
+interface Props {entries: {label:string; tokens:string[][]; bib:string}[]}
+const {entries} = Astro.props;
+const multiple = entries.length > 1;
+---
+<div class="citations">
+  <div class="rc-switches" role={multiple ? 'tablist' : undefined} aria-label={multiple ? 'Citation version' : undefined}>
+    {multiple ? entries.map(({label}, i) => (
+      <button class="rc-switch" role="tab" id={'cite-tab-'+i} aria-controls={'cite-entry-'+i} aria-selected={i===0?'true':'false'} tabindex={i ? -1 : 0}>{label}</button>
+    )) : <span class="rc-switch" aria-current="true">{entries[0].label}</span>}
+  </div>
+  <div class="cite-frame">
+    {entries.map(({tokens,bib},i) => (
+      <pre id={'cite-entry-'+i} role={multiple?'tabpanel':undefined} aria-labelledby={multiple?'cite-tab-'+i:undefined} hidden={i!==0}><code id={i ? undefined : 'bib'} data-export={bib}>{tokens.map(([kind,value])=>kind ? <span class={'bib-'+kind}>{value}</span> : <BrandText text={value}/>)}</code></pre>
+    ))}
+    <button type="button" id="copy" title="Copy BibTeX" aria-label="Copy BibTeX">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <g class="duplicate"><rect x="8.5" y="8.5" width="12.5" height="12.5" rx="2"/><path d="M15.5 5.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8.5a2 2 0 0 0 2 2h.5"/></g>
+        <path class="tick" d="m4 12 5 5 11-11"/>
+      </svg>
+    </button>
+    <span role="status" class="copy-status"></span>
+  </div>
+</div>
+<script>
+  import {installPanelTabs} from '../lib/site/panel-tabs';
+  for (const root of document.querySelectorAll('.citations')) {
+    const copy = root.querySelector<HTMLButtonElement>('#copy')!;
+    const status = root.querySelector<HTMLElement>('.copy-status')!;
+    let timer: number;
+    const reset = () => {
+      clearTimeout(timer);
+      copy.removeAttribute('data-copied');
+      status.textContent = '';
+    };
+    if (root.querySelector('[role=tablist]')) installPanelTabs(root,{onChange:reset});
+    copy.addEventListener('click', async () => {
+      const code = root.querySelector<HTMLElement>('pre:not([hidden]) code')!;
+      try {
+        await navigator.clipboard.writeText(code.dataset.export!);
+        if (code.closest('[hidden]')) return;
+        clearTimeout(timer);
+        copy.setAttribute('data-copied','');
+        status.textContent = 'Copied!';
+        timer = window.setTimeout(reset, 1700);
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const selection = getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        status.textContent = 'BibTeX selected. Copy manually.';
+      }
+    });
+  }
+</script>
+<style>
+  .rc-switches {display:flex;align-items:center;justify-content:center;gap:.5rem;flex-wrap:wrap;margin:1.25rem auto 1rem}
+  .rc-switches span.rc-switch[aria-current] {background:var(--rc-choice-active);cursor:default}
+  .rc-switches .rc-switch {font-size:1.05rem;line-height:1.55;padding:.4rem .78rem}
+  .cite-frame {position:relative;--copy-size:2rem;--copy-offset:.45rem}
+  :global(#citation) .cite-frame pre {margin:0;border-radius:var(--corner-control);background:light-dark(#f6f8fa,#111720)}
+  /* Let just the lines alongside the copy button wrap around its footprint. */
+  pre::before {content:"";float:right;width:var(--copy-size);height:var(--copy-size)}
+  #copy {position:absolute;top:var(--copy-offset);right:var(--copy-offset);display:grid;place-items:center;
+    width:var(--copy-size);height:var(--copy-size);padding:0;border-radius:.25rem;
+    background:var(--rc-choice-active);color:var(--fg2);border:1px solid color-mix(in srgb,var(--fg) 18%,transparent);
+    opacity:.75;cursor:pointer}
+  #copy:hover, #copy:focus-visible, #copy[data-copied] {opacity:1}
+  #copy:not([data-copied]) .tick, #copy[data-copied] .duplicate {display:none}
+  .copy-status {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  @media (hover:hover) and (pointer:fine) {
+    .cite-frame:not(:hover):not(:focus-within) #copy:not([data-copied]) {opacity:0}
+  }
+  @media (any-pointer:coarse) {.cite-frame {--copy-size:2.5rem}}
+  @media (prefers-reduced-motion:no-preference) {#copy {transition:opacity .15s}}
+  .bib-type {color:light-dark(#bf3441,#f97583)}
+  .bib-key {color:light-dark(#6f42c1,#b392f0)}
+  .bib-field {color:light-dark(#005cc5,#79b8ff)}
+  .bib-brace {color:light-dark(#032f62,#9ecbff)}
+</style>

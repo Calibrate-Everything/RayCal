@@ -1,0 +1,128 @@
+/* Normal document flow moves the paper up at full speed. Clip the slower
+   artwork at the scene edge rather than pinning it behind the paper. */
+/* Parallax children must not feed their movement back into WebKit scroll anchoring. */
+.opening {margin:0;color:white;overflow-anchor:none}
+.opening-scene {
+  position:relative; overflow:hidden; isolation:isolate;
+  height:calc(100svh - var(--nav-h)); background:#0a100f;
+}
+.opening-art {
+  position:absolute; inset:0; background-position:center; background-size:cover;
+  transform:translateY(var(--hero-drift, 0px));
+}
+.opening-poster, .opening-scrub {
+  position: absolute; inset: 0; display: block;
+  width: 100%; height: 100%; object-fit: cover;
+}
+.opening-scrub {opacity:0;pointer-events:none}
+.opening-scrub[data-drawn] {opacity:1}
+.opening-art::after {
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(180deg,#07131122,#07131159 52%,#07131122);
+}
+.opening-copy {
+  position:absolute; left:50%; top:50%; z-index:1;
+  transform:translate(-50%,calc(-50% + var(--hero-drift, 0px)));
+  width:max-content; max-width:94%; box-sizing:border-box; text-align:center;
+  color:#fff; text-shadow:0 2px 10px #071311,0 1px 3px #071311;
+}
+
+.opening-claims {font: 670 clamp(2rem,5.2vw,5.2rem)/1.03 var(--sans); letter-spacing: -.055em; text-wrap: balance}
+.opening-claims span {display:inline}
+.opening-claims span:not(:last-child)::after {content:' '}
+.opening-deck {font:500 clamp(1.25rem,2.2vw,2.25rem)/1.24 var(--sans);letter-spacing:-.02em;margin:clamp(.8rem,1.3vw,1.35rem) auto 0;text-wrap:balance}
+
+.opening[data-scrub] .opening-claims {display:grid}
+.opening[data-scrub] .opening-claims span {grid-area:1 / 1; opacity:0; transform:translateX(.3em); transition:opacity .13s ease-out,transform .15s ease-out}
+.opening[data-scrub] .opening-claims .current {opacity:1;transform:none}
+.opening[data-scrub] .opening-claims .past {transform:translateX(-.3em)}
+.paper-intro {container:paper / inline-size;position:relative;background:var(--bg);border-top:1px solid var(--line)}
+.paper-intro .cover {display:grid;grid-template-columns:minmax(0,1.65fr) minmax(23rem,1fr);align-items:center}
+
+.opening:not([data-scrub]) .opening-claims {font-size:clamp(1.8rem,3.6vw,3.8rem)}
+.title-sequence {position:relative;isolation:isolate;overflow:clip}
+.opening-brand {margin:0 0 .35rem}
+.opening-claims {font-size:clamp(1.65rem,4.5vw,4.6rem)}
+.opening-claims span {white-space:nowrap}
+.opening:not([data-scrub]) .opening-claims {display:grid;grid-template-columns:repeat(2,max-content);gap:.12em .6em;justify-content:center;font-size:clamp(1.4rem,2.5vw,2.5rem)}
+.paper-intro .cover {padding-block:clamp(1rem,2.1vw,2.25rem);gap:clamp(1rem,3vw,3rem)}
+.paper-intro .cover h1 {display:flex;align-items:center;gap:clamp(1rem,2vw,2rem);margin:0;
+  font:550 clamp(1.35rem,2.1vw,2rem)/1.14 var(--sans);letter-spacing:-.035em;animation:none}
+.paper-subtitle {text-wrap:balance}
+.paper-intro .authors {margin:0 0 .35rem;font-weight:600;line-height:1.45}
+.paper-intro .author-row {display:flex;flex-wrap:wrap;align-items:baseline;gap:0 clamp(.4em,1.15vw,1em);margin:0}
+.paper-intro .affils a {color:inherit;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)}
+.paper-intro .authors span {white-space:nowrap}
+.paper-intro .authors a {color:inherit;text-decoration:none}
+.paper-intro .authors a:hover,.paper-intro .authors a:focus-visible {text-decoration:underline}
+.paper-intro .authors sup {font-weight:400;font-size:.66em}
+.paper-intro .affils {margin:.3rem 0 .5rem}
+.org-marks {display:inline-flex;align-items:center;gap:clamp(.5rem,1.1vw,1rem);max-width:100%;padding:.35rem 0}
+.org-marks a {display:flex;min-width:0;align-items:center}
+.org-marks img {object-fit:contain;max-width:100%;width:auto;height:2.25rem}
+.org-marks a:first-child img {height:1.6rem}
+.org-marks a:last-child img {height:1.35rem}
+.paper-intro .actions {margin-top:.55rem;gap:.4rem}
+.paper-intro .actions span,.paper-intro .actions a {display:inline-flex;align-items:center;gap:.45em;padding:.3em .75em;border:1px solid var(--line);border-radius:var(--corner-pill);font-size:.82rem;font-weight:600;color:var(--fg)}
+.paper-intro .actions small {font-size:.72em;color:var(--muted);font-weight:500}
+.paper-intro .actions a {background:var(--panel)}
+.result-highlights {margin:clamp(1.5rem,3.5vw,3.5rem) auto 0;display:grid;align-items:start;grid-template-columns:2fr repeat(3,1fr);gap:clamp(1rem,2vw,2rem);border-block:1px solid var(--line);padding-block:1.4rem}
+.result-highlights b {font-size:clamp(1.1rem,1.55vw,1.5rem);letter-spacing:-.04em;line-height:1.14}
+.result-highlights p {font-size:.83rem;line-height:1.45;color:var(--muted);margin:.35em 0 0}
+.highlight-feature {display:flex;align-items:center;gap:.8rem}
+.highlight-feature strong {display:inline-block;font:750 clamp(3.5rem,5vw,5rem)/1 var(--sans);letter-spacing:-.065em}
+@media(max-width:760px){
+ .opening:not([data-scrub]) .opening-claims {grid-template-columns:1fr}
+ .org-marks {gap:.8rem}.org-marks img {height:1.9rem}.org-marks a:first-child img {height:1.25rem}.org-marks a:last-child img {height:1.05rem}
+ .result-highlights {grid-template-columns:1fr 1fr}
+}
+@media(max-width:500px){.result-highlights {grid-template-columns:1fr}.result-highlights>div:not(.highlight-feature){display:grid;grid-template-columns:5rem 1fr;gap:.65rem;align-items:baseline}.result-highlights p{margin-top:.15em}}
+.opening[data-scrub] .opening-claims span:not(.current) {visibility:hidden}
+@media(max-width:420px){.paper-intro .actions {gap:.3rem}.paper-intro .actions span,.paper-intro .actions a {padding:.3em .65em;font-size:.76rem}}
+
+/* Retain the source alpha channel and make dark lettering legible on dark paper. */
+@media(max-width:420px) {
+ .paper-intro .authors {font-size:clamp(.72rem,3.65vw,.89rem)}
+ .paper-intro .author-row {column-gap:.43em}
+}
+@media(min-width:761px) and (max-width:1100px) {
+ .paper-intro .cover {grid-template-columns:minmax(0,1.25fr) minmax(23rem,1fr);gap:1rem}
+ .paper-intro .authors {font-size:.88rem}
+}
+@media(max-width:360px) {.paper-intro .author-row {column-gap:.29em}}
+
+
+.org-marks {display:flex;flex-wrap:wrap}
+.org-marks a:first-child img {width:auto;height:clamp(1.8rem,3vw,2.6rem)}
+.org-marks a:nth-child(2) img {height:clamp(1.8rem,3vw,2.6rem)}
+
+@container paper (max-width:760px) {
+  .paper-intro .cover {display:block;text-align:center}
+  .paper-intro .paper-credits {margin-top:.85rem}
+  .paper-intro .cover h1 {flex-direction:column;gap:.55rem;font-size:1.25rem}
+  .paper-subtitle {max-width:32ch}
+  .paper-intro :is(.author-row,.org-marks,.actions) {justify-content:center}
+  .paper-intro .affils .institution {display:block}
+  .paper-intro .affils .institution a {white-space:nowrap}
+  .paper-intro .affil-sep,.paper-intro .affils br {display:none}
+}
+/* Single-column presentation uses the viewport center, not the desktop text edge. */
+@media (max-width:760px) {
+  .result-highlights {text-align:center}
+  .result-highlights .highlight-feature {flex-direction:column;gap:.35rem}
+  .result-highlights p {max-width:38ch;margin-inline:auto;text-wrap:pretty}
+}
+@media (max-width:500px) {
+  .result-highlights>div:not(.highlight-feature) {display:block}
+}
+@media(max-width:760px){
+  .opening .opening-claims {font-size:clamp(1.75rem,9.3vw,4rem)}
+  .opening-deck {font-size:clamp(1rem,5.15vw,1.75rem)}
+  .opening:not([data-scrub]) .opening-claims {grid-template-columns:1fr}
+}
+
+/* Enlarge desktop lettering without zooming the camera image or the mobile layout. */
+@media (min-width:900px) and (hover:hover) and (pointer:fine) {
+  .opening[data-scrub] .opening-claims {font-size:clamp(3.25rem,min(5.6vw,11svh),6rem)}
+  .opening:not([data-scrub]) .opening-claims {font-size:clamp(1.625rem,3.15vw,3rem)}
+}

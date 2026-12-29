@@ -1,0 +1,13 @@
+---
+import PaperIntro from '../components/PaperIntro.astro';
+import {publication} from '../lib/publication.js';
+import '../styles/site.css';
+import '../styles/hero.css';
+const {title, intro} = publication;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>{title}</title></head>
+  <body><PaperIntro base={base} intro={intro}/></body>
+</html>

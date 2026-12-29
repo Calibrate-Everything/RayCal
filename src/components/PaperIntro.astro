@@ -1,0 +1,109 @@
+---
+interface Link {name: string; url?: string}
+interface Author {display: string; mark?: string; url?: string}
+interface Props {
+  base: string;
+  intro: {
+    title: string;
+    subtitle?: string;
+    subtitleLines?: string[];
+    authors: Author[];
+    authorRowSizes?: number[];
+    contributionNote?: string;
+    affiliations?: {mark?: string; parts: Link[]}[];
+    logos?: (Link & {url: string; src: string; variants?: {src: string; width: number}[]; sizes?: string; preserveImageTone?: boolean})[];
+    actions?: {label: string; href?: string; status?: string; iconPath?: string}[];
+  };
+}
+const {base, intro} = Astro.props;
+const {
+  title, subtitle, subtitleLines = [], authors, authorRowSizes = [],
+  contributionNote, affiliations = [], logos = [], actions = [],
+} = intro;
+const hasTitleLogo = Astro.slots.has('title-logo');
+const hasSubtitleLockup = hasTitleLogo && subtitle && subtitleLines.length > 0;
+const authorGroups = [];
+let offset = 0;
+for (const size of authorRowSizes) {
+  const group = authors.slice(offset, offset + size);
+  if (group.length) authorGroups.push(group);
+  offset += size;
+}
+if (offset < authors.length) authorGroups.push(authors.slice(offset));
+---
+<header class="paper-intro" id="paper"><div class="wrap cover">
+<h1 class="cover-copy" aria-label={title}>
+  <slot name="title-logo"/>
+  {hasSubtitleLockup ? <span class="paper-subtitle">
+    <span class="subtitle-mobile">{subtitle}</span>
+    <span class="subtitle-lines" aria-hidden="true">{subtitleLines.map((line, index) => <>{index > 0 && ' '}<span>{line}</span></>)}</span>
+  </span> : hasTitleLogo ? subtitle && <span class="paper-subtitle">{subtitle}</span> : <span class="plain-title">{title}</span>}
+</h1>
+<div class="paper-credits">
+  {authorGroups.length > 0 && <div class="authors" aria-label="Authors">{authorGroups.map(group => <p class="author-row">{group.map(({display, mark, url}) => <span>{url ? <a href={url}>{display}</a> : display}{mark && <sup>{mark}</sup>}</span>)}</p>)}</div>}
+  {contributionNote && <p class="contribution-note">{contributionNote}</p>}
+  {affiliations.length > 0 && <p class="affils">{affiliations.map(({mark, parts}, index) => <>{index > 0 && <span class="affil-sep"> · </span>}<span class="institution">{mark && <><sup>{mark}</sup>{' '}</>}{parts.map(({name, url}, i) => <>{i > 0 && ', '}{url ? <a href={url}>{name}</a> : name}</>)}</span></>)}</p>}
+  {logos.length > 0 && <div class="org-marks">{logos.map(({src, name, url, variants, sizes, preserveImageTone}) => <a href={url} title={name} data-image-tone={preserveImageTone ? "preserve" : undefined}><img src={base+src} srcset={variants?.map(({src, width}) => base+src+' '+width+'w').join(', ')} sizes={sizes} decoding="async" alt={name}/></a>)}</div>}
+  {actions.length > 0 && <div class="actions">
+    {actions.map(({label, href, status, iconPath}) => href ? (
+      <a href={href}>
+        {iconPath && <svg aria-hidden="true" focusable="false" width="1.2em" height="1.2em" viewBox="0 0 24 24" fill="currentColor"><path d={iconPath}/></svg>}
+        {label}
+      </a>
+    ) : <span>{label}{status && <> <small>{status}</small></>}</span>)}
+  </div>}
+</div></div></header>
+
+<style>
+  .contribution-note { margin: 0; color: var(--muted); font-size: .78rem; line-height: 1.4; text-wrap: balance }
+  .subtitle-lines { display: none }
+  .cover h1:has(.plain-title) {
+    font-size: clamp(1.25rem, 4vw, 2.375rem);
+    letter-spacing: -.025em;
+    line-height: 1.12;
+    overflow-wrap: anywhere;
+  }
+
+  @container paper (width > 760px) {
+    .paper-intro .cover:has(.subtitle-lines) {
+      /* Bring the title onto the page centerline as the outer columns
+         reach equal widths. Keep room for three names across on laptops. */
+      grid-template-columns:
+        clamp(6.75rem, 51cqw - 18rem, 23.75rem)
+        minmax(0, 1fr)
+        clamp(23rem, 30cqw, 23.75rem);
+      gap: clamp(.75rem, 1.8cqw, 1.5rem);
+      padding-block: clamp(1.4rem, 2.7cqw, 2.75rem);
+    }
+
+    .paper-intro .cover h1:has(.subtitle-lines) {
+      display: grid;
+      grid-column: span 2;
+      grid-template-columns: subgrid;
+      gap: inherit;
+      font-size: clamp(1.375rem, 3cqw - .05rem, 2.375rem);
+      line-height: 1.12;
+      text-align: center;
+    }
+
+    /* Fit the balanced three-line title to its own grid track so the
+       credits can retain their width on narrower desktops. */
+    .paper-subtitle { container-type: inline-size }
+    .subtitle-mobile { display: none }
+    .subtitle-lines { display: block; font-size: min(1em, 9.75cqi) }
+    .subtitle-lines > span { display: block; white-space: nowrap }
+
+    .cover-copy > :global(.brand-logo-title) {
+      width: clamp(6.75rem, 17cqw, 14rem);
+      justify-self: end;
+      margin-inline-end: clamp(0px, 4cqw - 1.9rem, 1.5rem);
+    }
+
+    .paper-credits { text-align: center }
+    .paper-intro :is(.author-row, .org-marks, .actions) { justify-content: center }
+    .paper-intro .authors { font-size: clamp(.875rem, 1.15cqw, .91rem) }
+    .paper-intro .author-row { column-gap: .65em }
+    .affils .institution { display: block }
+    .affils :is(.affil-sep, br) { display: none }
+  }
+</style>
