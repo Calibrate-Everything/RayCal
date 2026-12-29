@@ -1,0 +1,17 @@
+# GitHub only lists manual workflows that exist on the default branch.
+# Run this workflow with "Use workflow from: website". GitHub then runs
+# website's own pages.yml, including its CI and deployment safeguards.
+name: Website CI and Pages
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  select-website:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Explain how to run the site workflow
+        run: |
+          echo 'No deployment on main. Select **website** under **Use workflow from** to build and deploy the site.' >> "$GITHUB_STEP_SUMMARY"
